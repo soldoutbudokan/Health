@@ -58,8 +58,9 @@ export interface PlanDay {
   trapBar?: number;
   /**
    * Reps for the trap bar's top set where the plan sets them, added November
-   * 28, 2026: the plates at the bar can't make 295, so that 5 lb step is
-   * written `290×6`, the way the stacks write theirs. Absent means 5.
+   * 28, 2026, so a 5 lb step the plates can't make can be written as one more
+   * rep at the weight below, `290×6`, the way the stacks write theirs. No row
+   * uses it now: 295 went back in once the 2.5s turned up. Absent means 5.
    */
   trapBarReps?: number;
   /**
@@ -150,7 +151,7 @@ export const PHASES: Record<string, { label: string; blurb: string }> = {
   "block-2": {
     label: "Block 2",
     blurb:
-      "Where the goals close. Trap bar 290 and squat 220 on Nov 17, then Mexico, then 290 and 220 again on Dec 1, 290 × 6 and the squat's 225 × 5 on Dec 8, and the trap bar's 300 × 5 on Dec 15. The plates can't make 295, so 290 × 6 is that step. Ten pullups came early, on Oct 25.",
+      "Where the goals close. Trap bar 290 and squat 220 on Nov 17, then Mexico, then 290 and 220 again on Dec 1, 295 and the squat's 225 × 5 on Dec 8, and the trap bar's 300 × 5 on Dec 15. Ten pullups came early, on Oct 25.",
   },
   contingency: {
     label: "Contingency",
@@ -268,29 +269,32 @@ export interface WeekView {
  * weight with no row here shows no ramp; add the row, don't guess one.
  *
  * The plates, as the owner gave them on November 28, 2026: one 45, one 35, one
- * 25 and one 10 a side, and sometimes a 5. So the bar loads 290 without the 5s
- * and 300 with every plate on, and nothing between: 295 has no row because it
- * can't be made, nor can 260 or 265. Until that day this file assumed any
- * number of each plate and printed two 45s a side.
+ * 25 and one 10 a side, sometimes a 5, and a pair of 2.5s he can usually find.
+ * So 290 is the four big plates, 295 adds the 2.5 and 300 the 5, and 260 and
+ * 265 can't be made at all. Until that day this file assumed any number of
+ * each plate and printed two 45s a side.
  */
 const TRAP_BAR_LBS = 60;
-const PLATES = [45, 35, 25, 10, 5];
+const PLATES = [45, 35, 25, 10, 5, 2.5];
+/** The plates that aren't always at the bar. */
+const SMALL = [5, 2.5];
 const RAMP_FROM = "2026-11-17";
 const TRAP_BAR_RAMPS: Record<number, [weight: number, reps: number][]> = {
   290: [[150, 5], [200, 3], [240, 2], [270, 1]],
+  295: [[150, 5], [200, 3], [245, 2], [275, 1]],
   300: [[150, 5], [210, 3], [250, 2], [280, 1]],
 };
 
 /**
  * One of each plate a side, largest first, which is also the order they go on
- * the bar. Leaves the 5 off where another way exists, since it isn't always
- * there. Undefined when the plates can't make the weight.
+ * the bar. Uses as few of the small plates as it can, since they aren't
+ * always there. Undefined when the plates can't make the weight.
  */
 function perSide(weight: number): string | undefined {
   const target = (weight - TRAP_BAR_LBS) / 2;
-  const five = (p: number[]) => (p.includes(5) ? 1 : 0);
+  const small = (p: number[]) => p.filter((x) => SMALL.includes(x)).length;
   const better = (a: number[], b: number[]) => {
-    if (five(a) !== five(b)) return five(a) < five(b);
+    if (small(a) !== small(b)) return small(a) < small(b);
     for (let i = 0; i < Math.max(a.length, b.length); i++) {
       if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
     }

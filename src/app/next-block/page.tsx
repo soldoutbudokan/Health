@@ -102,7 +102,7 @@ function DayTile({ day }: { day: WeekDay }) {
   const ranked = [...day.slots].sort(
     (a, b) => KIND_RANK[pieceById(a.id).kind] - KIND_RANK[pieceById(b.id).kind],
   );
-  const lead = ranked[0];
+  const lead = day.slots.find((s) => s.id === day.lead) ?? ranked[0];
   const piece = pieceById(lead.id);
   const sub = lead.minutes !== undefined ? `${lead.minutes} min` : piece.tile.sub;
   const extras = day.slots
@@ -285,8 +285,8 @@ export default function NextBlockPage() {
           <h1 className="arena-display text-6xl sm:text-7xl">The Next Block</h1>
           <p className="max-w-md pt-1 text-sm text-[color:var(--arena-on-navy-2)]">
             Cardio comes first in this block: the heart rate, the cut and the run. One heavy day a
-            week holds the strength, the bench gets two days, and the jumps get two. Starting
-            weights get real numbers before Jan 4.
+            week holds the strength, the bench rides on three sessions, and the jumps get two.
+            Starting weights get real numbers before Jan 4.
           </p>
         </div>
         <div className="grid grid-cols-3 gap-2 md:flex">
@@ -301,7 +301,7 @@ export default function NextBlockPage() {
       </header>
 
       <section className="space-y-4">
-        <Heading sub="Four fixed sessions and one that floats. The heavy day is Monday, when the machines are free, and bench volume follows on Thursday. The weekend is fasted, so it gets the jumps and the cardio. No run of days is longer than three.">
+        <Heading sub="Four fixed sessions and one that floats. The heavy day is Monday, when the machines are free, and bench volume follows on Thursday. The weekend is fasted, so it gets the jumps and the cardio, with a light paused bench after Saturday's jumps. No run of days is longer than three.">
           A normal week
         </Heading>
         <div className="arena-lines relative overflow-hidden rounded-md p-3 sm:p-4">
@@ -351,8 +351,8 @@ export default function NextBlockPage() {
                       The ramp is beltless, and the belt goes on for the top set. A minute after
                       the first two, 2&ndash;3 after the double, 4&ndash;5 after the single.
                       The bar takes one 45, one 35, one 25 and one 10 a side, and a 5 when the 5s
-                      are there, so 300 is every plate on. Without them the bar stops at 290, and
-                      290 &times; 4 is the same work as 300 &times; 3.
+                      are there, so 300 is all five on. Without the 5s, 290 &times; 4 is the same
+                      work as 300 &times; 3.
                     </p>
                   </div>
                   <TrapBarSetup
@@ -503,7 +503,8 @@ export default function NextBlockPage() {
             <p className="max-w-prose leading-relaxed text-[color:var(--arena-panel-ink-2)]">
               When the bench is taken, the whole bench slot moves to one stand-in for the day,
               with the same sets. The Life Fitness lying chest press, with the handles on the top
-              of their three notches, is 90% of the bar rounded down to the pin: it went 150 × 5 on Sep 17 and 150 × 6 on Nov 12,
+              of their three notches for the flat press and the incline alike, is 90% of the bar
+              rounded down to the pin: it went 150 × 5 on Sep 17 and 150 × 6 on Nov 12,
               against a bench near 165 and 175. Dumbbells are 35% a hand rounded down to 5, a
               first guess with nothing logged behind it. After its first go each tool keeps its
               own number, and goes up when its top set reaches 8 or its 3 × 8 reaches three 10s,

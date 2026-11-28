@@ -8,8 +8,9 @@
  * again on November 9, which brought in the cut, the climbing split squat, the
  * Monday week, the run and the half marathon, and took out the wall target the
  * gym won't allow. Audited a third time on November 28: cardio was put ahead
- * of lifting, so the bench went to two days a week and the light paused day
- * came out; the bench top set became a rep range and the volume day got its
+ * of lifting, the heavy day went to Monday, bench volume to Thursday and the
+ * light paused bench to Saturday after the jumps, with one Zone 2 session free
+ * to move; the bench top set became a rep range and the volume day got its
  * own count; every bench line got its two stand-ins with a weight; the Smith
  * squat gave way to the split squat on the heavy day; the trap bar got its
  * ramp; and its set-of-5 test went from every block to one in June. It is a
@@ -23,7 +24,7 @@
  * entries, and the starting weights get numbers, before January 4.
  */
 
-export type PieceId = "H" | "B2" | "J" | "J2" | "I" | "Z" | "knees" | "hips";
+export type PieceId = "H" | "B2" | "B3" | "J" | "J2" | "I" | "Z" | "knees" | "hips";
 
 /** Drives the chip colour: the four session hues the week strip already validates. */
 export type PieceKind = "heavy" | "bench" | "jump" | "cardio" | "joint";
@@ -74,7 +75,7 @@ export function benchBackups(barbell: number): { press: number; dumbbell: number
  */
 export const EXAMPLE_T = 175;
 
-const PRESS = "Life Fitness press, handles on the top notch";
+const PRESS = "Life Fitness press, flat, handles on the top notch";
 const T = EXAMPLE_T;
 
 /** The three rows under a bench line: the bar, the machine, the dumbbells. */
@@ -120,10 +121,10 @@ export const PIECES: Piece[] = [
       { name: "Bike or sled, pancakes, shoulder warmup with band pull-aparts", dose: "10 min", warmup: true },
       {
         name: "Bench press",
-        dose: "T for 5 to 7, then 2 × 5 at T − 20 with a 1 s stop on the chest",
+        dose: "T for 5 to 7, then 2 × 5 at T − 15",
         alts: benchAlts(
-          (t, u) => `${on(t, T)}${u}, then 2 × 5 at ${on(t, T - 20)}`,
-          (t, u) => `${on(t, T)}${u} for 5 to 8, then 2 × 5 at ${on(t, T - 20)}`,
+          (t, u) => `${on(t, T)}${u}, then 2 × 5 at ${on(t, T - 15)}`,
+          (t, u) => `${on(t, T)}${u} for 5 to 8, then 2 × 5 at ${on(t, T - 15)}`,
         ),
       },
       { name: "Trap bar deadlift, belted, after the ramp below", dose: "300 × 3" },
@@ -150,7 +151,7 @@ export const PIECES: Piece[] = [
       },
       { name: "Pullups", dose: "2 × 5" },
       {
-        name: "Incline chest press, Life Fitness on its incline setting",
+        name: "Incline chest press, Life Fitness, handles on the top notch",
         dose: "2 × 8 to 10, 90 to start",
         alts: [{ when: "Machine taken", tool: "Incline dumbbell press, bench at about 30°", dose: "2 × 8 to 10, 35 a hand to start" }],
       },
@@ -159,6 +160,29 @@ export const PIECES: Piece[] = [
       { name: "Seated Y raise", dose: "2 × 5 at 20" },
     ],
     note: "The 3 × 8 keeps its own count: when all three sets reach 10, add 5 and go back to 8s, whatever T is doing. The pullups and row keep pulling close to pressing, which keeps a hypermobile shoulder centred while the bench climbs.",
+  },
+  {
+    id: "B3",
+    tile: { big: "Bench", sub: "light, paused" },
+    short: "Light bench",
+    name: "Light paused bench",
+    kind: "bench",
+    when: "Saturday, after the jumps",
+    time: "25 min",
+    items: [
+      { name: "Shoulder warmup with band pull-aparts", dose: "5 min", warmup: true },
+      { name: "Deep pushup hold", dose: "2 × 15–20 s", warmup: true },
+      {
+        name: "Paused bench, 1 s on the chest",
+        dose: "3 × 5 at T − 25",
+        alts: benchAlts(
+          (t, u) => `3 × 5 at ${on(t, T - 25)}${u}`,
+          (t, u) => `3 × 5 at ${on(t, T - 25)}${u}, 1 s stop at the bottom`,
+        ),
+      },
+      { name: "Pullups", dose: "2 × 5" },
+    ],
+    note: "Blades pinned. The bar touches and stops; the chest doesn't sink to meet it. It is light on purpose, two days after bench volume and two before the heavy day. In a week the weekdays couldn't carry bench volume, that takes this slot.",
   },
   {
     id: "J",
@@ -270,15 +294,18 @@ export interface WeekDay {
   slots: Slot[];
   /** A line under the tile, for a session that can move. */
   note?: string;
+  /** The piece that names the tile, where the usual ranking picks the wrong one. */
+  lead?: PieceId;
 }
 
 /**
  * Four fixed sessions and one that floats. The heavy day is Monday, when the
  * machines are freest, bench volume follows midweek, and the weekend is jumps
- * and cardio. Asked for on November 28, 2026, in two passes: the first had
- * the bench on Monday, Wednesday and Friday, which made four days running
- * from Friday to Monday, so the bench went to two days and the Friday session
- * came out. No run of days is longer than three.
+ * and cardio, with the light paused bench after Saturday's jumps. Asked for on
+ * November 28, 2026, in three passes: the first had the bench on Monday,
+ * Wednesday and Friday, which made four days running from Friday to Monday;
+ * the second cut the bench to two days; the third put the light bench back on
+ * Saturday, where it adds no day. No run of days is longer than three.
  */
 export const NORMAL_WEEK: WeekDay[] = [
   { day: "Mon", slots: [{ id: "H" }] },
@@ -286,7 +313,7 @@ export const NORMAL_WEEK: WeekDay[] = [
   { day: "Wed", slots: [{ id: "Z", minutes: 40 }], note: "any free weekday" },
   { day: "Thu", slots: [{ id: "J2" }, { id: "B2" }, { id: "I" }] },
   { day: "Fri", slots: [] },
-  { day: "Sat", slots: [{ id: "J" }, { id: "Z", minutes: 30 }, { id: "knees" }] },
+  { day: "Sat", slots: [{ id: "J" }, { id: "B3" }, { id: "Z", minutes: 20 }, { id: "knees" }], lead: "J" },
   { day: "Sun", slots: [{ id: "Z", minutes: 60 }, { id: "hips" }] },
 ];
 
@@ -305,7 +332,7 @@ export const RULES: { rule: string; detail: string }[] = [
   },
   {
     rule: "Leave a day between bench days.",
-    detail: "There are two: the heavy day, and bench volume two or more days after it. In a week the weekdays can't carry it, bench volume goes on Saturday after the jumps, never on Sunday, the day before the heavy day.",
+    detail: "Monday's heavy day, Thursday's volume and a light paused bench after Saturday's jumps. Never on Sunday, the day before the heavy day. In a week the weekdays can't carry bench volume, it takes Saturday's light bench's place.",
   },
   {
     rule: "Jumps come first and fresh.",
@@ -333,16 +360,16 @@ export const SHORT_WEEKS: ShortWeek[] = [
   {
     free: "3",
     weekdays: [[{ id: "H" }], [{ id: "Z", minutes: 40 }], [{ id: "J2" }, { id: "B2" }, { id: "I" }]],
-    saturday: [{ id: "J" }, { id: "Z", minutes: 30 }, { id: "knees" }],
+    saturday: [{ id: "J" }, { id: "B3" }, { id: "Z", minutes: 20 }, { id: "knees" }],
     sunday: [{ id: "Z", minutes: 60 }, { id: "hips" }],
     note: "The normal week.",
   },
   {
     free: "2",
     weekdays: [[{ id: "H" }], [{ id: "J2" }, { id: "B2" }, { id: "I" }]],
-    saturday: [{ id: "J" }, { id: "Z", minutes: 45 }, { id: "knees" }],
+    saturday: [{ id: "J" }, { id: "B3" }, { id: "Z", minutes: 20 }, { id: "knees" }],
     sunday: [{ id: "Z", minutes: 75 }, { id: "hips" }],
-    note: "If the two days are back to back, the second is Zone 2, and Saturday takes bench volume after the jumps.",
+    note: "If the two days are back to back, the second is Zone 2, and Saturday takes bench volume in place of the light bench.",
   },
   {
     free: "1",
@@ -366,7 +393,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Trap bar deadlift",
     target: "300 × 5",
-    plan: "Closes in the last stretch: 290 × 5 on Dec 1, 290 × 6 on Dec 8, since the plates can't make 295, and 300 × 5 on Dec 15, with Dec 22 as the try at home. Then 300 × 3 to hold, and one set of 5 in June.",
+    plan: "Closes in the last stretch: 290 × 5 on Dec 1, 295 on Dec 8 and 300 × 5 on Dec 15, with Dec 22 as the try at home. Then 300 × 3 to hold, and one set of 5 in June.",
     state: "open",
   },
   {
@@ -378,7 +405,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Pullups",
     target: "10 reps",
-    plan: "Done Oct 25. Four sets of 5 a week hold it, and a max set at each block's end.",
+    plan: "Done Oct 25. Six sets of 5 a week hold it, and a max set at each block's end.",
     state: "done",
   },
   {
@@ -390,7 +417,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Bench press",
     target: "225 × 5",
-    plan: "175 × 5 on Nov 5. Two bench days a week, since cardio comes first in this block. About 180–185 when the cut ends and 190–200 by the end of June, as estimates. 225 × 5 is more likely 2028, since the half marathon build takes July to October.",
+    plan: "175 × 5 on Nov 5. Three bench days a week: heavy on Monday, volume on Thursday, light and paused after Saturday's jumps. About 180–185 when the cut ends and 195–205 by the end of June, as estimates. 225 × 5 is more likely 2028, since the half marathon build takes July to October.",
     state: "climbing",
   },
   {
@@ -434,12 +461,12 @@ export const CALENDAR: { when: string; what: string; detail: string; travel?: bo
   {
     when: "Tue Dec 8",
     what: "The squat goal",
-    detail: "225 × 5, with the trap bar at 290 for 6, then the back-offs. The Smith is done once this goes.",
+    detail: "225 × 5, with the trap bar at 295, then the back-offs. The Smith is done once this goes.",
   },
   {
     when: "Tue Dec 15",
     what: "The trap bar goal",
-    detail: "300 × 5, then the back-off. It takes every plate at the bar, the 5s included.",
+    detail: "300 × 5, then the back-off. It takes the 5s, which aren't always at the bar.",
   },
   {
     when: "Dec 16 – Jan 3",
@@ -491,8 +518,9 @@ export const CALENDAR: { when: string; what: string; detail: string; travel?: bo
 
 export const BENCH_LINES: { line: string; offset: number; reps: string }[] = [
   { line: "Heavy top set", offset: 0, reps: "5 to 7" },
-  { line: "Heavy back-offs, paused", offset: -20, reps: "2 × 5" },
+  { line: "Heavy back-offs", offset: -15, reps: "2 × 5" },
   { line: "Bench volume, to start", offset: -30, reps: "3 × 8 to 10" },
+  { line: "Paused", offset: -25, reps: "3 × 5" },
 ];
 
 export const STARTING_WEIGHTS: { group: string; rows: { name: string; start: string; then: string }[] }[] = [
@@ -500,16 +528,17 @@ export const STARTING_WEIGHTS: { group: string; rows: { name: string; start: str
     group: "Heavy full body",
     rows: [
       { name: "Bench top set, T", start: "From the best 155 set on Dec 23 or Dec 31: the weight Epley gives for 5 at that many reps, rounded down to 5 (155 × 10 makes 175)", then: "+5 when the top set reaches 7 clean reps; −10 after two heavy days under 5" },
-      { name: "Bench back-offs", start: "T − 20, with a 1 s stop on the chest", then: "Follows T" },
+      { name: "Bench back-offs", start: "T − 15", then: "Follows T" },
       { name: "Trap bar", start: "300 × 3, closed or not: 290 × 5 on Nov 17 already covers it by Epley. 290 × 4 on a day the 5s are gone", then: "Hold. One set of 5 on the last heavy day in June, which is the next try if the goal is still open" },
       { name: "Bulgarian split squat", start: "Where December leaves it: 45 a hand on Dec 5, up 5 each clean light lower. About 60 a hand for 6 a leg matches the Smith's 225 × 5, give or take 10: 40 × 6 on Nov 7 felt like that day's 175", then: "+5 a hand when both sets of 6 are clean on both legs" },
       { name: "Pullups, dips", start: "2 × 5 and 1 × 10, bodyweight", then: "Hold" },
     ],
   },
   {
-    group: "Bench volume",
+    group: "Bench days",
     rows: [
       { name: "Bench 3 × 8 to 10", start: "T − 30, where 145 × 8 × 3 was hard on the third set with the bench at 175", then: "Its own count: +5 when all three sets reach 10, then back to 8s" },
+      { name: "Paused bench", start: "T − 25", then: "Follows T" },
       { name: "Incline chest press, Life Fitness", start: "90, a first guess at two-thirds of the 3 × 8 weight; settle where 8 leaves 2 reps. The dumbbell stand-in starts at 35 a hand, also a guess", then: "The next pin, or 5 a hand, when both sets reach 10" },
       { name: "Cable row", start: "The last clean 2 × 5 in December", then: "About 82% of T; a 5 lb step is the pin below for one more rep" },
       { name: "Triceps pushdown", start: "Where 10 leaves 2–3 reps", then: "A step when both sets reach 12" },
@@ -548,7 +577,6 @@ export const CUT: { what: string; why: string }[] = [
   { what: "Cable fly", why: "A fourth press on the same tissue as the bench, dips and the machine." },
   { what: "Light trap bar and squat, and the back-off sets", why: "One heavy set a week holds them." },
   { what: "The Smith squat", why: "Out once 225 × 5 closes, by choice on Nov 28: too much load on the spine. The split squat takes its slot on the heavy day, and came off Saturday to make room." },
-  { what: "The light paused bench day", why: "Cardio comes first in this block, so the bench gets two days. The pause moved to the heavy day's back-offs." },
 ];
 
 export const HYPERMOBILITY: string[] = [
@@ -567,5 +595,4 @@ export const BEFORE: string[] = [
   "Zone 2 starts in BC in December: two or three easy goes of 20–30 minutes a week.",
   "Weigh in on at least four mornings a week, and tape the waist at the navel once a week.",
   "The Dec 23 and Dec 31 heavy uppers set T, so there's no separate bench test.",
-  "The flat press is the top of the Life Fitness machine's three handle notches. Note which notch the incline press uses.",
 ];
