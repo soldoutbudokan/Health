@@ -321,8 +321,8 @@ export default function NextBlockPage() {
           </ol>
         </div>
         <p className="text-sm font-semibold text-[color:var(--arena-ink-2)]">
-          Orange is the heavy day, navy is gym work, white is cardio. About 2 hours of Zone 2 a
-          week, plus the intervals. Wednesday&apos;s Zone 2 floats to whichever weekday is free,
+          Orange is the heavy day, navy is gym work, white is cardio. About 2 hours 20 of Zone
+          2 a week, plus the intervals. Wednesday&apos;s Zone 2 floats to whichever weekday is free,
           and its minutes go on the weekend when none is. If Monday is gone, the heavy day takes
           the next free weekday and bench volume follows two or more days later.
         </p>

@@ -236,7 +236,7 @@ export const PIECES: Piece[] = [
     short: "Zone 2",
     name: "Zone 2",
     kind: "cardio",
-    when: "Anywhere, about 2 hours a week",
+    when: "Anywhere, about 2 hours 20 a week",
     time: "20–60 min a go",
     items: [
       { name: "Bike or elliptical", dose: "first choice" },
@@ -244,7 +244,7 @@ export const PIECES: Piece[] = [
       { name: "Sled", dose: "when it's free" },
       { name: "Easy run-walk, from February", dose: "one a week, 20–30 min" },
     ],
-    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the rest rides on the weekend. It starts in December in BC at two or three short goes a week, and reaches the full amount by Jan 18. The run-walk counts toward the two hours and goes on Sunday.",
+    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the rest rides on the weekend. It starts in December in BC at two or three short goes a week, and reaches the full amount by Jan 18. The run-walk counts toward the total and goes on Sunday.",
   },
   {
     id: "knees",
@@ -310,7 +310,7 @@ export interface WeekDay {
 export const NORMAL_WEEK: WeekDay[] = [
   { day: "Mon", slots: [{ id: "H" }] },
   { day: "Tue", slots: [] },
-  { day: "Wed", slots: [{ id: "Z", minutes: 40 }], note: "any free weekday" },
+  { day: "Wed", slots: [{ id: "Z", minutes: 60 }], note: "any free weekday" },
   { day: "Thu", slots: [{ id: "J2" }, { id: "B2" }, { id: "I" }] },
   { day: "Fri", slots: [] },
   { day: "Sat", slots: [{ id: "J" }, { id: "B3" }, { id: "Z", minutes: 20 }, { id: "knees" }], lead: "J" },
@@ -359,7 +359,7 @@ export interface ShortWeek {
 export const SHORT_WEEKS: ShortWeek[] = [
   {
     free: "3",
-    weekdays: [[{ id: "H" }], [{ id: "Z", minutes: 40 }], [{ id: "J2" }, { id: "B2" }, { id: "I" }]],
+    weekdays: [[{ id: "H" }], [{ id: "Z", minutes: 60 }], [{ id: "J2" }, { id: "B2" }, { id: "I" }]],
     saturday: [{ id: "J" }, { id: "B3" }, { id: "Z", minutes: 20 }, { id: "knees" }],
     sunday: [{ id: "Z", minutes: 60 }, { id: "hips" }],
     note: "The normal week.",
