@@ -475,6 +475,32 @@ body {
 .arena-details[open] .arena-caret {
   transform: rotate(90deg);
 }
+/* A day in the week opens to its sessions. The tile is the summary, and on the
+   seven-column strip the panel breaks out of its own column to run the full
+   width: --i is the column, 0.5rem the gap. */
+.arena-day > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.arena-day > summary::-webkit-details-marker {
+  display: none;
+}
+.arena-day[open] .arena-day-tile {
+  outline: 3px solid var(--arena-orange-bright);
+  outline-offset: 2px;
+}
+@media (min-width: 640px) {
+  .arena-day-panel {
+    width: calc(700% + 3rem);
+    margin-left: calc(var(--i) * (-100% - 0.5rem));
+  }
+  .arena-week:has(.arena-day[open]) {
+    align-items: start;
+  }
+}
+.arena-lines:has(.arena-day[open]) > svg {
+  display: none;
+}
 /* Border colours live here, not in utilities: the unlayered `* { border-color }`
    above outranks Tailwind's layered border-colour classes. */
 .arena-lines {

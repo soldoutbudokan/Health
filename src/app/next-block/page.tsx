@@ -11,7 +11,6 @@ import {
   HYPERMOBILITY,
   KIND_RANK,
   NORMAL_WEEK,
-  PIECES,
   RULES,
   SHORT_WEEKS,
   STARTING_WEIGHTS,
@@ -41,8 +40,10 @@ import { goalTracks, trapBarRampFor, type GoalTrack, type RampStep } from "@/lib
  * 4, 2026 from four samples, and lives in globals.css under `.arena`. The
  * scoreboard and the progress bars read the log through `goalTracks()`, so
  * they show the same figures `/last-stretch` does; everything else is the
- * data file. Reference material sits in closed `<details>`, which work
- * without JavaScript, so the snapshot keeps it too.
+ * data file. A day in the week opens to its sessions, asked for on November
+ * 29, 2026: each tile is the `<summary>` of a `<details>`, and the seven share
+ * a name so one closes when another opens. Reference material sits in closed
+ * `<details>` too. Both work without JavaScript, so the snapshot keeps them.
  */
 
 export const metadata = { title: "The Next Block · Health" };
@@ -88,7 +89,53 @@ function Chips({ slots }: { slots: Slot[] }) {
   );
 }
 
-function DayTile({ day }: { day: WeekDay }) {
+/** What the heavy day's panel reads from the log and the plate table. */
+interface HeavyExtras {
+  ramp?: RampStep[];
+  rampNoFives?: RampStep[];
+  best?: { weight: number; reps: number };
+}
+
+function TrapBarRamp({ heavy }: { heavy: HeavyExtras }) {
+  if (!heavy.ramp) return null;
+  return (
+    <section className="arena-panel grid gap-5 p-5 md:col-span-2 md:grid-cols-2">
+      <div className="space-y-4">
+        <div className="space-y-1">
+          <p className="arena-eyebrow text-[color:var(--arena-orange-text)]">
+            Heavy day · eleven warmup reps, then one try
+          </p>
+          <h3 className="arena-display text-3xl">The trap bar ramp</h3>
+        </div>
+        <Ramp title="With the 5s on the rack" steps={heavy.ramp} />
+        {heavy.rampNoFives && <Ramp title="No 5s that day" steps={heavy.rampNoFives} />}
+        <p className="text-sm leading-relaxed text-[color:var(--arena-panel-ink-2)]">
+          The ramp is beltless, and the belt goes on for the top set. A minute after the first
+          two, 2&ndash;3 after the double, 4&ndash;5 after the single. The bar takes one 45, one
+          35, one 25 and one 10 a side, and a 5 when the 5s are there, so 300 is all five on.
+          Without the 5s, 290 &times; 4 is the same work as 300 &times; 3.
+        </p>
+      </div>
+      <TrapBarSetup setup={{ top: 300, best: heavy.best }} />
+    </section>
+  );
+}
+
+/** A day's sessions, in the order they're done. */
+function DayPanel({ day, heavy }: { day: WeekDay; heavy: HeavyExtras }) {
+  return (
+    <div className="arena-day-panel grid gap-4 pt-3 md:grid-cols-2">
+      {day.slots.map((slot) => (
+        <Fragment key={slot.id}>
+          <SessionCard piece={pieceById(slot.id)} wide={slot.id === "H"} minutes={slot.minutes} />
+          {slot.id === "H" && <TrapBarRamp heavy={heavy} />}
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+function DayTile({ day, index, heavy }: { day: WeekDay; index: number; heavy: HeavyExtras }) {
   if (day.slots.length === 0) {
     return (
       <li className="flex items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1.5">
@@ -109,27 +156,36 @@ function DayTile({ day }: { day: WeekDay }) {
     .filter((s) => s !== lead)
     .map((s) => (s.minutes !== undefined ? `Zone 2 ${s.minutes} min` : pieceById(s.id).short.toLowerCase()));
   return (
-    <li className="flex items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1.5">
-      <span className="arena-eyebrow w-10 shrink-0 sm:w-auto sm:text-center">{day.day}</span>
-      <span className={`${TILE[piece.kind]} flex flex-1 items-baseline gap-2 rounded-xl px-3 py-2.5 sm:min-h-32 sm:flex-col sm:items-center sm:justify-center sm:gap-0.5 sm:px-1.5 sm:text-center`}>
-        <span className="arena-display text-3xl">{piece.tile.big}</span>
-        {sub && <span className="text-xs font-bold">{sub}</span>}
-        {extras.length > 0 && (
-          <span className="text-xs leading-tight opacity-85">+ {extras.join(", ")}</span>
-        )}
-        {day.note && <span className="text-xs leading-tight opacity-85">{day.note}</span>}
-      </span>
+    <li style={{ "--i": index } as React.CSSProperties}>
+      <details name="week" className="arena-day group">
+        <summary className="flex items-center gap-3 sm:h-full sm:flex-col sm:items-stretch sm:gap-1.5">
+          <span className="arena-eyebrow w-10 shrink-0 sm:w-auto sm:text-center">{day.day}</span>
+          <span className={`arena-day-tile ${TILE[piece.kind]} relative flex flex-1 items-baseline gap-2 rounded-xl px-3 py-2.5 sm:min-h-32 sm:flex-col sm:items-center sm:justify-center sm:gap-0.5 sm:px-1.5 sm:text-center`}>
+            <span className="arena-display text-3xl">{piece.tile.big}</span>
+            {sub && <span className="text-xs font-bold">{sub}</span>}
+            {extras.length > 0 && (
+              <span className="text-xs leading-tight opacity-85">+ {extras.join(", ")}</span>
+            )}
+            {day.note && <span className="text-xs leading-tight opacity-85">{day.note}</span>}
+            <span aria-hidden className="ml-auto self-center text-xl font-bold leading-none sm:absolute sm:right-2 sm:top-1.5">
+              <span className="group-open:hidden">+</span>
+              <span className="hidden group-open:inline">&minus;</span>
+            </span>
+          </span>
+        </summary>
+        <DayPanel day={day} heavy={heavy} />
+      </details>
     </li>
   );
 }
 
-function SessionCard({ piece, wide = false }: { piece: Piece; wide?: boolean }) {
+function SessionCard({ piece, wide = false, minutes }: { piece: Piece; wide?: boolean; minutes?: number }) {
   let n = 0;
   return (
     <section className={`arena-panel flex flex-col gap-3 p-5 ${wide ? "md:col-span-2" : ""}`}>
       <div className="space-y-1">
         <p className="arena-eyebrow text-[color:var(--arena-orange-text)]">
-          {piece.when} · {piece.time}
+          {piece.when} · {minutes !== undefined ? `${minutes} min today` : piece.time}
         </p>
         <h3 className="arena-display text-3xl">{piece.name}</h3>
       </div>
@@ -262,16 +318,20 @@ export default function NextBlockPage() {
     "bench",
   ]);
   const best = bestWeight(workouts, "Trap bar deadlift", 5);
-  const ramp = trapBarRampFor(300, 3);
-  const rampNoFives = trapBarRampFor(290, 4);
+  const heavy: HeavyExtras = {
+    ramp: trapBarRampFor(300, 3),
+    rampNoFives: trapBarRampFor(290, 4),
+    best:
+      best?.weightLbs !== undefined && best.reps !== undefined
+        ? { weight: best.weightLbs, reps: best.reps }
+        : undefined,
+  };
   const track = (id: string) => tracks.find((t) => t.id === id);
   const trap = track("deadlift");
   const squat = track("squat");
   const bench = track("bench");
   const toTest = daysBetween(today, TEST_DAY);
 
-  const sessions = PIECES.filter((p) => p.kind !== "joint");
-  const joints = PIECES.filter((p) => p.kind === "joint");
   const lookup = Array.from({ length: 17 }, (_, i) => 130 + i * 5);
   const otherGoals = GOALS.filter((g) => g.state === "new");
 
@@ -314,71 +374,29 @@ export default function NextBlockPage() {
             <path d="M250 176 L250 70 L430 70 L430 176" fill="none" stroke="var(--arena-line)" strokeWidth="4" />
             <circle cx="340" cy="70" r="56" fill="none" stroke="var(--arena-line)" strokeWidth="4" />
           </svg>
-          <ol className="relative grid gap-2 sm:grid-cols-7">
-            {NORMAL_WEEK.map((d) => (
-              <DayTile key={d.day} day={d} />
+          <ol className="arena-week relative grid gap-2 sm:grid-cols-7">
+            {NORMAL_WEEK.map((d, i) => (
+              <DayTile key={d.day} day={d} index={i} heavy={heavy} />
             ))}
           </ol>
         </div>
-        <p className="text-sm font-semibold text-[color:var(--arena-ink-2)]">
-          Orange is the heavy day, navy is gym work, white is cardio. About 2 hours 20 of Zone
-          2 a week, plus the intervals. Wednesday&apos;s Zone 2 floats to whichever weekday is free,
-          and its minutes go on the weekend when none is. If Monday is gone, the heavy day takes
-          the next free weekday and bench volume follows two or more days later.
-        </p>
-      </section>
-
-      <section className="space-y-4">
-        <Heading sub={`T is the bench top set, worked out from the best 155 set on Dec 23 or Dec 31. Until then the numbers under each bench line are drawn for T = ${EXAMPLE_T}, with what to load when the bench is taken.`}>
-          The sessions
-        </Heading>
-        <div className="grid gap-4 md:grid-cols-2">
-          {sessions.map((p) => (
-            <Fragment key={p.id}>
-              <SessionCard piece={p} wide={p.id === "H"} />
-              {p.id === "H" && ramp && (
-                <section className="arena-panel grid gap-5 p-5 md:col-span-2 md:grid-cols-2">
-                  <div className="space-y-4">
-                    <div className="space-y-1">
-                      <p className="arena-eyebrow text-[color:var(--arena-orange-text)]">
-                        Heavy day · eleven warmup reps, then one try
-                      </p>
-                      <h3 className="arena-display text-3xl">The trap bar ramp</h3>
-                    </div>
-                    <Ramp title="With the 5s on the rack" steps={ramp} />
-                    {rampNoFives && <Ramp title="No 5s that day" steps={rampNoFives} />}
-                    <p className="text-sm leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-                      The ramp is beltless, and the belt goes on for the top set. A minute after
-                      the first two, 2&ndash;3 after the double, 4&ndash;5 after the single.
-                      The bar takes one 45, one 35, one 25 and one 10 a side, and a 5 when the 5s
-                      are there, so 300 is all five on. Without the 5s, 290 &times; 4 is the same
-                      work as 300 &times; 3.
-                    </p>
-                  </div>
-                  <TrapBarSetup
-                    setup={{
-                      top: 300,
-                      best:
-                        best?.weightLbs !== undefined && best.reps !== undefined
-                          ? { weight: best.weightLbs, reps: best.reps }
-                          : undefined,
-                    }}
-                  />
-                </section>
-              )}
-            </Fragment>
-          ))}
-        </div>
-      </section>
-
-      <section className="space-y-4">
-        <Heading sub="Twelve minutes each, for the shins, calves, knees and hip flexors the jump uses and nothing else in the week trains.">
-          Joint blocks
-        </Heading>
-        <div className="grid gap-4 md:grid-cols-2">
-          {joints.map((p) => (
-            <SessionCard key={p.id} piece={p} />
-          ))}
+        <div className="space-y-2 text-sm font-semibold text-[color:var(--arena-ink-2)]">
+          <p>
+            Tap a day to open its sessions. Orange is the heavy day, navy is gym work, white is
+            cardio. About 2 hours 20 of Zone 2 a week, plus the intervals. Wednesday&apos;s Zone
+            2 floats to whichever weekday is free, and its minutes go on the weekend when none
+            is.
+          </p>
+          <p>
+            If Monday is gone, the heavy day moves to Tuesday and nothing else changes. If it
+            can&apos;t go until Wednesday or later, bench volume takes the light bench&apos;s place
+            after Saturday&apos;s jumps, and the intervals and short jumps sit that week out.
+          </p>
+          <p>
+            T is the bench top set, worked out from the best 155 set on Dec 23 or Dec 31. Until
+            then the bench numbers are drawn for T = {EXAMPLE_T}, with what to load when the
+            bench is taken.
+          </p>
         </div>
       </section>
 

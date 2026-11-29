@@ -436,6 +436,17 @@ with 10 either way on it (Section 11). Don't put the Smith back.
 for a day the 5s are gone, with the setup checklist: `trapBarRampFor()` and
 `TrapBarSetup`, the same pieces `/last-stretch` uses.
 
+**A day in the week opens to its sessions.** Asked for on November 29, 2026.
+Each tile on `/next-block` is the `<summary>` of a `<details>`, and the seven
+share `name="week"` so one closes when another opens; on the seven-column strip
+the panel breaks out of its column through the `--i` custom property
+(`.arena-day-panel` in `globals.css`). It is plain HTML on purpose: the
+snapshot strips scripts and disables buttons, and `<details>` survives both.
+The separate list of session cards went, so a piece on no day of `NORMAL_WEEK`
+has nowhere to show. The second week diagram, for a heavy day off Monday, came
+out on November 28 and the owner doesn't want it back; the caption under the
+week says how that week runs, and Section 11 has the working.
+
 **Not built yet.** None of the new sessions has a `program.ts` entry or a
 session type, and the starting weights are formulas. Both are due before
 January 4. Until then, log a heavy full-body day as `full-body`.
