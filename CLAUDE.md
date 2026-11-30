@@ -268,10 +268,13 @@ film of November 3's 290 × 3 showed the bar set about 4 in behind mid-foot and
 rolling forward as the first rep started. From November 17 every heavy lower's
 card carries it under the ramp (`TrapBarSetup`, fed by `trapBarSetup()` in
 `src/lib/lastStretch.ts`): the hex bar from above, showing where to stand, then
-six cues in two groups of three. The owner's edits bind: no step about the
-arms, no roll check, Breath and Push the floor away are the two loud ones, and
-the last is never called a pull. The line above the diagram is the heaviest
-logged set of 5 before that day, read from the log. It is built to be
+nine cues in three groups of three, rewritten by the owner on November 30,
+2026: laces on the line, soft knees, hinge; squeeze, chin tucked, crush the
+armpits; chest up and the two clicks, breath, push the floor away. A line
+under it keeps the brace on the way down, with any fresh air taken at the top,
+never mid-descent. The owner's edits bind: no roll check, Breath and Push the
+floor away are the two loud ones, and the last is never called a pull. The
+line above the diagram is the heaviest logged set of 5 before that day, read from the log. It is built to be
 remembered and to wind the lifter up, by request, and nothing in it is
 clickable. Section 10 of `docs/training-plan.md` has the film's figures.
 

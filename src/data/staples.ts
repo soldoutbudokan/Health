@@ -1524,7 +1524,7 @@ export const STAPLE_FOODS: Food[] = [
     per: "1 bag (~60 g)",
     gramsPerServing: 60,
     macros: { calories: 300, protein: 5, carbs: 36, fat: 15, fiber: 3.5, sugar: 2.5, sodium: 460 },
-    note: "A 60 g bag listing via search summaries on Nov 5 (300 kcal, 15 g fat, 36 g carbs, 460 mg sodium); the wrapper wasn't seen. Protein, fibre and sugar are scaled from a 49 g listing of the same flavour (4 g, 3 g, 2 g). Other listings run 290–380 mg sodium for about 50 g, so call the bag 350–460.",
+    note: "A 60 g bag listing via search summaries on Nov 5 (300 kcal, 15 g fat, 36 g carbs, 460 mg sodium); the wrapper wasn't seen. Protein, fibre and sugar are scaled from a 49 g listing of the same flavour (4 g, 3 g, 2 g). Other listings run 290–380 mg sodium for about 50 g, so call the bag 350–460. A second entry under this id, scaled on Sep 22 from a 50 g listing to 288 kcal and 350 mg, came out on Nov 30.",
     tags: ["chips", "potato chips", "kettle chips", "bbq", "barbecue", "smokin sweet bbq", "covered bridge", "snack", "packaged"],
   },
   {
@@ -1571,18 +1571,6 @@ export const STAPLE_FOODS: Food[] = [
     macros: { calories: 85, protein: 1, carbs: 11.5, fat: 4, fiber: 1, sugar: 6.5, sodium: 40 },
     note: "PC's own panel for two cookies (34 g), halved, Nov 3: 170 kcal, 8 g fat, 23 g carbs, 2 g fibre, 13 g sugar, 2 g protein and 80 mg sodium. An older listing had a pair at 31 g and 160 kcal, so earlier bags ran a little smaller. Other PC cookies are close but not the same.",
     tags: ["cookie", "chocolate chip", "decadent", "president's choice", "presidents choice", "pc", "snack", "dessert", "packaged"],
-  },
-  {
-    id: "pkg-covered-bridge-smokin-sweet-bbq-60g",
-    name: "Smokin' Sweet BBQ Kettle Chips",
-    variant: "single-serve bag",
-    brand: "Covered Bridge",
-    source: "packaged",
-    per: "1 bag (~60 g)",
-    gramsPerServing: 60,
-    macros: { calories: 288, protein: 4.8, carbs: 35, fat: 14.4, fiber: 3.6, sugar: 3, sodium: 350 },
-    note: "No wrapper read. This flavour's own listing (50 g: 240 kcal, 4 g protein, 12 g fat, 3 g fibre, 290 mg sodium), scaled to the 60 g bag on Sep 22. Carbs weren't listed, so they're worked out from the calories. A little lower than the other two Covered Bridge flavours, which were scaled from a different panel; call it 275–310 kcal. Sugar is a guess, 2–5 g; sodium 280–450 mg. Assumes the 60 g single-serve bag.",
-    tags: ["chips", "potato chips", "kettle chips", "bbq", "barbecue", "smokin sweet bbq", "covered bridge", "snack", "packaged"],
   },
   {
     id: "pkg-madegood-crispy-squares-smores",

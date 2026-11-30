@@ -6,14 +6,17 @@ import type { SetupCue } from "@/lib/lastStretch";
  * the bar set about 4 in behind mid-foot and rolling forward as the first rep
  * started.
  *
- * The owner's edits, which bind: no step about the arms, no roll check,
- * Breath and Push the floor away are the two loud ones, and the last is never
- * called a pull.
+ * The owner's edits, which bind: no roll check, Breath and Push the floor
+ * away are the two loud ones, and the last is never called a pull. On
+ * November 30, 2026 the owner rewrote the list to nine cues, adding soft
+ * knees, the hinge and crushing the armpits; the earlier "no step about the
+ * arms" went with it, since the armpits cue is his.
  *
  * It is built to be remembered and to wind the lifter up, by request:
- *  - six cues in two groups of three, because three is easy to hold and six
- *    is not. The first group climbs the body, feet then hands then head; the
- *    second is the sequence that fires the rep.
+ *  - nine cues in three groups of three, because three is easy to hold. The
+ *    first group gets into the bar, the second locks the top half to it, the
+ *    third is the sequence that fires the rep: the chest and slack first, then
+ *    the breath, so the brace is taken in the position the rep starts from.
  *  - each cue is the words said in the head, so reading the titles top to
  *    bottom is the whole routine.
  *  - the type gets heavier toward the last cue, which is the only one on
@@ -27,14 +30,32 @@ import type { SetupCue } from "@/lib/lastStretch";
  * colour is borrowed.
  */
 
-const SET: { cue: string; detail: string }[] = [
+type Cue = { cue: string; detail: string };
+
+const STAND: Cue[] = [
   {
     cue: "Laces on the line",
     detail:
       "Feet hip width, the same gap to each handle. The middle of your laces level with the middle of the handles. Not your ankles: that is too far forward.",
   },
+  {
+    cue: "Soft knees",
+    detail: "Unlock them before anything moves. Never snapped back, here or at the top of a rep.",
+  },
+  {
+    cue: "Hinge",
+    detail:
+      "Hips back, then sit down into the bar: bend the knees a little more than feels natural, so the legs take the lift and the back holds. Flat back from head to hips.",
+  },
+];
+
+const LOCK: Cue[] = [
   { cue: "Squeeze", detail: "The middle of each handle, both hands the same. Crush them." },
   { cue: "Chin tucked", detail: "Eyes on the floor, two metres ahead." },
+  {
+    cue: "Crush the armpits",
+    detail: "Arms straight, pull them into your sides. The bar stays close and the back stays flat.",
+  },
 ];
 
 const iron = "var(--nav-bg)";
@@ -165,41 +186,47 @@ export function TrapBarSetup({ setup }: { setup: SetupCue }) {
         </div>
 
         <ol className="mt-2 space-y-2.5">
-          <li>
-            <Group label="Set" />
-          </li>
-          {SET.map((s, i) => (
-            <li key={s.cue} className="flex items-baseline gap-2">
-              <Num n={i + 1} />
-              <div>
-                <p className="font-display text-xl font-medium uppercase leading-none tracking-wide">{s.cue}</p>
-                <p className="mt-1 text-xs leading-snug" style={{ color: dust }}>
-                  {s.detail}
-                </p>
-              </div>
-            </li>
-          ))}
+          {[
+            { label: "Stand", cues: STAND, from: 1 },
+            { label: "Lock", cues: LOCK, from: 4 },
+          ].flatMap((g) => [
+            <li key={g.label}>
+              <Group label={g.label} />
+            </li>,
+            ...g.cues.map((s, i) => (
+              <li key={s.cue} className="flex items-baseline gap-2">
+                <Num n={g.from + i} />
+                <div>
+                  <p className="font-display text-xl font-medium uppercase leading-none tracking-wide">{s.cue}</p>
+                  <p className="mt-1 text-xs leading-snug" style={{ color: dust }}>
+                    {s.detail}
+                  </p>
+                </div>
+              </li>
+            )),
+          ])}
           <li>
             <Group label="Go" />
           </li>
           <li className="flex items-baseline gap-2">
-            <Num n={4} colour={chalk} />
+            <Num n={7} />
+            <div>
+              <p className="font-display text-xl font-medium uppercase leading-none tracking-wide">
+                Chest up. Click. Click.
+              </p>
+              <p className="mt-1 text-xs leading-snug" style={{ color: dust }}>
+                Lift the chest and take the slack out gently through both clicks. Tight and quiet.
+              </p>
+            </div>
+          </li>
+          <li className="flex items-baseline gap-2">
+            <Num n={8} colour={chalk} />
             <div>
               <p className="font-display text-[2.1rem] font-bold uppercase leading-[0.9] tracking-wide">
                 <strong>Breath</strong>
               </p>
               <p className="mt-1 text-xs leading-snug" style={{ color: dust }}>
-                A big one, into the belt. Brace for a punch.
-              </p>
-            </div>
-          </li>
-          <li className="flex items-baseline gap-2">
-            <Num n={5} />
-            <div>
-              <p className="font-display text-xl font-medium uppercase leading-none tracking-wide">Click. Click.</p>
-              <p className="mt-1 text-xs leading-snug" style={{ color: dust }}>
-                Take the slack out: lift gently through both clicks, chest up. Tight and quiet. Hold
-                one second.
+                A big one, into the belt, slack still held. Brace hard, as if for a punch. Hold one second.
               </p>
             </div>
           </li>
@@ -207,14 +234,14 @@ export function TrapBarSetup({ setup }: { setup: SetupCue }) {
       </div>
 
       <div className="flex items-baseline gap-2 px-3 py-3" style={{ background: chalk, color: "var(--nav-on-ink)" }}>
-        <Num n={6} colour="var(--nav-on-ink)" />
+        <Num n={9} colour="var(--nav-on-ink)" />
         <div>
           <p className="font-display text-[2.35rem] font-bold uppercase leading-[0.88] tracking-wide">
             <strong>Push the floor away</strong>
           </p>
           <p className="mt-1.5 text-xs font-medium leading-snug">
-            Everything you have, straight down. Hips and shoulders rise together. Stand tall, no lean
-            back.
+            Everything you have, straight down. Hips and shoulders rise together. Stand tall, knees
+            soft, no lean back.
           </p>
         </div>
       </div>
@@ -222,10 +249,15 @@ export function TrapBarSetup({ setup }: { setup: SetupCue }) {
       <div className="px-3 py-2.5">
         <p className="font-display text-base font-bold uppercase leading-tight tracking-wide">
           <span style={{ color: dust }}>Every rep: </span>
-          Breath <span style={{ color: dust }}>›</span> Click. Click. <span style={{ color: dust }}>›</span> Push
+          Click. Click. <span style={{ color: dust }}>›</span> Breath <span style={{ color: dust }}>›</span> Push
+        </p>
+        <p className="mt-1.5 font-display text-base font-bold uppercase leading-tight tracking-wide">
+          <span style={{ color: dust }}>On the way down: </span>
+          Stay braced
         </p>
         <p className="mt-0.5 text-[11px] leading-snug" style={{ color: dust }}>
-          Set it down on the same spot and let it settle first.
+          Hips back first, bar close, belly tight the whole way. Need air? A short sip at the top,
+          brace kept, never mid-descent. Set it down on the same spot and let it settle first.
         </p>
       </div>
     </div>
