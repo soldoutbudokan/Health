@@ -1981,4 +1981,16 @@ export const STAPLE_FOODS: Food[] = [
     note: "USDA dry-roasted peanuts with salt, per 100 g, added Nov 25; log grams as a fraction, 15 g is 0.15. Atwater runs about 8% high, as it does for most nuts. Salting varies a lot by brand, so sodium is 200–800 mg per 100 g; unsalted is near zero.",
     tags: ["peanuts", "peanut", "cacahuates", "nuts", "roasted", "salted", "snack"],
   },
+  {
+    id: "pkg-laid-back-honey-habanero",
+    name: "Honey Habanero nut mix",
+    variant: "cashews and almonds",
+    brand: "Laid Back Snacks",
+    source: "packaged",
+    per: "1 serving (50 g)",
+    gramsPerServing: 50,
+    macros: { calories: 250, protein: 8, carbs: 17, fat: 18, fiber: 3, sugar: 9, sodium: 470 },
+    note: "The Canadian panel as Well.ca lists it, read from a search summary on Nov 30; the brand and retailer sites were blocked. MEC lists a third of the bag at 230 kcal, 7 g protein and 420 mg sodium, so the regular bag is about 150 g and a mini about one serving. Logged on Nov 30 as \"hot habanero cashews\", the closest product found, so check the flavour on the next pack.",
+    tags: ["laid back", "laid back snacks", "habanero", "honey habanero", "cashews", "almonds", "nuts", "spicy", "snack", "packaged"],
+  },
 ];
