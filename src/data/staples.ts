@@ -418,6 +418,18 @@ export const PACKAGED_FOODS: Food[] = [
     tags: ["candy", "sweets", "sour patch", "sour patch kids", "gummy", "snack", "sugar"],
   },
   {
+    id: "pkg-meiji-kajyu-gummy-grape",
+    name: "Kajyu Gummy",
+    variant: "grape",
+    brand: "Meiji",
+    source: "packaged",
+    per: "1 packet (54 g)",
+    gramsPerServing: 54,
+    macros: { calories: 178, protein: 3.4, carbs: 41, fat: 0, sodium: 16 },
+    note: "Scaled by weight on Dec 1 from Meiji's 13.6 g Halloween grape and muscat bag (45 kcal, 0.8 g protein, 10.3 g carbs, 0.01 g salt), which is the same gummy; the packet's own panel wasn't reachable. Call it 165–185 kcal. Japanese labels give carbs only, so sugar and fibre are blank, though nearly all of it is sugar. Older and imported packets are 51 g, about 0.94.",
+    tags: ["meiji", "kajyu", "kaju", "fruit gummy", "gummy", "grape", "japanese", "candy", "snack", "packaged"],
+  },
+  {
     id: "pkg-kasugai-fruit-gummy",
     name: "Fruit Gummy",
     brand: "Kasugai",
