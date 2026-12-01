@@ -956,6 +956,17 @@ export const STAPLE_FOODS: Food[] = [
     tags: ["lasagna", "lasagne", "pasta", "beef", "lean beef", "homemade", "italian", "dinner"],
   },
   {
+    id: "staple-goulash-homemade-lean-beef",
+    name: "Goulash",
+    variant: "homemade, lean beef, shells, tomato sauce",
+    source: "claude",
+    per: "1 bowl (~2 cups, ~450 g)",
+    gramsPerServing: 450,
+    macros: { calories: 620, protein: 36, carbs: 75, fat: 19, fiber: 7.5, sugar: 13, sodium: 900 },
+    note: "Estimated on Nov 30, no recipe given: about 4 oz raw 90/10 beef, 75 g dry pasta shells, a cup of tomato sauce, onion and a teaspoon of oil. Call it 450–850 kcal, mostly the bowl size and how much pasta. Sodium 600–1,300 mg, nearly all from the sauce. Log a bigger or smaller bowl with the servings multiplier.",
+    tags: ["goulash", "american goulash", "pasta", "shells", "beef", "lean beef", "tomato", "homemade", "dinner"],
+  },
+  {
     id: "staple-carrots-raw",
     name: "Carrots, raw",
     source: "usda",
