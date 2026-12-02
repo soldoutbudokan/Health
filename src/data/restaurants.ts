@@ -351,6 +351,17 @@ export const RESTAURANT_FOODS: Food[] = [
     tags: ["tim hortons", "timmies", "protein latte", "latte", "espresso", "protein", "hot drink", "coffee", "chain", "snack"],
   },
   {
+    id: "timhortons-vanilla-dip-donut",
+    name: "Vanilla Dip Donut",
+    brand: "Tim Hortons",
+    source: "claude",
+    per: "1 donut (~76 g)",
+    gramsPerServing: 76,
+    macros: { calories: 250, protein: 4, carbs: 40, fat: 7, fiber: 1, sugar: 19, sodium: 190 },
+    note: "Third-party listings via search summaries on Dec 2; Tim Hortons' own calculator wasn't in the results. The one citing Tim Hortons Canada's April 2025 data gives these figures; CalorieKing has 276 kcal and 9 g fat for a 76 g donut. Call it 250–290 kcal and sodium 180–220 mg. The sprinkled one is a separate listing.",
+    tags: ["tim hortons", "timmies", "vanilla dip", "vanilla", "donut", "doughnut", "yeast donut", "chain", "snack"],
+  },
+  {
     id: "timhortons-timbit-old-fashioned-plain",
     name: "Timbit",
     variant: "Old Fashioned Plain",
