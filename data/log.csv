@@ -1157,4 +1157,5 @@ e657f786-57b1-43f0-b515-261c9e15371d,2026-09-10,snack,Poha chivda,"spiced, homem
 2026-12-02-snack-tims-vanilla-dip,2026-12-02,snack,Vanilla Dip Donut,,Tim Hortons,1 donut (~76 g),1,250,4,40,7,1,19,190,claude,2026-12-02T20:08:00.000Z
 2026-12-02-snack-timbits-birthday-cake,2026-12-02,snack,Timbit,Birthday Cake,Tim Hortons,1 Timbit (~21 g),4,78,1,12,3,0.2,8,75,claude,2026-12-02T20:08:00.000Z
 2026-12-02-dinner-dominos-pepperoni-feast,2026-12-02,dinner,Pepperoni Feast Pizza,"large, hand tossed; chain assumed",Domino's,"1 slice (1/8 of a 14 in large, ~140 g)",2,350,15,36,16,2,4,820,claude,2026-12-02T21:00:00.000Z
-2026-12-02-dinner-dominos-deluxe,2026-12-02,dinner,Deluxe Pizza,"large, hand tossed; chain assumed",Domino's,"1 slice (1/8 of a 14 in large, ~140 g)",2,320,13,37,13.5,2.5,4,700,claude,2026-12-02T21:00:00.000Z
+2026-12-02-dinner-dominos-deluxe,2026-12-02,dinner,Deluxe Pizza,"large, hand tossed; chain assumed",Domino's,"1 slice (1/8 of a 14 in large, ~140 g)",1,320,13,37,13.5,2.5,4,700,claude,2026-12-02T21:00:00.000Z
+2026-12-02-dinner-prime-protein-shake,2026-12-02,dinner,Prime Protein Shake,32 g protein,Prime,1 can (325 mL),1,150,32,3,0.5,0,2,320,packaged,2026-12-02T23:54:00.000Z
