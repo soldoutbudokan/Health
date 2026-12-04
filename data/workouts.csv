@@ -718,3 +718,31 @@ id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,note,so
 2026-11-30-05,2026-11-30,heavy-lower,Smith machine squat,compound,2,5,200,,,,logged
 2026-11-30-06,2026-11-30,heavy-lower,Lying leg curl,isolation,1,5,140,,,,logged
 2026-11-30-07,2026-11-30,heavy-lower,Lying leg curl,isolation,2,5,140,,,,logged
+2026-12-02-01,2026-12-02,daily,Dead bugs,core,1,8,,,,"Per side, slow.",logged
+2026-12-02-02,2026-12-02,daily,Dead bugs,core,2,8,,,,,logged
+2026-12-02-03,2026-12-02,daily,Bird dog,core,1,6,,,,"Per side, 5 sec hold.",logged
+2026-12-02-04,2026-12-02,daily,Bird dog,core,2,6,,,,,logged
+2026-12-02-05,2026-12-02,daily,Side plank,core,1,,,0.5,,Per side.,logged
+2026-12-02-06,2026-12-02,daily,Side plank,core,2,,,0.5,,,logged
+2026-12-02-07,2026-12-02,daily,Single-leg hip thrust,isolation,1,10,,,,"Per side, 2 sec squeeze.",logged
+2026-12-02-08,2026-12-02,daily,Single-leg hip thrust,isolation,2,10,,,,,logged
+2026-12-02-09,2026-12-02,daily,Hamstring bridge hold,isolation,1,,,0.5,,,logged
+2026-12-02-10,2026-12-02,daily,Hamstring bridge hold,isolation,2,,,0.5,,,logged
+2026-12-02-11,2026-12-02,daily,Slow single-leg RDL,mobility,1,6,,,,"Per side, 3 sec down.",logged
+2026-12-02-12,2026-12-02,daily,Slow single-leg RDL,mobility,2,6,,,,,logged
+2026-12-02-13,2026-12-02,daily,Hinge and brace hold,core,1,5,,,,5 sec hold.,logged
+2026-12-02-14,2026-12-02,daily,Hinge and brace hold,core,2,5,,,,,logged
+2026-12-03-01,2026-12-03,daily,Dead bugs,core,1,8,,,,"Per side, slow.",logged
+2026-12-03-02,2026-12-03,daily,Dead bugs,core,2,8,,,,,logged
+2026-12-03-03,2026-12-03,daily,Bird dog,core,1,6,,,,"Per side, 5 sec hold.",logged
+2026-12-03-04,2026-12-03,daily,Bird dog,core,2,6,,,,,logged
+2026-12-03-05,2026-12-03,daily,Side plank,core,1,,,0.5,,Per side.,logged
+2026-12-03-06,2026-12-03,daily,Side plank,core,2,,,0.5,,,logged
+2026-12-03-07,2026-12-03,daily,Single-leg hip thrust,isolation,1,10,,,,"Per side, 2 sec squeeze.",logged
+2026-12-03-08,2026-12-03,daily,Single-leg hip thrust,isolation,2,10,,,,,logged
+2026-12-03-09,2026-12-03,daily,Hamstring bridge hold,isolation,1,,,0.5,,,logged
+2026-12-03-10,2026-12-03,daily,Hamstring bridge hold,isolation,2,,,0.5,,,logged
+2026-12-03-11,2026-12-03,daily,Slow single-leg RDL,mobility,1,6,,,,"Per side, 3 sec down.",logged
+2026-12-03-12,2026-12-03,daily,Slow single-leg RDL,mobility,2,6,,,,,logged
+2026-12-03-13,2026-12-03,daily,Hinge and brace hold,core,1,5,,,,5 sec hold.,logged
+2026-12-03-14,2026-12-03,daily,Hinge and brace hold,core,2,5,,,,,logged
