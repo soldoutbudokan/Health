@@ -1183,3 +1183,7 @@ e657f786-57b1-43f0-b515-261c9e15371d,2026-09-10,snack,Poha chivda,"spiced, homem
 2026-12-04-lunch-freshwest-hot-sauce,2026-12-04,lunch,Hot Sauce,,Freshwest Grill,~1 tbsp,0.625,0,0,0,0,0,0,150,claude,2026-12-04T20:27:41.000Z
 2026-12-04-snack-vickies-sour-cream-herb-onion,2026-12-04,snack,Kettle Cooked Potato Chips,"Sour Cream, Herb & Onion; flavour assumed from recent bags, 40 g bag",Miss Vickie's,28 g (~15 chips),1.43,150,2,17,8,1,2,140,packaged,2026-12-04T20:42:28.000Z
 2026-12-04-snack-laid-back-honey-habanero,2026-12-04,snack,Honey Habanero nut mix,cashews and almonds,Laid Back Snacks,1 serving (50 g),1,250,8,17,18,3,9,470,packaged,2026-12-04T20:42:28.000Z
+2026-12-04-dinner-dominos-pepperoni-feast,2026-12-04,dinner,Pepperoni Feast Pizza,"large, hand tossed; chain assumed",Domino's,"1 slice (1/8 of a 14 in large, ~140 g)",1,350,15,36,16,2,4,820,claude,2026-12-05T02:53:06.000Z
+2026-12-04-dinner-dominos-deluxe,2026-12-04,dinner,Deluxe Pizza,"large, hand tossed; chain assumed",Domino's,"1 slice (1/8 of a 14 in large, ~140 g)",1,320,13,37,13.5,2.5,4,700,claude,2026-12-05T02:53:06.000Z
+2026-12-04-dinner-prime-protein-shake,2026-12-04,dinner,Prime Protein Shake,32 g protein,Prime,1 can (325 mL),1,150,32,3,0.5,0,2,320,packaged,2026-12-05T02:53:06.000Z
+2026-12-04-dinner-emperador-vainilla,2026-12-04,dinner,Emperador sandwich cookie,"vanilla cream; small vanilla biscuits from Mexico, assumed Emperador",Gamesa,1 cookie (~12.5 g),2,60,0.6,8.7,2.6,0.2,4.5,45,claude,2026-12-05T02:53:06.000Z
