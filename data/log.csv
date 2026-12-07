@@ -1203,3 +1203,7 @@ e657f786-57b1-43f0-b515-261c9e15371d,2026-09-10,snack,Poha chivda,"spiced, homem
 2026-12-06-snack-marble-cheese,2026-12-06,snack,Marble cheese,"about 30 g; cheddar figures",,30 g,1,122,6.9,0.4,10.1,0,0.1,189,usda,2026-12-06T21:36:25.000Z
 2026-12-06-dinner-baked-ziti,2026-12-06,dinner,Baked Ziti,,,1 serving (1/8 recipe),1.3,760,31,55,46,5,,790,recipe,2026-12-06T23:26:19.000Z
 2026-12-06-snack-emperador-vainilla,2026-12-06,snack,Emperador sandwich cookie,"vanilla cream; small vanilla biscuits from Mexico, assumed Emperador",Gamesa,1 cookie (~12.5 g),2,60,0.6,8.7,2.6,0.2,4.5,45,claude,2026-12-07T03:00:23.000Z
+2026-12-07-breakfast-sbux-protein-latte,2026-12-07,breakfast,Iced Sugar-Free Vanilla Protein Latte,"Venti, less ice",Starbucks,"1 venti (24 fl oz), less ice",1,294,42,17.9,6.3,0,13.7,294,packaged,2026-12-07T17:49:25.000Z
+2026-12-07-breakfast-sbux-chocolate-chip-cookie,2026-12-07,breakfast,Chocolate Chip Cookie,"third-party trackers, no Canadian panel found; 360-370 kcal, sodium 200-300 mg",Starbucks,1 cookie (~80 g),1,370,5,50,19,2,30,230,claude,2026-12-07T17:49:25.000Z
+2026-12-07-breakfast-sbux-iced-lemon-loaf,2026-12-07,breakfast,Iced Lemon Loaf,"third-party trackers, no Canadian panel found; 410-470 kcal, sodium 270-450 mg",Starbucks,1 slice (~115 g),1,470,6,68,20,1,42,310,claude,2026-12-07T17:49:25.000Z
+2026-12-07-lunch-baked-ziti,2026-12-07,lunch,Baked Ziti,,,1 serving (1/8 recipe),1,760,31,55,46,5,,790,recipe,2026-12-07T17:49:25.000Z
