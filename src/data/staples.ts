@@ -1011,6 +1011,18 @@ export const STAPLE_FOODS: Food[] = [
     tags: ["chips", "crisps", "potato chips", "kettle", "miss vickies", "cacio e pepe", "snack", "packaged"],
   },
   {
+    id: "pkg-miss-vickies-jalapeno",
+    name: "Kettle Cooked Potato Chips",
+    variant: "Jalapeño",
+    brand: "Miss Vickie's",
+    source: "packaged",
+    per: "50 g",
+    gramsPerServing: 50,
+    macros: { calories: 260, protein: 3, carbs: 29, fat: 15, fiber: 3, sugar: 2, sodium: 330 },
+    note: "Frito-Lay Canada panel for the 200 g bag (serving 50 g) via a Voila listing on Dec 9; Save-On-Foods' 59 g figures scale to the same. The US Jalapeño is a different recipe. The Atwater sum is 263.",
+    tags: ["chips", "crisps", "potato chips", "kettle", "miss vickies", "jalapeno", "jalapeño", "spicy", "snack", "packaged"],
+  },
+  {
     id: "pkg-miss-vickies-original",
     name: "Kettle Cooked Potato Chips",
     variant: "Original Recipe",
