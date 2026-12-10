@@ -3108,4 +3108,15 @@ export const RESTAURANT_FOODS: Food[] = [
     note: "Estimated on Dec 9 with no photo; Blondies publishes no nutrition. Built as a thin-crust white slice of about 140 g, the toppings as the menu lists them. Call it 280–480 kcal; the bacon and the cheese are the unknowns. Sodium 600–1,200 mg.",
     tags: ["blondies", "blondies pizza", "fourth majestic", "majestic", "white pizza", "bacon", "pizza", "slice", "restaurant", "toronto", "dinner"],
   },
+  {
+    id: "croquembouche-puff",
+    name: "Croquembouche",
+    variant: "one caramel-coated cream puff from the tower",
+    source: "claude",
+    per: "1 puff (~29 g)",
+    gramsPerServing: 29,
+    macros: { calories: 81, protein: 1.7, carbs: 9.8, fat: 3.9, fiber: 0.1, sugar: 6.5, sodium: 85 },
+    note: "Estimated on Dec 10 with no photo: about 25 g of choux filled with pastry cream at USDA's custard-filled cream puff figures, plus about 4 g of hard caramel. Call it 60–130 kcal a puff; size and filling are the unknowns, and whipped cream or a chocolate coat runs higher. Sodium 50–130 mg.",
+    tags: ["croquembouche", "cream puff", "profiterole", "choux", "caramel", "pastry", "dessert", "snack"],
+  },
 ];
