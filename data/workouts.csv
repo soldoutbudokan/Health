@@ -758,3 +758,10 @@ id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,note,so
 2026-12-05-10,2026-12-05,light-lower,Bulgarian split squat,compound,2,6,45,,,,logged
 2026-12-05-11,2026-12-05,light-lower,Lying leg curl,isolation,1,6,120,,,"120 x 6, as planned.",logged
 2026-12-05-12,2026-12-05,light-lower,Lying leg curl,isolation,2,6,120,,,,logged
+2026-12-09-01,2026-12-09,heavy-lower,Warmups,warmup,1,,,,,"The usual warmups, then the written ramp: 150 × 5, 200 × 3, 245 × 2 and 275 × 1.",logged
+2026-12-09-02,2026-12-09,heavy-lower,Trap bar deadlift,compound,1,5,295,,,,logged
+2026-12-09-03,2026-12-09,heavy-lower,Trap bar deadlift,compound,2,5,250,,,,logged
+2026-12-09-04,2026-12-09,heavy-lower,Smith machine squat,compound,1,5,225,,,,logged
+2026-12-09-05,2026-12-09,heavy-lower,Smith machine squat,compound,2,5,205,,,,logged
+2026-12-09-06,2026-12-09,heavy-lower,Lying leg curl,isolation,1,5,140,,,,logged
+2026-12-09-07,2026-12-09,heavy-lower,Lying leg curl,isolation,2,5,140,,,,logged

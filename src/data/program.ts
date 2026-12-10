@@ -123,12 +123,16 @@ export const PROGRAM: PlannedSession[] = [
         note: "A top set of 5, then a back-off set of 5 about 10% lighter. Add 5 lbs when both sets move well, never 10; the 10 lb jump is the likely cause of the September back soreness. Belt on for these two sets only, not the ramp. Chin tucked, eyes on the floor a couple of metres ahead: the belt holds the trunk, the eyes hold the neck.",
       },
       {
-        name: "Smith machine squat",
+        // Dec 9, 2026: the Smith squat closed its goal at 225 × 5, and by the
+        // owner's call of Nov 28 it stops there, for his spine. Same lift and
+        // dose the light lower has carried since Dec 5.
+        name: "Bulgarian split squat",
         kind: "compound",
-        prescription: "2 × 5",
+        prescription: "2 × 6 a leg",
         sets: 2,
-        reps: 5,
-        note: "A top set of 5, then a back-off set of 5 about 10% lighter. Belt on for the work sets, off for the ramp. Add 5 lbs when both sets move well.",
+        reps: 6,
+        replaced: { name: "Smith machine squat", until: "2026-12-09", prescription: "2 × 5", reps: 5 },
+        note: "Dumbbells, the weight a hand, at the light lower's weight that week. No Smith squat after 225 × 5.",
       },
       {
         name: "Lying leg curl",
