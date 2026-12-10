@@ -215,6 +215,18 @@ export const PACKAGED_FOODS: Food[] = [
     tags: ["bar", "granola bar", "quaker", "chewy", "blueberry", "yogourt", "yogurt", "dipped", "snack", "packaged"],
   },
   {
+    id: "pkg-madegood-crispy-square-vanilla",
+    name: "Organic Crispy Square",
+    variant: "Vanilla",
+    brand: "MadeGood",
+    source: "packaged",
+    per: "1 square (22 g)",
+    gramsPerServing: 22,
+    macros: { calories: 90, protein: 1, carbs: 16, fat: 2, fiber: 1, sugar: 7, sodium: 85 },
+    note: "Canadian retailer listings via search summaries on Dec 9; MadeGood's own page wasn't in the results. They disagree a little, 80–90 kcal and 0.5–2 g fat, so this takes the 18-pack panel's 90 and 2 g. Sodium is listed at 70–100 mg. The Atwater sum is 86.",
+    tags: ["madegood", "made good", "crispy square", "rice crispy", "vanilla", "bar", "snack", "packaged"],
+  },
+  {
     id: "pkg-on-whey-shake-2scoop",
     name: "Protein Shake",
     variant: "2 scoops ON Gold Standard vanilla, water",
