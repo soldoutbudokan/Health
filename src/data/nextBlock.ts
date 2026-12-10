@@ -393,13 +393,13 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Trap bar deadlift",
     target: "300 × 5",
-    plan: "Closes in the last stretch: 290 × 5 on Dec 1, 295 on Dec 8 and 300 × 5 on Dec 15, with Dec 22 as the try at home. Then 300 × 3 to hold, and one set of 5 in June.",
+    plan: "Closes in the last stretch: 290 × 5 on Dec 1, 295 on Dec 9 and 300 × 5 on Dec 15, with Dec 22 as the try at home. Then 300 × 3 to hold, and one set of 5 in June.",
     state: "open",
   },
   {
     name: "Smith squat",
     target: "225 × 5",
-    plan: "Closes in the last stretch: 220 × 5 on Dec 1, 225 × 5 on Dec 8, with Dec 15 and 22 as tries at home. Then the Smith is done, to spare the spine, and the Bulgarian split squat takes its slot: about 60 a hand for 6 a leg is the same work.",
+    plan: "Closes in the last stretch: 220 × 5 on Dec 1, 225 × 5 on Dec 9. Then the Smith is done, to spare the spine, and the Bulgarian split squat takes its slot: about 60 a hand for 6 a leg is the same work.",
     state: "open",
   },
   {

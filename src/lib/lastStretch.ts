@@ -151,7 +151,7 @@ export const PHASES: Record<string, { label: string; blurb: string }> = {
   "block-2": {
     label: "Block 2",
     blurb:
-      "Where the goals close. Trap bar 290 and squat 220 on Nov 17, then Mexico, then 290 and 220 again on Dec 1, 295 and the squat's 225 × 5 on Dec 8, and the trap bar's 300 × 5 on Dec 15. Ten pullups came early, on Oct 25.",
+      "Where the goals close. Trap bar 290 and squat 220 on Nov 17, then Mexico, then 290 and 220 again on Dec 1, 295 and the squat's 225 × 5 on Dec 9, and the trap bar's 300 × 5 on Dec 15. Ten pullups came early, on Oct 25.",
   },
   contingency: {
     label: "Contingency",

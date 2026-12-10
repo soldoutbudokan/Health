@@ -124,7 +124,7 @@ export default function LastStretchPage() {
             <dd className="mt-0.5 text-sm leading-relaxed text-ink-2">
               The ten pullups came early, on Oct 25. Mexico takes Nov 21&ndash;29, and the same
               week picks up after it: 290 and 220 on Dec 1, 295 and the squat&rsquo;s 225 &times; 5
-              on Dec 8, then the trap bar&rsquo;s 300 &times; 5 on Dec 15. After that it&rsquo;s buffer:
+              on Dec 9, then the trap bar&rsquo;s 300 &times; 5 on Dec 15. After that it&rsquo;s buffer:
               one more try at home on Dec 22 for whichever lift is still open, and Dec 29 at a
               gym in BC, where I am from Dec 24. Once
               it closes the trap bar takes a set of 3, and the Smith squat gives way to split
