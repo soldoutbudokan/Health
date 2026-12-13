@@ -1268,3 +1268,6 @@ e657f786-57b1-43f0-b515-261c9e15371d,2026-09-10,snack,Poha chivda,"spiced, homem
 2026-12-12-dinner-dominos-meatzza,2026-12-12,dinner,MeatZZa Pizza,"large, hand tossed; 2 of the 5 slices assumed; US guide figures, 300-420 kcal a slice",Domino's,"1 slice (1/8 of a 14 in large)",2,360,17,34,17,2,4,960,claude,2026-12-12T23:48:57.000Z
 2026-12-12-dinner-dominos-hawaiian,2026-12-12,dinner,Honolulu Hawaiian Pizza,"large, hand tossed; 2 of the 5 slices assumed; US guide figures, 260-360 kcal a slice",Domino's,"1 slice (1/8 of a 14 in large)",2,310,14,37,12,2,7,750,claude,2026-12-12T23:48:57.000Z
 2026-12-12-dinner-dominos-cheese,2026-12-12,dinner,Cheese Pizza,"large, hand tossed; 1 of the 5 slices assumed; US guide figures, 250-330 kcal a slice",Domino's,"1 slice (1/8 of a 14 in large)",1,290,12,36,11,2,4,600,claude,2026-12-12T23:48:57.000Z
+2026-12-13-breakfast-croissant,2026-12-13,breakfast,Croissant,butter,,1 medium (57 g),1,231,4.7,26,12,1.5,6.4,424,usda,2026-12-13T15:13:02.000Z
+2026-12-13-breakfast-banana,2026-12-13,breakfast,Banana,,,1 medium (118 g),1,105,1.3,27,0.4,3,14,1,staple,2026-12-13T15:13:02.000Z
+2026-12-13-breakfast-greek-yogurt,2026-12-13,breakfast,"Greek yogurt, 0% plain","plain assumed, single-serve cup",,1 container (170 g),1,100,17,6,0.7,,6,61,staple,2026-12-13T15:13:02.000Z
