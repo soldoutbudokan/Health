@@ -24,13 +24,18 @@ import {
   type PieceKind,
   type Slot,
   type WeekDay,
+  DUNK,
+  JUMP_TESTS,
+  dunkVerticalIn,
+  verticalFromAirTime,
 } from "@/data/nextBlock";
 import { NextBlockCalendar } from "@/components/NextBlockCalendar";
 import { SessionCard, type LatestMap } from "@/components/NextBlockSession";
 import { TrapBarSetup } from "@/components/TrapBarSetup";
-import { toDateKey } from "@/lib/nutrition";
-import { bestWeight } from "@/lib/training";
-import { readSessions, readTrainingGoals, readWorkouts } from "@/lib/trainingFile";
+import { parseDateKey, toDateKey } from "@/lib/nutrition";
+import { bestWeight, canonical } from "@/lib/training";
+import type { WorkoutSet } from "@/lib/trainingTypes";
+import { readCheckins, readSessions, readTrainingGoals, readWorkouts } from "@/lib/trainingFile";
 import { readLastStretch } from "@/lib/lastStretchFile";
 import { goalTracks, trapBarRampFor, type GoalTrack, type RampStep } from "@/lib/lastStretch";
 import { blockPhases, latestLoads } from "@/lib/nextBlockCalendar";
@@ -50,8 +55,10 @@ import { blockPhases, latestLoads } from "@/lib/nextBlockCalendar";
  * The look — a hardwood court and a navy scoreboard — was picked on November
  * 4, 2026 from four samples, and lives in globals.css under `.arena`. The
  * progress bars read the log through `goalTracks()`, so they show the same
- * figures `/last-stretch` does. The header's three tiles, a countdown and the
- * trap bar and squat top sets, came out on December 15, 2026, by request. A day in the week opens to
+ * figures `/last-stretch` does. The header's old three tiles, a countdown and
+ * the trap bar and squat top sets, came out on December 15, 2026, by request,
+ * and three took their place the same day: resting heart rate, the vertical a
+ * dunk needs and the best incline press on each tool, each with its date. A day in the week opens to
  * its sessions, asked for on November 29, 2026: each tile is the `<summary>`
  * of a `<details>`, and the seven share a name so one closes when another
  * opens. Reference material sits in closed `<details>` too. Both work without
@@ -269,6 +276,37 @@ function Reference({ title, children, open = false }: { title: string; children:
   );
 }
 
+/** A header box: a label, a big figure and the date under it. */
+function Stat({ label, value, unit, under }: { label: string; value: string; unit?: string; under: string }) {
+  return (
+    <div className="arena-stat">
+      <span className="arena-eyebrow arena-stat-label text-[color:var(--arena-on-navy-2)]">{label}</span>
+      <span className="arena-display tnum text-4xl leading-none text-[color:var(--arena-orange-bright)] sm:text-5xl">
+        {value}
+      </span>
+      {unit && <span className="arena-eyebrow arena-stat-label text-[color:var(--arena-on-navy-2)]">{unit}</span>}
+      <span className="arena-stat-label text-[color:var(--arena-on-navy-2)]">{under}</span>
+    </div>
+  );
+}
+
+/** "Sep 5, 2026", from a local date key. */
+function shortDay(date: string): string {
+  return parseDateKey(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+/** The heaviest logged set on one press tool, the most reps breaking a tie, the latest date after that. */
+function bestPress(sets: WorkoutSet[], names: string[]): WorkoutSet | undefined {
+  const keys = new Set(names.map(canonical));
+  return sets
+    .filter((s) => keys.has(canonical(s.exercise)) && s.weightLbs !== undefined && s.reps !== undefined)
+    .sort(
+      (a, b) =>
+        (a.weightLbs ?? 0) - (b.weightLbs ?? 0) || (a.reps ?? 0) - (b.reps ?? 0) || a.date.localeCompare(b.date),
+    )
+    .at(-1);
+}
+
 export default function NextBlockPage() {
   const today = toDateKey(new Date());
   const workouts = readWorkouts();
@@ -288,6 +326,16 @@ export default function NextBlockPage() {
         : undefined,
   };
   const latest = latestLoads(workouts);
+  const hr = readCheckins()
+    .filter((c) => c.restingHrBpm !== undefined && c.date <= today)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .at(-1);
+  const jump = [...JUMP_TESTS].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const presses = PRESS_TOOLS.map((tool) => ({
+    id: tool.id,
+    short: tool.short,
+    best: bestPress(workouts, tool.log),
+  }));
   const phases = blockPhases(readSessions(), workouts, today);
 
   const otherGoals = GOALS.filter((g) => g.state === "new");
@@ -307,6 +355,42 @@ export default function NextBlockPage() {
             week holds the strength, the chest gets three sessions with arms and shoulders on two
             of them, and the jumps get two. Every lift has a suggested weight from your log.
           </p>
+        </div>
+        <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+          <Stat
+            label="Resting HR"
+            value={hr ? `${hr.restingHrBpm}` : "–"}
+            unit={hr ? "bpm" : undefined}
+            under={hr ? shortDay(hr.date) : "none logged"}
+          />
+          <Stat
+            label="Dunk needs"
+            value={`~${dunkVerticalIn}`}
+            unit="in vertical"
+            under={
+              jump
+                ? `${verticalFromAirTime(jump.airTimeS).toFixed(1)} in on film, ${shortDay(jump.date)}`
+                : `Estimate, ${shortDay(DUNK.asOf)}. No jump filmed yet`
+            }
+          />
+          <div className="arena-stat">
+            <span className="arena-eyebrow arena-stat-label text-[color:var(--arena-on-navy-2)]">
+              Incline press best
+            </span>
+            <dl className="mt-1 w-full space-y-0.5">
+              {presses.map((p) => (
+                <div key={p.id} className="flex flex-wrap items-baseline justify-center gap-x-1.5">
+                  <dt className="arena-eyebrow arena-stat-label text-[color:var(--arena-on-navy-2)]">{p.short}</dt>
+                  <dd className="arena-display tnum text-lg leading-tight text-[color:var(--arena-orange-bright)] sm:text-xl">
+                    {p.best ? `${p.best.weightLbs} × ${p.best.reps}` : "–"}
+                  </dd>
+                  <dd className="arena-stat-label text-[color:var(--arena-on-navy-2)]">
+                    {p.best ? shortDay(p.best.date) : "none yet"}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </header>
 

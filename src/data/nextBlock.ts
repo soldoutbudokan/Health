@@ -554,6 +554,32 @@ export interface PressToolRow {
   log: string[];
 }
 
+/**
+ * What a dunk asks of the jump, for the header's box. Asked for on December
+ * 15, 2026. No standing reach has been measured, so `reachIn` is an estimate:
+ * 6 ft 4 is 76 in, a standing reach runs about a third over height, 101 in,
+ * and he gave his arms as slightly long, which adds an inch. A dunk wants the
+ * hand about 6 in over the 120 in rim. So the standing vertical it needs is
+ * 126 less the reach, 24 in, give or take 2 until a tape measure against a
+ * wall replaces the guess: change `reachIn` and `asOf` when one does.
+ */
+export const DUNK = { rimIn: 120, overRimIn: 6, reachIn: 102, bandIn: 2, asOf: "2026-12-15" };
+
+/** The standing vertical a dunk needs, in inches, on the estimated reach. */
+export const dunkVerticalIn = DUNK.rimIn + DUNK.overRimIn - DUNK.reachIn;
+
+/**
+ * The filmed standing jumps, best of the three, one row a test day: the
+ * frames in the air over the film's frame rate is `airTimeS`. Empty until the
+ * first is filmed; the deload Saturdays are the planned ones.
+ */
+export const JUMP_TESTS: { date: string; airTimeS: number }[] = [];
+
+/** Height from air time: h = g t² / 8, with g at 386.09 in/s². Physics, not a population average. */
+export function verticalFromAirTime(airTimeS: number): number {
+  return (386.09 * airTimeS * airTimeS) / 8;
+}
+
 export const PRESS_TOOLS: PressToolRow[] = [
   {
     id: "bar",

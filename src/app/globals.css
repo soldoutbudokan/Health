@@ -569,3 +569,17 @@ body {
 .arena-stat-label {
   font-size: 10px;
 }
+/* A header box. Three share the scoreboard's full width, so the space on
+   either side of them is the header's own padding and nothing else. */
+.arena-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--arena-navy-deep);
+  padding: 10px 6px;
+  text-align: center;
+}

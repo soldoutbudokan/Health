@@ -426,6 +426,18 @@ jumps have no wall target, since the gym won't allow one. The trunk
 block, Copenhagen plank and overhead hold were left out on purpose, and direct
 ab work was replaced by two joint blocks — don't add them back unasked.
 
+**The header has three boxes, each with its date.** Asked for on December
+15, 2026, an hour after the old three came out: the latest resting heart rate
+in `data/checkins.csv`; the standing vertical a dunk needs; and one box for
+the best logged set on each incline press tool, read from `data/workouts.csv`
+under the names in `PRESS_TOOLS`. The dunk figure is `DUNK` in
+`nextBlock.ts`: a 120 in rim, the hand 6 in over it and a standing reach of
+102 in, which is an estimate from 6 ft 4 and arms he gave as slightly long, so
+24 in, give or take 2. A measured reach replaces `reachIn`. A filmed jump goes
+into `JUMP_TESTS` as a date and an air time, and the box prints its height
+from h = g t² / 8. The three share the header's full width, by request, so the
+space either side is equal.
+
 **Cardio comes first in this block.** The owner's word on November 28, 2026,
 in the third audit: five of the six lifting goals are done or close, so the
 heart rate, the cut and the run outrank the lifts, and a stalled bench doesn't
