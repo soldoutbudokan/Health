@@ -76,7 +76,7 @@ export const SESSION_SHORT: Record<SessionType, string> = {
   daily: "Daily",
   "full-body": "Full",
   basketball: "Ball",
-  conditioning: "Cond",
+  conditioning: "Cardio",
   other: "Other",
 };
 

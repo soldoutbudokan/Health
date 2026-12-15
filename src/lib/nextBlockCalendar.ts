@@ -9,8 +9,10 @@ import {
   MILESTONES,
   NORMAL_WEEK,
   PRESS_TOOLS,
+  RUN_WALK,
   RUN_WALK_FROM,
-  RUN_WALK_NOTE,
+  intervalDose,
+  runWalkNote,
   type BlockDay,
   type LatestKey,
   type LoadId,
@@ -34,25 +36,45 @@ import { SESSION_LABELS, type Session, type WorkoutSet } from "./trainingTypes";
 
 /* ---------------------------------------------------------------- the days */
 
-/** Every day of the block, from its week's template. */
+/**
+ * Every day of the block, from its week's template. The template gives the
+ * sessions; the cardio's dated steps are written on here: the intervals'
+ * length for the month, Sunday's Zone 2 for the block, and the run-walk's
+ * rounds for that Sunday.
+ */
 export function blockDays(): BlockDay[] {
   const out: BlockDay[] = [];
+  let sundays = 0;
   for (let date = BLOCK_START, i = 0; date <= BLOCK_END; date = addDays(date, 1), i++) {
     const phase = BLOCK_PHASES.find((p) => p.start <= date && date <= p.end) ?? BLOCK_PHASES[0];
     const deload = phase.deload === true;
     const template = (date <= BC_ENDS ? BC_WEEK : NORMAL_WEEK)[i % 7];
     const over = DAY_OVERRIDES[date];
     const mark = MILESTONES[date];
+    const sunday = i % 7 === 6;
+    const run = sunday && date >= RUN_WALK_FROM ? RUN_WALK[sundays++] : undefined;
+    let runNote: string | undefined;
 
     // A deload keeps its sessions and drops the intervals.
     let slots = over?.slots ?? template.slots;
     if (deload) slots = slots.filter((s) => s.id !== "I");
+    slots = slots.map((s) => {
+      if (s.id === "I") {
+        const dose = intervalDose(date);
+        return { ...s, dose, tag: dose };
+      }
+      if (s.id === "Z" && sunday && date > BC_ENDS) {
+        const minutes = phase.sunday ?? s.minutes;
+        if (!run || minutes === undefined) return { ...s, minutes };
+        runNote = runWalkNote(run.dose, minutes);
+        return { ...s, minutes, dose: run.dose, tag: `run ${run.run} min` };
+      }
+      return s;
+    });
 
-    const notes = [
-      over?.note ?? template.detail,
-      mark?.note,
-      date >= RUN_WALK_FROM && i % 7 === 6 ? RUN_WALK_NOTE : undefined,
-    ].filter((n): n is string => n !== undefined);
+    const notes = [over?.note ?? template.detail, mark?.note, runNote].filter(
+      (n): n is string => n !== undefined,
+    );
 
     out.push({
       date,

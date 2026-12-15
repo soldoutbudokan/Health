@@ -32,7 +32,9 @@ function tone(view: DayView): { colour: string; on: string } | undefined {
   const slot = view.plan.slot;
   if (slot === "rest") return undefined;
   if (GYM_SESSIONS.includes(slot)) return { colour: "var(--series-protein)", on: "#ffffff" };
-  if (slot === "stretch" || slot === "daily")
+  // A ride in BC is `conditioning`: it took the daily routine's days on
+  // December 15, 2026, when the routine came off the calendar, and its teal.
+  if (slot === "stretch" || slot === "daily" || slot === "conditioning")
     return { colour: "var(--series-stretch)", on: "var(--on-stretch)" };
   return undefined; // off-a, off-b: neutral surface
 }
@@ -340,7 +342,7 @@ export function LastStretchCalendar({
           </div>
           <p className="mt-0.5 text-[11px] leading-snug text-muted">
             Outlined is planned, green is a finished lifting session, faded with a cross was
-            missed. Blue is a lifting day, teal the daily routine at home or away, grey an old off day.
+            missed. Blue is a lifting day, teal the daily routine or a ride, grey an old off day.
             Heavy days are weekdays; the fasted weekend gets the light days. Tap a day.
           </p>
 

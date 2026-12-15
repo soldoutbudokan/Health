@@ -55,7 +55,9 @@ const short = (key: string, opts: Intl.DateTimeFormatOptions) =>
 
 function slotName(slot: Slot): string {
   const p = pieceById(slot.id);
-  return slot.minutes !== undefined ? `${p.name} ${slot.minutes} min` : p.name;
+  const name = slot.minutes !== undefined ? `${p.name} ${slot.minutes} min` : p.name;
+  // The run-walk rides inside Sunday's Zone 2; the intervals' dose is the session.
+  return slot.dose === undefined ? name : slot.id === "Z" ? `${name}, with the run-walk` : `${name} ${slot.dose}`;
 }
 
 function Cell({
@@ -104,13 +106,23 @@ function Cell({
         {piece ? piece.tile.big : "Off"}
       </span>
       {sub && <span className="truncate text-[9px] leading-tight opacity-90 sm:text-[10px]">{sub}</span>}
+      {lead?.tag && <span className="truncate text-[9px] leading-tight opacity-90 sm:text-[10px]">{lead.tag}</span>}
       {extras.length > 0 && (
         <span className="truncate text-[9px] leading-tight opacity-90 sm:hidden">+{extras.length}</span>
       )}
+      {/* A dated step, the intervals' length, gets its own line: a cell is too narrow to carry it beside the name. */}
+      {extras
+        .filter((x) => x.tag)
+        .map((x) => (
+          <span key={`tag-${x.id}`} className="truncate text-[9px] leading-tight opacity-90 sm:hidden">
+            {x.tag}
+          </span>
+        ))}
       <span className="hidden sm:block">
         {extras.map((x, i) => (
           <span key={`${x.id}-${i}`} className="block truncate text-[10px] leading-tight opacity-90">
             + {x.minutes !== undefined ? `Zone 2 ${x.minutes}` : (pieceById(x.id).cell ?? pieceById(x.id).short.toLowerCase())}
+            {x.tag && <span className="block truncate pl-2">{x.tag}</span>}
           </span>
         ))}
       </span>
@@ -153,7 +165,7 @@ function Detail({ day, latest, today }: { day: BlockDayView; latest: LatestMap; 
                 {slot.minutes !== undefined ? `${slot.minutes} min` : piece.time}
               </span>
             </div>
-            <SessionItems piece={piece} latest={latest} />
+            <SessionItems piece={piece} latest={latest} dose={slot.dose} />
           </div>
         );
       })}

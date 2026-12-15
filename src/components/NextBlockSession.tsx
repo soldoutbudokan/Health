@@ -13,6 +13,12 @@ import type { Latest } from "@/lib/nextBlockCalendar";
  * when every set reached the top of its range. A lift that holds keeps its
  * number in bold. "A guess" marks a number with no set in the log behind it.
  * `latest` is read from `data/workouts.csv` on the build machine.
+ *
+ * Under the weight sits the lift's rule, asked for on December 15, 2026 when
+ * the calendar showed no progression: what moves it up, or that it holds. A
+ * press line prints its own under its three tools. Where the calendar dates a
+ * dose, the intervals' length or a Sunday's run-walk, `dose` prints in place
+ * of the piece's standing one.
  */
 
 export type LatestMap = Partial<Record<LatestKey, Latest>>;
@@ -34,40 +40,64 @@ function Emph({ text }: { text: string }) {
   );
 }
 
-/** The weight under a lift: the suggested start, or the last logged sets once the block has them. */
+/** A lift's rule in a card's small print: what moves it up, or that it holds. */
+function Rule({ text }: { text: string }) {
+  return <span className="block text-xs leading-snug">{text}</span>;
+}
+
+const lowerFirst = (t: string) => `${t[0].toLowerCase()}${t.slice(1)}`;
+
+/** The weight under a lift: the suggested start, or the last logged sets once the block has them. Then its rule. */
 function LoadLine({ item, latest }: { item: Item; latest: LatestMap }) {
   if (!item.load) return null;
   const load = LOADS[item.load];
   const last = latest[item.load];
   const strong = "font-bold text-[color:var(--arena-panel-ink)]";
+  const rule = <Rule text={load.holds ? `${load.then}.` : `Goes up: ${lowerFirst(load.then)}.`} />;
 
   if (last?.inBlock && !load.holds) {
     return (
-      <span className="tnum block text-sm">
-        last <strong className={strong}>{last.sets}</strong> on {last.on}
-        {last.stepDue && load.step && (
-          <span className="font-semibold text-[color:var(--arena-orange-text)]"> · up next: {load.step}</span>
-        )}
-      </span>
+      <>
+        <span className="tnum block text-sm">
+          last <strong className={strong}>{last.sets}</strong> on {last.on}
+          {last.stepDue && load.step && (
+            <span className="font-semibold text-[color:var(--arena-orange-text)]"> · up next: {load.step}</span>
+          )}
+        </span>
+        {rule}
+      </>
     );
   }
   return (
-    <span className="tnum block text-sm">
-      <strong className={strong}>{load.start}</strong>
-      {load.tail ? `${load.tail.startsWith(",") ? "" : " "}${load.tail}` : load.holds ? "" : " to start"}
-      {load.guess && ", a guess"}
-      {last && (
-        <>
-          {" "}
-          · last {last.sets} on {last.on}
-        </>
-      )}
-    </span>
+    <>
+      <span className="tnum block text-sm">
+        <strong className={strong}>{load.start}</strong>
+        {load.tail ? `${load.tail.startsWith(",") ? "" : " "}${load.tail}` : load.holds ? "" : " to start"}
+        {load.guess && ", a guess"}
+        {last && (
+          <>
+            {" "}
+            · last {last.sets} on {last.on}
+          </>
+        )}
+      </span>
+      {rule}
+    </>
   );
 }
 
-/** The lifts of one piece, in order. Warmups print muted and unnumbered. */
-export function SessionItems({ piece, latest, wide = false }: { piece: Piece; latest: LatestMap; wide?: boolean }) {
+/** The lifts of one piece, in order. Warmups print muted and unnumbered. `dose` is the day's, for the piece's stepped item. */
+export function SessionItems({
+  piece,
+  latest,
+  wide = false,
+  dose,
+}: {
+  piece: Piece;
+  latest: LatestMap;
+  wide?: boolean;
+  dose?: string;
+}) {
   let n = 0;
   return (
     <ol className={`divide-y ${wide ? "md:columns-2 md:gap-x-8" : ""}`}>
@@ -81,7 +111,13 @@ export function SessionItems({ piece, latest, wide = false }: { piece: Piece; la
           </span>
           <span className="text-[color:var(--arena-panel-ink-2)]">
             <span className={`font-semibold ${item.warmup ? "" : "text-[color:var(--arena-panel-ink)]"}`}>{item.name}</span>
-            <span className="tnum block text-sm">{item.dose}</span>
+            <span className="tnum block text-sm">
+              {dose !== undefined && item.load !== undefined && item.load === piece.stepped ? (
+                <strong className="font-bold text-[color:var(--arena-panel-ink)]">{dose}</strong>
+              ) : (
+                item.dose
+              )}
+            </span>
             <LoadLine item={item} latest={latest} />
             {item.alts && (
               <span className="tnum mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[13px] leading-snug">
@@ -102,6 +138,11 @@ export function SessionItems({ piece, latest, wide = false }: { piece: Piece; la
                     </Fragment>
                   );
                 })}
+              </span>
+            )}
+            {item.rule && (
+              <span className="mt-1 block">
+                <Rule text={item.rule} />
               </span>
             )}
           </span>

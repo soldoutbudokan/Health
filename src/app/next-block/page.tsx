@@ -14,6 +14,7 @@ import {
   PRESS_FROM,
   PRESS_LINES,
   PRESS_TOOLS,
+  PROGRESSION,
   RULES,
   SHORT_WEEKS,
   VISIT_ORDER,
@@ -274,9 +275,9 @@ function Heading({ children, sub }: { children: React.ReactNode; sub?: React.Rea
   );
 }
 
-function Reference({ title, children }: { title: string; children: React.ReactNode }) {
+function Reference({ title, children, open = false }: { title: string; children: React.ReactNode; open?: boolean }) {
   return (
-    <details className="arena-details arena-panel">
+    <details className="arena-details arena-panel" open={open}>
       <summary className="flex items-center justify-between gap-3 px-5 py-4">
         <span className="arena-display text-xl">{title}</span>
         <span aria-hidden className="arena-caret text-xl transition-transform">›</span>
@@ -342,9 +343,19 @@ export default function NextBlockPage() {
       </header>
 
       <section className="space-y-4">
-        <Heading sub="Tap a day for its sessions and the weight for each lift. Outlined is planned, filled is logged, faded passed with nothing logged. Orange is the heavy day, navy is gym work, white is cardio. A session can move inside its week, so a day fills when anything is logged on it.">
+        <Heading sub="Tap a day for its sessions and the weight for each lift. Outlined is planned, filled is logged, faded passed with nothing logged. Orange is the heavy day, navy is gym work, white is cardio. A session can move inside its week, so a day fills when anything is logged on it. No day carries a dated weight, because a lift goes up when its last sets earn it: each card prints the lift's rule under its weight. The cardio is dated, and its steps are on the days.">
           Calendar
         </Heading>
+        <Reference title="How it goes up" open>
+          <dl className="grid gap-x-8 gap-y-3 text-sm md:grid-cols-2">
+            {PROGRESSION.map((r) => (
+              <div key={r.what}>
+                <dt className="font-semibold">{r.what}</dt>
+                <dd className="leading-snug text-[color:var(--arena-panel-ink-2)]">{r.rule}</dd>
+              </div>
+            ))}
+          </dl>
+        </Reference>
         <NextBlockCalendar phases={phases} latest={latest} today={today} />
       </section>
 
@@ -371,9 +382,10 @@ export default function NextBlockPage() {
         <div className="space-y-2 text-sm font-semibold text-[color:var(--arena-ink-2)]">
           <p>
             Tap a day to open its sessions. Orange is the heavy day, navy is gym work, white is
-            cardio. About 2 hours 20 of Zone 2 a week, plus the intervals. Wednesday&apos;s Zone
-            2 floats to whichever weekday is free, and its minutes go on the weekend when none
-            is.
+            cardio. About 2 hours 20 of Zone 2 a week to start, plus the intervals, with
+            Sunday&apos;s growing to 75 minutes in Block 2 and 90 from Block 3. Wednesday&apos;s
+            Zone 2 floats to whichever weekday is free, and its minutes go on the weekend when
+            none is.
           </p>
           <p>
             If Monday is gone, the heavy day moves to Tuesday and nothing else changes. If it
@@ -437,7 +449,7 @@ export default function NextBlockPage() {
       </div>
 
       <section className="space-y-4">
-        <Heading sub="The weekend always happens, so a short week is a question of how many weekdays are free. Four heavy days in a month hold the goals; a month of cardio is what moves the heart rate.">
+        <Heading sub="The weekend always happens, so a short week is a question of how many weekdays are free. Four heavy days in a month hold the goals; a month of cardio is what moves the heart rate. Sunday's 75 minutes here gives way to the block's own figure once that is longer.">
           Short weeks
         </Heading>
         <div className="arena-panel overflow-x-auto">
