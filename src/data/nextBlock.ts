@@ -32,6 +32,10 @@
  * the new jump drills proposed with it are not in here; they wait on his
  * call.
  *
+ * December 15, 2026: the owner offered the bike every day in BC, so Zone 2
+ * starts there at about two easy hours a week, where this file had two or
+ * three short goes. The days are in `data/last-stretch.csv`.
+ *
  * Nothing in `program.ts` knows about these sessions yet. They get program
  * entries, and the starting weights get numbers, before January 4.
  */
@@ -270,7 +274,7 @@ export const PIECES: Piece[] = [
       { name: "Sled", dose: "when it's free" },
       { name: "Easy run-walk, from February", dose: "one a week, 20–30 min" },
     ],
-    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the rest rides on the weekend. It starts in December in BC at two or three short goes a week, and reaches the full amount by Jan 18. The run-walk counts toward the total and goes on Sunday.",
+    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the rest rides on the weekend. It starts in December in BC, where the bike goes every day but the gym day, about two easy hours a week, and reaches the full amount by Jan 18. The run-walk counts toward the total and goes on Sunday.",
   },
   {
     id: "knees",
@@ -509,7 +513,7 @@ export const CALENDAR: { when: string; what: string; detail: string; travel?: bo
   {
     when: "Dec 24 – about Jan 15",
     what: "BC, one gym day a week",
-    detail: "The heavy day at a gym there, on Dec 29 and then weekly. At home, a bike and one 25 lb dumbbell: jumps, pushups, rows and curls on Thursday and Saturday, and easy bike on the other days. The week off and these weeks stand in for January's deload.",
+    detail: "The heavy day at a gym there, on Dec 29 and then weekly. At home, a bike and one 25 lb dumbbell: jumps, pushups, rows and curls on Thursday and Saturday, and the bike every day but the gym day, easy on all but Thursday. The week off and these weeks stand in for January's deload.",
     travel: true,
   },
   {
@@ -627,7 +631,7 @@ export const HYPERMOBILITY: string[] = [
 export const BEFORE: string[] = [
   "Film three standing jumps from the side at 240 frames a second, for a first air time. Frames in the air ÷ 240 is the time in seconds, and 48.3 × that time squared is the height in inches.",
   "Resting heart rate on waking, a full 60-second count at the wrist, when you can. None has been logged since Sep 5.",
-  "Zone 2 starts in BC in December: two or three easy goes of 20–30 minutes a week, on the bike there.",
+  "Zone 2 starts in BC in December, on the bike there: 20 easy minutes on most days and a longer ride on Sunday.",
   "Weigh in on at least four mornings a week, and tape the waist at the navel once a week. Tape the chest at the nipple line once a month.",
   "The best 155 set on Dec 23 or Dec 29 sets T, so there's no separate bench test.",
   "Ask the physio about the right wrist: pressing, gripping, and when forearm work can start.",
