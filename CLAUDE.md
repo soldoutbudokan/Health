@@ -505,9 +505,9 @@ with `BC_WEEK` to the flight home about January 15, `DAY_OVERRIDES` for the odd
 day and `BLOCK_PHASES` for the blocks: BC to January 17, then four blocks of
 five, five, five and four weeks with a deload week after each, on February 22,
 April 5, May 17 and June 21. A deload week drops the intervals and takes every
-weight down 10–15%. Each block's last Saturday (February 20, April 3, May 15,
-June 19) films the three standing jumps and takes a max set of pullups, and the
-first run-walk is Sunday February 7. Claude placed the deload weeks, the test
+weight down 10–15%. Its Saturday (February 27, April 10, May 22, June 26)
+films the three standing jumps and takes a max set of pullups, on rested legs,
+and the first run-walk is Sunday February 7. Claude placed the deload weeks, the test
 Saturdays and BC's gym day on the two Mondays; the owner hasn't ruled on them,
 so they are his to move, in that data and never as a row a day. A day carries no
 weight line of its own, because a session floats inside its week and each lift

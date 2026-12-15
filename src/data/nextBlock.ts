@@ -196,7 +196,7 @@ export const LOADS: Record<LoadId, Load> = {
     name: "Pullups",
     start: "Bodyweight",
     from: "2 × 5 on most upper days since August, and 10 in one set on Oct 25 and Nov 8.",
-    then: "Hold, with a max set at each block's end",
+    then: "Hold, with a max set on each deload week's Saturday",
     holds: true,
     log: ["Pullups"],
   },
@@ -775,7 +775,7 @@ export const PIECES: Piece[] = [
       { name: "Weighted jumps", dose: "2 × 5", load: "weightedJump" },
       { name: "Lying leg curl", dose: "2 × 5", load: "legCurl" },
     ],
-    note: "The gym won't take a taped wall, so reach for the same spot on the wall every week. Stop the approach jumps when two in a row come up short of the day's best, and keep the one-foot jumps about even between the legs. A hoop, when there is one, is the real measure. Between hoops it's air time, from slow-motion film of three standing jumps on each block's last Saturday.",
+    note: "The gym won't take a taped wall, so reach for the same spot on the wall every week. Stop the approach jumps when two in a row come up short of the day's best, and keep the one-foot jumps about even between the legs. A hoop, when there is one, is the real measure. Between hoops it's air time, from slow-motion film of three standing jumps on each deload week's Saturday.",
   },
   {
     id: "J2",
@@ -1030,8 +1030,9 @@ export const SHORT_WEEKS: ShortWeek[] = [
  * The phases were placed the same day from the rule this file already had,
  * blocks of 4 to 5 weeks with a deload after each. The 23 weeks after BC tile
  * only one way that ends on a deload: three blocks of 5 and one of 4. Each
- * block's last Saturday carries its test. The owner hasn't been through the
- * dates; they are his to move.
+ * deload week's Saturday carries the block's test, since a jump filmed on
+ * tired legs reads low. The owner hasn't been through the dates; they are his
+ * to move.
  *
  * A session can move inside its week by the rules above, so a day fills when
  * anything is logged on it, and a day that passed empty reads as nothing
@@ -1058,6 +1059,9 @@ const DELOAD_BLURB = "The same sessions, every weight 10–15% under last week's
 /** The line a deload day's card opens with. */
 export const DELOAD_NOTE = `Deload week. ${DELOAD_BLURB}`;
 
+/** What a deload week's heading says: the test sits on its Saturday, on rested legs. */
+const DELOAD_PHASE = `${DELOAD_BLURB} Saturday takes the block's test, on rested legs.`;
+
 export const BLOCK_PHASES: BlockPhase[] = [
   {
     id: "bc",
@@ -1073,7 +1077,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     end: "2027-02-21",
     blurb: "The full week and the cut start together. Every lift opens at its suggested weight and climbs by its own rule. The first run-walk is Sunday Feb 7.",
   },
-  { id: "deload-1", label: "Deload", start: "2027-02-22", end: "2027-02-28", blurb: DELOAD_BLURB, deload: true },
+  { id: "deload-1", label: "Deload", start: "2027-02-22", end: "2027-02-28", blurb: DELOAD_PHASE, deload: true },
   {
     id: "block-2",
     label: "Block 2",
@@ -1081,7 +1085,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     end: "2027-04-04",
     blurb: "The cut should end about when this block does: 175–178 on the scale or the abs showing, then back to 2,800.",
   },
-  { id: "deload-2", label: "Deload", start: "2027-04-05", end: "2027-04-11", blurb: DELOAD_BLURB, deload: true },
+  { id: "deload-2", label: "Deload", start: "2027-04-05", end: "2027-04-11", blurb: DELOAD_PHASE, deload: true },
   {
     id: "block-3",
     label: "Block 3",
@@ -1089,7 +1093,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     end: "2027-05-16",
     blurb: "Fed at 2,800 if the cut ended on time, which is when the press and the chest should move most.",
   },
-  { id: "deload-3", label: "Deload", start: "2027-05-17", end: "2027-05-23", blurb: DELOAD_BLURB, deload: true },
+  { id: "deload-3", label: "Deload", start: "2027-05-17", end: "2027-05-23", blurb: DELOAD_PHASE, deload: true },
   {
     id: "block-4",
     label: "Block 4",
@@ -1102,7 +1106,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "Deload",
     start: "2027-06-21",
     end: "2027-06-27",
-    blurb: `${DELOAD_BLURB} The block's last week: the half marathon build starts on Jun 28.`,
+    blurb: `${DELOAD_PHASE} The block's last week: the half marathon build starts on Jun 28.`,
     deload: true,
   },
 ];
@@ -1170,11 +1174,11 @@ export const MILESTONES: Record<string, { what: string; note?: string }> = {
     note: "2,400 kcal with protein at 180, about a pound a week, until the scale reads 175–178.",
   },
   "2027-02-07": { what: "The first run-walk" },
-  "2027-02-20": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
-  "2027-04-03": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
-  "2027-05-15": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
+  "2027-02-27": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
+  "2027-04-10": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
+  "2027-05-22": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
   "2027-06-01": { what: "The cut's limit", note: "Back to 2,800 from today if the cut is still running." },
-  "2027-06-19": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
+  "2027-06-26": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
   "2027-06-27": {
     what: "The block ends",
     note: "The half marathon build starts tomorrow: sixteen weeks to Oct 17.",
@@ -1211,7 +1215,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Pullups",
     target: "10 reps",
-    plan: "Done Oct 25. Six sets of 5 a week hold it, and a max set at each block's end.",
+    plan: "Done Oct 25. Six sets of 5 a week hold it, and a max set on each deload week's Saturday.",
     state: "done",
   },
   {
@@ -1247,7 +1251,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Dunk",
     target: "touch 6–8 in over the rim",
-    plan: "You're 6 ft 4, could nearly graze one in before August, and just about palm the ball. The approach jumps reach for a spot on the gym wall, air time on slow-motion film tracks the jump at each block's end, and a hoop, when one is near, is the test. The cut and the jumps both move it.",
+    plan: "You're 6 ft 4, could nearly graze one in before August, and just about palm the ball. The approach jumps reach for a spot on the gym wall, air time on slow-motion film tracks the jump on each deload week's Saturday, and a hoop, when one is near, is the test. The cut and the jumps both move it.",
     state: "new",
   },
   {
@@ -1310,7 +1314,7 @@ export const KEY_DATES: { when: string; what: string; detail: string; travel?: b
   {
     when: "Jan 18 – Jun 27",
     what: "Four blocks, a deload after each",
-    detail: "The deload weeks start Feb 22, Apr 5, May 17 and Jun 21. Each block's last Saturday takes three standing jumps on slow-motion film, for air time, and a max set of pullups. The jump gets tested at a hoop whenever one is near.",
+    detail: "The deload weeks start Feb 22, Apr 5, May 17 and Jun 21. The Saturday of each, Feb 27, Apr 10, May 22 and Jun 26, takes three standing jumps on slow-motion film, for air time, and a max set of pullups, on rested legs. The jump gets tested at a hoop whenever one is near.",
   },
   {
     when: "About early April",
