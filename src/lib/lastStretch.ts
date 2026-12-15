@@ -156,7 +156,7 @@ export const PHASES: Record<string, { label: string; blurb: string }> = {
   contingency: {
     label: "Contingency",
     blurb:
-      "Buffer after the goals, to Jan 3: a set of 5 for a lift still open, triples for one that closed, and no deload. Dec 22 is the last try at home; BC starts Dec 24 and the rest runs at a gym there. The next block starts Jan 4.",
+      "Buffer after the goals, to Jan 3. Both lifts closed, so the rest of the week of Dec 14 is off and the triples at 300 came out: the trap bar stays at 240 or under from here. Dec 21 and Dec 29 try the next block's heavy day, the second at a gym in BC, where everything runs from Dec 24. The next block starts Jan 4.",
   },
 };
 
@@ -331,7 +331,8 @@ export function trapBarRampFor(top: number, topReps: number, backoff?: number): 
 
 /**
  * Only a home heavy lower with a back-off gets one: the light days need two
- * warmup sets and no table, and the Dec 29 row is another gym's bar.
+ * warmup sets and no table, and the `full-body` trial days from Dec 21 put the
+ * trap bar last at 240, which takes one warmup set.
  */
 function trapBarRamp(plan: PlanDay): RampStep[] | undefined {
   if (plan.slot !== "heavy-lower" || plan.date < RAMP_FROM) return undefined;

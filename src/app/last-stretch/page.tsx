@@ -124,11 +124,11 @@ export default function LastStretchPage() {
             <dd className="mt-0.5 text-sm leading-relaxed text-ink-2">
               The ten pullups came early, on Oct 25. Mexico takes Nov 21&ndash;29, and the same
               week picks up after it: 290 and 220 on Dec 1, 295 and the squat&rsquo;s 225 &times; 5
-              on Dec 9, then the trap bar&rsquo;s 300 &times; 5 on Dec 14. After that it&rsquo;s buffer:
-              one more try at home on Dec 22 for whichever lift is still open, and Dec 29 at a
-              gym in BC, where I am from Dec 24. Once
-              it closes the trap bar takes a set of 3, and the Smith squat gives way to split
-              squats. The next block starts Jan 4 whatever the
+              on Dec 9, then the trap bar&rsquo;s 300 &times; 5 on Dec 14. After that it&rsquo;s buffer.
+              I took the rest of that week off, and the trap bar stays at 240 or under from
+              here: one easy set, last in the session. The Smith squat has given way to split
+              squats. Dec 21 at home and Dec 29 at a gym in BC, where I am from Dec 24, try
+              the next block&rsquo;s heavy day. The next block starts Jan 4 whatever the
               bench is doing. The deadline is still Dec 31. There&rsquo;s no deload on the calendar before
               then; I took them off on Sep 30.
             </dd>
