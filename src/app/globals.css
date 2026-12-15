@@ -583,3 +583,57 @@ body {
   padding: 10px 6px;
   text-align: center;
 }
+
+/* The stick figures beside each exercise on a next-block card (ExerciseAnim). */
+.ex-anim {
+  display: block;
+  flex: none;
+  color: var(--arena-panel-ink);
+  overflow: visible;
+}
+.ex-anim line,
+.ex-anim circle,
+.ex-anim rect {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ex-anim .ex-body {
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+.ex-anim .ex-head {
+  fill: currentColor;
+  stroke: none;
+}
+.ex-anim .ex-far {
+  stroke: currentColor;
+  stroke-width: 2.4;
+  opacity: 0.38;
+}
+.ex-anim .ex-kit {
+  stroke: var(--arena-orange);
+  stroke-width: 2.2;
+}
+.ex-anim .ex-kit.ex-fill {
+  fill: var(--arena-orange);
+  stroke: none;
+}
+.ex-anim .ex-cable {
+  stroke: var(--arena-orange);
+  stroke-width: 1;
+}
+.ex-anim .ex-soft {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  opacity: 0.3;
+}
+.ex-anim .ex-soft.ex-fill {
+  fill: currentColor;
+  stroke: none;
+}
+.ex-anim .ex-floor {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.18;
+}

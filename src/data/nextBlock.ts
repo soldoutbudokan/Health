@@ -65,6 +65,8 @@
  */
 
 /** `JH` and `home` are the two BC sessions done at the house; no normal week has them. */
+import type { AnimId } from "./exerciseAnims";
+
 export type PieceId = "H" | "B2" | "B3" | "J" | "J2" | "I" | "Z" | "knees" | "hips" | "JH" | "home";
 
 /** Drives the chip colour: the four session hues the week strip already validates. */
@@ -79,6 +81,8 @@ export interface Alt {
   dose: string;
   /** Whose last logged sets print under the row. */
   last?: LatestKey;
+  /** The stick figure beside the row. */
+  anim?: AnimId;
 }
 
 export interface Item {
@@ -93,6 +97,8 @@ export interface Item {
   alts?: Alt[];
   /** How a press line moves, printed under its three rows. Every other lift's rule is its `load`'s. */
   rule?: string;
+  /** The stick figure beside a line with no `load`. A line with one draws its load's (`animFor()`). */
+  anim?: AnimId;
 }
 
 /**
@@ -580,6 +586,8 @@ export function verticalFromAirTime(airTimeS: number): number {
   return (386.09 * airTimeS * airTimeS) / 8;
 }
 
+const PRESS_ANIM: Record<PressTool, AnimId> = { bar: "pressBar", machine: "pressMachine", dumbbell: "pressDumbbell" };
+
 export const PRESS_TOOLS: PressToolRow[] = [
   {
     id: "bar",
@@ -674,6 +682,7 @@ function pressAlts(
 ): Alt[] {
   return PRESS_TOOLS.map((t) => ({
     when: t.short,
+    anim: PRESS_ANIM[t.id],
     tool: setup ? t.card : undefined,
     dose: dose((line) => pressWeight(line, t.id), t.unit, t.id),
     last: paused ? (`press-${t.id}-paused` as const) : (`press-${t.id}` as const),
@@ -714,7 +723,7 @@ export const PIECES: Piece[] = [
     when: "Monday, or the first free weekday after it, fed",
     time: "~90 min with warmups",
     items: [
-      { name: "Bike or sled, then the shoulder warmup with band pull-aparts", dose: "10 min, easy", warmup: true },
+      { name: "Bike or sled, then the shoulder warmup with band pull-aparts", dose: "10 min, easy", warmup: true, anim: "bike" },
       {
         name: "Incline press, on the bar, the machine or dumbbells",
         dose: "A top set of 5 to 7, then 2 × 8 to 10 lighter",
@@ -740,7 +749,7 @@ export const PIECES: Piece[] = [
     when: "Thursday, or any weekday two or more days after the heavy day",
     time: "65 min",
     items: [
-      { name: "Shoulder warmup with band pull-aparts", dose: "5 min", warmup: true },
+      { name: "Shoulder warmup with band pull-aparts", dose: "5 min", warmup: true, anim: "pullAparts" },
       {
         name: "Incline press, on the bar, the machine or dumbbells",
         dose: "3 × 8 to 10",
@@ -765,6 +774,7 @@ export const PIECES: Piece[] = [
         alts: [
           {
             when: "Cables taken",
+            anim: "inclineCurl",
             tool: "Incline dumbbell curl",
             dose: `2 × 10 to 15 at *${LOADS.inclineCurl.start}*`,
             last: "inclineCurl",
@@ -786,8 +796,8 @@ export const PIECES: Piece[] = [
     when: "Saturday, after the jumps",
     time: "40 min",
     items: [
-      { name: "Shoulder warmup with band pull-aparts", dose: "5 min", warmup: true },
-      { name: "Deep pushup hold", dose: "2 × 15–20 s", warmup: true },
+      { name: "Shoulder warmup with band pull-aparts", dose: "5 min", warmup: true, anim: "pullAparts" },
+      { name: "Deep pushup hold", dose: "2 × 15–20 s", warmup: true, anim: "pushupHold" },
       {
         name: "Paused incline press, 1 s at the bottom, on any of the three",
         dose: "3 × 8 to 12",
@@ -816,7 +826,7 @@ export const PIECES: Piece[] = [
     when: "Saturday",
     time: "30 min",
     items: [
-      { name: "Bike or sled", dose: "5–10 min, easy", warmup: true },
+      { name: "Bike or sled", dose: "5–10 min, easy", warmup: true, anim: "bike" },
       { name: "Pogo hops", dose: "2 × 20", load: "pogo" },
       { name: "Depth jumps", dose: "2 × 5", load: "depth" },
       { name: "Approach jumps, one foot and two, at the same high mark each week", dose: "~10 min", load: "approach" },
@@ -835,7 +845,7 @@ export const PIECES: Piece[] = [
     when: "Before chest and arms",
     time: "10 min",
     items: [
-      { name: "Easy bike", dose: "5 min", warmup: true },
+      { name: "Easy bike", dose: "5 min", warmup: true, anim: "bike" },
       { name: "Approach jumps at the same high mark", dose: "3 × 3", load: "approach" },
     ],
     note: "The week's second jump session, two days from Saturday's. It goes when the chest and arms day goes.",
@@ -850,7 +860,7 @@ export const PIECES: Piece[] = [
     time: "25–35 min",
     items: [
       { name: "Bike, hard enough for only a few words", dose: "4 × 2 min to start, 4 × 4 from March", load: "intervals" },
-      { name: "Easy between", dose: "3 min" },
+      { name: "Easy between", dose: "3 min", anim: "bike" },
     ],
     stepped: "intervals",
     note: "4 × 2 minutes in January, 4 × 3 in February and 4 × 4 from March; a day on the calendar prints its own. A session whose last interval fell apart repeats its length the next week. Sled pushes, heavy bag rounds or the rower can stand in, and basketball will once you're playing again.",
@@ -865,8 +875,8 @@ export const PIECES: Piece[] = [
     time: "20–90 min a go",
     items: [
       { name: "Bike or elliptical", dose: "first choice", load: "zone2" },
-      { name: "Treadmill", dose: "~10% incline, about 3 mph to start" },
-      { name: "Sled", dose: "when it's free" },
+      { name: "Treadmill", dose: "~10% incline, about 3 mph to start", anim: "treadmill" },
+      { name: "Sled", dose: "when it's free", anim: "sled" },
       { name: "Easy run-walk, from Feb 7", dose: "one a week, first thing on Sunday", load: "runWalk" },
     ],
     stepped: "runWalk",

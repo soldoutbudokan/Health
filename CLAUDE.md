@@ -585,6 +585,18 @@ that moves it. Saturday's paused press reads its own sets, logged as "Paused
 incline bench press" and the like. When December 21, 23 and 29 find a real
 number, change the start.
 
+**Every exercise on a card has a small moving stick figure.** Asked for on
+December 15, 2026, as "a fun little addition", and drawn by Opus subagents
+at his word. `src/data/exerciseAnims/` holds them as data, a side view in a
+48 × 48 box: eleven joints, two to four keyframes and the kit (`types.ts`),
+in `upper.ts`, `lower.ts` and `cardio.ts`. `ExerciseAnim` draws one as SVG
+with SMIL `<animate>`, no script, so it moves in the snapshot too. A line
+draws its `load`'s figure, or its own `anim` where it has no load, under its
+number; a press line draws one beside each tool (`animFor()`). They are
+pictures to know a lift by, not form instruction. A new lift needs a figure
+under its `LoadId`, with every limb the same length in each frame, or its line
+shows none.
+
 **The pancakes are out of the heavy day's warmup.** The owner's call on
 December 15, 2026. He had been told the day before to keep them as slow reps,
 since they move the back without loading it; the warmup is now the bike or
