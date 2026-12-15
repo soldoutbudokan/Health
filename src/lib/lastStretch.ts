@@ -156,7 +156,7 @@ export const PHASES: Record<string, { label: string; blurb: string }> = {
   contingency: {
     label: "Contingency",
     blurb:
-      "Buffer after the goals, to Jan 3. Both lifts closed, so the rest of the week of Dec 14 is off and the triples at 300 came out: the trap bar stays at 240 or under from here. Dec 21 and Dec 29 try the next block's heavy day, the second at a gym in BC, where everything runs from Dec 24. The next block starts Jan 4.",
+      "Buffer after the goals, to Jan 3. Both lifts closed, so the rest of the week of Dec 14 is off and the triples at 300 came out: the trap bar stays at 240 or under from here. Dec 21 and Dec 29 try the next block's heavy day, the second at a gym in BC. BC runs from Dec 24 on one gym day a week, with jumps, pushups, a 25 lb dumbbell and the bike at home on the others. The next block starts Jan 4.",
   },
 };
 
