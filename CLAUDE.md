@@ -234,7 +234,7 @@ November 8 (pullups), November 10 (trap bar, then holding at 300) and November 1
 each test slides one and the pullups close November 22, which was then where the
 stretch ended. Redrawn October 25: the test went 10, so the pullups closed four
 weeks early, the later tests became ordinary sets, and the stretch ends with the
-squat on November 17 again. Redrawn October 27: the trap bar stopped at one rep of 290 when the back started talking. That redraw took the Ottawa bar to have read light, making 290 a 10 lb step on the home bar; the owner corrected it on November 10, since the staff gave the bar as 60 lbs, as counted, so 285 there was real and 290 a 5 lb step. The owner put it at 285 on November 3, then fives to 300, and the squat and leg curl slid a week, so both goals now close November 24. Redrawn November 4: Mexico takes November 21–29 (in `data/breaks.csv`), so the two close after it, still in Block 2 but on the next block's heavy full-body day: triples at 295 and 220 on December 1, 300 and 225 on December 8, then one set of 5 at each on December 15, the last heavy day before BC. Those rows were `full-body`, one a week, with the rest of each week left to the next block. Redrawn November 5: the owner wanted the stretch's own week through December with a couple of weeks of buffer. So from November 30 the standing shape is back. BC is December 24 to about January 15, still training at a gym there, which left one home try after a December 15 test, so the owner swapped the triples for the usual top set and back-off: 295 and 220 on December 1, the goals at 300 × 5 and 225 × 5 on December 8. Redrawn November 10: 290 went 2, when the form slipped, and 3, so November 17 repeats 290, and December 1 steps to 295 rather than repeating after the trip, which keeps the goal on December 8 with both tries before BC. Redrawn November 14: the owner put December 1 at 290 again, whatever November 17 does, then fives, so the trap bar is 295 on December 8 and closes at 300 × 5 on December 15, a week after the squat, which keeps December 8. December 16 to January 3 is `contingency`: December 22 is the try at home for a lift still open (the squat has December 15 too), a lift that closed takes a set of 3, December 23 takes the heavy upper off the flight day, and December 29 is a heavy lower at a BC gym. Redrawn November 28: the owner gave the plates at the bar (below). December 8 stays at 295, since he can find a pair of 2.5s, with 290 × 6 as the same step if he can't; the December 1 and 8 back-offs are 250, because 260 and 265 can't be made, and the home light lowers are 240. The same day the owner said the Smith squat stops for good once 225 × 5 is logged, for his spine, so every heavy lower after that takes split squats, 2 × 6 a leg, in its slot: rewrite those rows when the goal is logged. Redrawn December 14: the trap bar closed at 300 × 5, five days after the squat, and the lower back felt strained again that evening, with the right wrist worse. The owner took the rest of the week off (December 15–20 are `rest`, and in `data/breaks.csv`) and capped the trap bar at 240 from here, one easy set, last in the session, so the two sets of 300 × 3 came out. December 21 at home and December 29 in BC are `full-body` trials of the next block's heavy day, written out in each row's note because `full-body` has no `program.ts` entry. The same evening he said BC is one gym day a week, with a stationary bike and a single 25 lb dumbbell at home, so December 29 is the only gym row after the flight and the other BC rows are `daily` with the home session in the note: jumps, pushups, rows and curls with the 25, and the bike. Redrawn December 15: the owner offered the bike every day in BC if it helped, so every home row there carries a ride, 20 easy minutes on most days, a long one on Sunday and Thursday's intervals the only hard one, and the gym day carries none. It is a BC arrangement; the five-session week stands at home. The next block starts January 4, 2027. **The stretch ends January 3** and the next block takes over,
+squat on November 17 again. Redrawn October 27: the trap bar stopped at one rep of 290 when the back started talking. That redraw took the Ottawa bar to have read light, making 290 a 10 lb step on the home bar; the owner corrected it on November 10, since the staff gave the bar as 60 lbs, as counted, so 285 there was real and 290 a 5 lb step. The owner put it at 285 on November 3, then fives to 300, and the squat and leg curl slid a week, so both goals now close November 24. Redrawn November 4: Mexico takes November 21–29 (in `data/breaks.csv`), so the two close after it, still in Block 2 but on the next block's heavy full-body day: triples at 295 and 220 on December 1, 300 and 225 on December 8, then one set of 5 at each on December 15, the last heavy day before BC. Those rows were `full-body`, one a week, with the rest of each week left to the next block. Redrawn November 5: the owner wanted the stretch's own week through December with a couple of weeks of buffer. So from November 30 the standing shape is back. BC is December 24 to about January 15, still training at a gym there, which left one home try after a December 15 test, so the owner swapped the triples for the usual top set and back-off: 295 and 220 on December 1, the goals at 300 × 5 and 225 × 5 on December 8. Redrawn November 10: 290 went 2, when the form slipped, and 3, so November 17 repeats 290, and December 1 steps to 295 rather than repeating after the trip, which keeps the goal on December 8 with both tries before BC. Redrawn November 14: the owner put December 1 at 290 again, whatever November 17 does, then fives, so the trap bar is 295 on December 8 and closes at 300 × 5 on December 15, a week after the squat, which keeps December 8. December 16 to January 3 is `contingency`: December 22 is the try at home for a lift still open (the squat has December 15 too), a lift that closed takes a set of 3, December 23 takes the heavy upper off the flight day, and December 29 is a heavy lower at a BC gym. Redrawn November 28: the owner gave the plates at the bar (below). December 8 stays at 295, since he can find a pair of 2.5s, with 290 × 6 as the same step if he can't; the December 1 and 8 back-offs are 250, because 260 and 265 can't be made, and the home light lowers are 240. The same day the owner said the Smith squat stops for good once 225 × 5 is logged, for his spine, so every heavy lower after that takes split squats, 2 × 6 a leg, in its slot: rewrite those rows when the goal is logged. Redrawn December 14: the trap bar closed at 300 × 5, five days after the squat, and the lower back felt strained again that evening, with the right wrist worse. The owner took the rest of the week off (December 15–20 are `rest`, and in `data/breaks.csv`) and capped the trap bar at 240 from here, one easy set, last in the session, so the two sets of 300 × 3 came out. December 21 at home and December 29 in BC are `full-body` trials of the next block's heavy day, written out in each row's note because `full-body` has no `program.ts` entry. The same evening he said BC is one gym day a week, with a stationary bike and a single 25 lb dumbbell at home, so December 29 is the only gym row after the flight and the other BC rows are `daily` with the home session in the note: jumps, pushups, rows and curls with the 25, and the bike. Redrawn December 15: the owner offered the bike every day in BC if it helped, so every home row there carries a ride, 20 easy minutes on most days, a long one on Sunday and Thursday's intervals the only hard one, and the gym day carries none. It is a BC arrangement; the five-session week stands at home. The same day he put every press on an incline and set the 225 bench aside, so December 21, 23 and 29 press on an incline to find where each tool starts, and their `bench` column is blank. The next block starts January 4, 2027. **The stretch ends January 3** and the next block takes over,
 whatever the bench is doing — the owner said on September 7 that the bench doesn't hold it open.
 Don't extend the stretch to chase the bench.
 
@@ -284,9 +284,11 @@ clickable. Section 10 of `docs/training-plan.md` has the film's figures.
 short. Every bench day to January 3, heavy and light, is 155 for as many sets as
 he likes, each to max reps, the bar to the chest with the blades pinned and no
 hard lockout; no back-offs. The card says so from `BENCH_MAX_REPS_FROM` in
-`src/lib/lastStretch.ts`. The next block's T is the best of those sets on
-December 23 or 29 (31 until BC became one gym day a week), Epley for 5,
-rounded down to 5 lbs. Section 10 of
+`src/lib/lastStretch.ts`, on any row that carries a `bench` number. The best of
+those sets on December 23 or 29 was to set the next block's top set, T, until
+December 15, when the owner put every press on an incline: the three press days
+left, December 21, 23 and 29, are incline presses that find where each tool
+starts, their `bench` column is blank, and there is no T. Section 10 of
 `docs/training-plan.md` has it.
 
 **The accessories are rules rendered as numbers, not targets.** Asked for on
@@ -423,17 +425,22 @@ Wednesday, Friday bench because it made four days running. The light paused
 bench, the paused press since December 14, sits after Saturday's jumps, where
 it adds no day to the week.
 
-**The bench, and what stands in for it.** The top set is T for up to 7 clean
-reps, 5 lb up at seven, then 2 × 8 to 10 at T − 30; Thursday's press keeps its
-own count, 3 × 8 to 10; Saturday's is paused, 3 × 8 to 12 from T − 40, with its
-own count too. Until December 14 the back-offs were 2 × 5 at T − 15 and the
-paused day 3 × 5 at T − 25. Every bench line
-prints two stand-ins with a weight, because the bench is often taken: the Life
-Fitness lying chest press with its handles on the top of three notches, for
-the flat press and the incline alike (90% of the bar, rounded down to the pin) and
-dumbbells (35% a hand, an untested guess), from `benchAlts()` in
-`nextBlock.ts`. The numbers are drawn for `EXAMPLE_T` until December sets T;
-change that one constant.
+**Every press is an incline press, on any of three tools.** The owner's word
+on December 15, 2026, after asking whether the bench was the best tool for
+size: the bar, the Life Fitness press and dumbbells are interchangeable, the
+press is always on an incline, and the 225 number is set aside. He was told the
+tools grow the chest the same, that one small trial favours the incline for the
+upper chest, and that the flat number goes untrained; Section 11 has the
+sources. The bench sits at about 30° and never past 45°. Monday's top set is 5
+to 7 on the bar, or 5 to 8 off it, then 2 × 8 to 10; Thursday is 3 × 8 to 10,
+then 2 × 8 to 12 on a second tool; Saturday's is paused, 3 × 8 to 12. Each tool
+keeps its own numbers and goes up a step, 5 lb, a pin or 5 a hand, when its
+sets reach the top of their range. Every press line prints one row a tool from
+`PRESS_START` in `nextBlock.ts`: three first guesses until December 21, 23 and
+29 find the real ones, so change those three numbers. Until December 15 it was
+a flat bench with a top set T, stand-ins at 90% and 35% a hand, and a lookup
+table; all three are gone. Don't put a flat press, a conversion or the 225
+marker back unasked.
 
 **No Smith squat after 225 × 5.** By the owner's call on November 28, 2026, for
 his spine. The Bulgarian split squat takes its slot on the heavy day, 2 × 6 a
@@ -465,7 +472,8 @@ curl run two sets on Thursday and on Saturday. He put forearm work in against
 the advice to wait for the physio: a reverse curl and a wrist curl that start
 once the right wrist isn't sore. He kept the cut against the caution that a
 pound a week is about where muscle gain is predicted to stop. Both are his
-calls. 225 × 5 stays a far marker.
+calls. 225 × 5 was a far marker for a day; he set it aside on December 15
+(above).
 
 **Proposed on December 14 and not agreed:** a short trunk routine, a second
 and third weekly run before July, drop jumps and trap bar jumps on Saturday, a
@@ -486,7 +494,7 @@ out on November 28 and the owner doesn't want it back; the caption under the
 week says how that week runs, and Section 11 has the working.
 
 **Not built yet.** None of the new sessions has a `program.ts` entry or a
-session type, and the starting weights are formulas. Both are due before
+session type, and the starting weights are first guesses. Both are due before
 January 4. Until then, log a heavy full-body day as `full-body`.
 
 ## The look, and what the nav shows

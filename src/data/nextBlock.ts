@@ -36,6 +36,13 @@
  * starts there at about two easy hours a week, where this file had two or
  * three short goes. The days are in `data/last-stretch.csv`.
  *
+ * The same day he put every press on an incline, with the bar, the machine
+ * and dumbbells interchangeable, and set the 225 flat bench aside. So the top
+ * set T, the 90% and 35% conversions and the lookup table are gone, each tool
+ * keeps its own numbers from `PRESS_START`, and Thursday opens with the
+ * incline. One small trial and one set of muscle readings stand behind the
+ * incline; Section 11 has them.
+ *
  * Nothing in `program.ts` knows about these sessions yet. They get program
  * entries, and the starting weights get numbers, before January 4.
  */
@@ -45,10 +52,10 @@ export type PieceId = "H" | "B2" | "B3" | "J" | "J2" | "I" | "Z" | "knees" | "hi
 /** Drives the chip colour: the four session hues the week strip already validates. */
 export type PieceKind = "heavy" | "bench" | "jump" | "cardio" | "joint";
 
-/** One line under a lift: the bar's own number, or what stands in when it's taken. */
+/** One line under a lift: a tool it can go on, or what stands in when one is taken. */
 export interface Alt {
   when: string;
-  /** The stand-in and its setting. Blank on the barbell's own line. */
+  /** The tool's setting, or the stand-in. Blank where the line needs none. */
   tool?: string;
   dose: string;
 }
@@ -58,56 +65,87 @@ export interface Item {
   dose: string;
   /** Warmups print muted and unnumbered. */
   warmup?: boolean;
-  /** Printed under the dose. On a bench line, the numbers are for `EXAMPLE_T`. */
+  /** Printed under the dose. On a press line, one row a tool, drawn from `PRESS_START`. */
   alts?: Alt[];
 }
 
 /**
- * The bench stand-ins. The Life Fitness lying chest press, with the handles
- * on the top of their three notches for a flat press, moves in 10s and reads about 90% of the barbell: 150 × 5 on
- * September 17 against a bench near 165, and 150 × 6 to failure on November 12,
- * a week after 175 × 5, which is 0.91 and 0.88 by Epley. It rounds down to the
- * pin, since a pin too low costs a rep or two and one too high misses the set.
- * Dumbbells are 35% a hand, rounded down to 5: nothing is logged behind it, and
- * it sits under the usual 40% because a low first guess is fixed in one set and
- * a high one fails over the face.
+ * The press and its three tools. From December 15, 2026, by the owner's word,
+ * every press is on an incline, and the bar, the Life Fitness press and
+ * dumbbells are interchangeable: none is the real lift with the others
+ * standing in, and each keeps its own numbers. He set the 225 flat bench aside
+ * the same day, so nothing here converts one tool's weight into another's.
+ *
+ * `PRESS_START` is where each tool starts on Thursday's 3 × 8 to 10, a hand
+ * for the dumbbells, and every other press line sits a fixed distance from
+ * it (`PRESS_LINES`). All three are first guesses until December 21, 23 and
+ * 29 find the real ones. The bar's comes from 145 × 8 × 3 flat on November 8
+ * and 15, taken about a fifth down for the incline and a month without
+ * pressing. The machine's and the dumbbells' have nothing logged behind them
+ * and sit low, because a low first guess is fixed in one set and a high one
+ * fails over the face. Change these three numbers when December has them.
  */
-export const CHEST_PRESS_RATIO = 0.9;
-export const DUMBBELL_RATIO = 0.35;
+export type PressTool = "bar" | "machine" | "dumbbell";
 
-const down = (x: number, step: number) => Math.floor(x / step + 1e-9) * step;
+export const PRESS_START: Record<PressTool, number> = { bar: 115, machine: 100, dumbbell: 40 };
 
-export function benchBackups(barbell: number): { press: number; dumbbell: number } {
-  return {
-    press: down(barbell * CHEST_PRESS_RATIO, 10),
-    dumbbell: down(barbell * DUMBBELL_RATIO, 5),
-  };
+export interface PressToolRow {
+  id: PressTool;
+  name: string;
+  /** The row label on a day's card, and the setting printed beside it. */
+  short: string;
+  card: string;
+  /** The setting as the reference table prints it. */
+  setup: string;
+  step: string;
+  unit: string;
 }
 
-/**
- * The example top set every bench number on the page is drawn for. December's
- * bench is 155 to max reps, and 155 × 10 works out to 175 for 5, so 175 is the
- * example until a real T exists.
- */
-export const EXAMPLE_T = 175;
+export const PRESS_TOOLS: PressToolRow[] = [
+  { id: "bar", name: "Barbell", short: "Bar", card: "Bench at about 30°", setup: "Bench at about 30°", step: "5 lb", unit: "" },
+  {
+    id: "machine",
+    name: "Life Fitness press",
+    short: "Machine",
+    card: "Life Fitness, incline, handles on the top notch",
+    setup: "The incline setting, handles on the top notch",
+    step: "The next pin, 10 lb",
+    unit: "",
+  },
+  {
+    id: "dumbbell",
+    name: "Dumbbells",
+    short: "Dumbbells",
+    card: "Bench at about 30°, palms turned in if the wrist complains",
+    setup: "Bench at about 30°, palms turned in if the wrist complains",
+    step: "5 lb a hand",
+    unit: " a hand",
+  },
+];
 
-const PRESS = "Life Fitness press, flat, handles on the top notch";
-const T = EXAMPLE_T;
+export type PressLineId = "top" | "backoff" | "first" | "second" | "paused";
 
-/** The three rows under a bench line: the bar, the machine, the dumbbells. */
-function benchAlts(dose: (w: number, unit: string) => string, backupDose = dose): Alt[] {
-  return [
-    { when: `If T is ${T}`, dose: dose(0, "") },
-    { when: "Bench taken", tool: PRESS, dose: backupDose(1, "") },
-    { when: "Both taken", tool: "Dumbbells", dose: backupDose(2, " a hand") },
-  ];
+/** Every press line of the week, and how far it sits from `PRESS_START` on each tool. */
+export const PRESS_LINES: { id: PressLineId; line: string; reps: string; offset: Record<PressTool, number> }[] = [
+  { id: "top", line: "Monday's top set", reps: "5 to 7 on the bar, 5 to 8 off it", offset: { bar: 15, machine: 10, dumbbell: 5 } },
+  { id: "backoff", line: "Monday's back-offs", reps: "2 × 8 to 10", offset: { bar: 0, machine: 0, dumbbell: 0 } },
+  { id: "first", line: "Thursday's first press", reps: "3 × 8 to 10", offset: { bar: 0, machine: 0, dumbbell: 0 } },
+  { id: "second", line: "Thursday's second press", reps: "2 × 8 to 12", offset: { bar: -15, machine: -10, dumbbell: -5 } },
+  { id: "paused", line: "Saturday's paused press", reps: "3 × 8 to 12", offset: { bar: -10, machine: -10, dumbbell: -5 } },
+];
+
+/** A press line's first-guess weight on one tool. */
+export function pressWeight(line: PressLineId, tool: PressTool): number {
+  return PRESS_START[tool] + PRESS_LINES.find((l) => l.id === line)!.offset[tool];
 }
 
-/** A barbell weight on tool 0, 1 or 2: the bar, the press, a dumbbell. */
-function on(tool: number, barbell: number): number {
-  if (tool === 0) return barbell;
-  const b = benchBackups(barbell);
-  return tool === 1 ? b.press : b.dumbbell;
+/** The three rows under a press line: the bar, the machine, the dumbbells. */
+function pressAlts(dose: (w: (line: PressLineId) => number, unit: string, tool: PressTool) => string, setup = true): Alt[] {
+  return PRESS_TOOLS.map((t) => ({
+    when: t.short,
+    tool: setup ? t.card : undefined,
+    dose: dose((line) => pressWeight(line, t.id), t.unit, t.id),
+  }));
 }
 
 export interface Piece {
@@ -136,11 +174,10 @@ export const PIECES: Piece[] = [
     items: [
       { name: "Bike or sled, pancakes, shoulder warmup with band pull-aparts", dose: "10 min", warmup: true },
       {
-        name: "Bench press",
-        dose: "T for 5 to 7, then 2 × 8 to 10 at T − 30",
-        alts: benchAlts(
-          (t, u) => `${on(t, T)}${u}, then 2 × 8 to 10 at ${on(t, T - 30)}`,
-          (t, u) => `${on(t, T)}${u} for 5 to 8, then 2 × 8 to 10 at ${on(t, T - 30)}`,
+        name: "Incline press, on the bar, the machine or dumbbells",
+        dose: "A top set of 5 to 7, then 2 × 8 to 10 lighter",
+        alts: pressAlts(
+          (w, u, tool) => `${w("top")}${u} for 5 to ${tool === "bar" ? 7 : 8}, then 2 × 8 to 10 at ${w("backoff")}`,
         ),
       },
       { name: "Bulgarian split squat", dose: "2 × 6 a leg, climbing. About 60 a hand is the Smith's 225 × 5" },
@@ -149,7 +186,7 @@ export const PIECES: Piece[] = [
       { name: "Dips", dose: "1 × 10" },
       { name: "Trap bar deadlift, no belt, last", dose: "150 × 5, then one easy set of 5 at 240" },
     ],
-    note: "Bench goes first because it's the only lift here meant to climb, and this is the one day that is always fed. The top set is as many clean reps as go, up to 7: seven puts T up 5 next week, and two weeks under 5 bring it down 10. The back-offs are sets of 8 to 10, for chest size. The split squat and the leg press carry the legs, with the Smith squat gone to spare the spine. The trap bar is capped at 240 since Dec 14, one easy set that keeps the movement: it stops at the first rep that changes shape, and stays out on a day the back isn't quiet.",
+    note: "The press goes first because it's the only lift here meant to climb, and this is the one day that is always fed. It is on an incline, like every press since Dec 15, on whichever of the three tools is free, and each tool keeps its own numbers. The top set is as many clean reps as go: seven on the bar, or eight on the machine or dumbbells, puts that tool up a step next time, and two heavy days under 5 bring it down one. The back-offs are sets of 8 to 10, for chest size. The split squat and the leg press carry the legs, with the Smith squat gone to spare the spine. The trap bar is capped at 240 since Dec 14, one easy set that keeps the movement: it stops at the first rep that changes shape, and stays out on a day the back isn't quiet.",
   },
   {
     id: "B2",
@@ -162,15 +199,15 @@ export const PIECES: Piece[] = [
     items: [
       { name: "Shoulder warmup with band pull-aparts", dose: "5 min", warmup: true },
       {
-        name: "Bench press",
-        dose: "3 × 8 to 10, starting at T − 30",
-        alts: benchAlts((t, u) => `3 × 8 to 10 at ${on(t, T - 30)}${u}`),
+        name: "Incline press, on the bar, the machine or dumbbells",
+        dose: "3 × 8 to 10",
+        alts: pressAlts((w, u) => `3 × 8 to 10 at ${w("first")}${u}`),
       },
       { name: "Pullups", dose: "2 × 5" },
       {
-        name: "Incline chest press, Life Fitness, handles on the top notch",
-        dose: "2 × 8 to 12, 90 to start",
-        alts: [{ when: "Machine taken", tool: "Incline dumbbell press, bench at about 30°", dose: "2 × 8 to 12, 35 a hand to start" }],
+        name: "Incline press again, on a second tool",
+        dose: "2 × 8 to 12",
+        alts: pressAlts((w, u) => `2 × 8 to 12 at ${w("second")}${u}`, false),
       },
       { name: "Cable row", dose: "2 × 8 to 12, 120 to start" },
       { name: "Cable fly, to the first real stretch", dose: "2 × 12 to 15, 17.5 a hand to start" },
@@ -184,7 +221,7 @@ export const PIECES: Piece[] = [
       { name: "Reverse curl, once the right wrist isn't sore", dose: "2 × 12 to 15, light" },
       { name: "Seated Y raise", dose: "2 × 5 at 20" },
     ],
-    note: "The 3 × 8 keeps its own count: when all three sets reach 10, add 5 and go back to 8s, whatever T is doing. Every lift after it stops a rep or two short and steps up when both sets reach the top of its range. The fly, the raise, the pushdown, the curl and the forearm work are here for size, asked for on Dec 14: run them back to back to keep the session near an hour, and they are the first to go on a short day. The pullups and row keep pulling close to pressing, which keeps a hypermobile shoulder centred.",
+    note: "Both presses are on an incline, the second on a different tool from the first, so two of the three stay in practice. The 3 × 8 keeps its own count on each tool: when all three sets reach 10, go up a step and back to 8s. Every lift after it stops a rep or two short and steps up when both sets reach the top of its range. The fly, the raise, the pushdown, the curl and the forearm work are here for size, asked for on Dec 14: run them back to back to keep the session near an hour, and they are the first to go on a short day. The pullups and row keep pulling close to pressing, which keeps a hypermobile shoulder centred.",
   },
   {
     id: "B3",
@@ -198,12 +235,9 @@ export const PIECES: Piece[] = [
       { name: "Shoulder warmup with band pull-aparts", dose: "5 min", warmup: true },
       { name: "Deep pushup hold", dose: "2 × 15–20 s", warmup: true },
       {
-        name: "Paused press, 1 s on the chest",
-        dose: "3 × 8 to 12, starting at T − 40",
-        alts: benchAlts(
-          (t, u) => `3 × 8 to 12 at ${on(t, T - 40)}${u}`,
-          (t, u) => `3 × 8 to 12 at ${on(t, T - 40)}${u}, 1 s stop at the bottom`,
-        ),
+        name: "Paused incline press, 1 s at the bottom, on any of the three",
+        dose: "3 × 8 to 12",
+        alts: pressAlts((w, u) => `3 × 8 to 12 at ${w("paused")}${u}`),
       },
       { name: "Pullups", dose: "2 × 5" },
       { name: "Cable row", dose: "2 × 8 to 12" },
@@ -212,7 +246,7 @@ export const PIECES: Piece[] = [
       { name: "Bayesian cable curl", dose: "2 × 10 to 15 a side" },
       { name: "Wrist curl, once the right wrist isn't sore", dose: "2 × 12 to 15, light, the wrist never back past straight" },
     ],
-    note: "Blades pinned. The press touches and stops; the chest doesn't sink to meet it. Three sets that stop a rep or two short, on the bar, the machine or dumbbells, which count the same for size. It keeps its own count: 5 up when all three sets reach 12, then back to 8s. In a week the weekdays couldn't carry the chest and arms day, that takes this slot.",
+    note: "Blades pinned, on an incline. The press stops for a second at the bottom; the chest doesn't sink to meet it. Three sets that stop a rep or two short, on the bar, the machine or dumbbells, which count the same for size. It keeps its own count on each tool: a step up when all three sets reach 12, then back to 8s. In a week the weekdays couldn't carry the chest and arms day, that takes this slot.",
   },
   {
     id: "J",
@@ -448,13 +482,13 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Bench press",
     target: "225 × 5",
-    plan: "175 × 5 on Nov 5. A far marker now, 2028 at the earliest: the aim for 2027 is a bigger chest, by choice on Dec 14. Monday's top set keeps score, and about 165–180 × 5 by the end of June is the estimate, with the cut and the race build in the way.",
-    state: "climbing",
+    plan: "175 × 5 on Nov 5, and set aside on Dec 15 by choice: every press went to an incline for chest size, so the flat number isn't trained. A flat set of 5 now and then would give a reading.",
+    state: "open",
   },
   {
     name: "Chest, arms and shoulders",
     target: "bigger",
-    plan: "Three chest days a week, about 14 hard sets, on the bar, the machine or dumbbells, with a fly, curls, pushdowns and lateral raises, and forearm work once the right wrist isn't sore. Read it from a tape at the nipple line once a month, a photo in the same light, and the reps at a fixed weight on Thursday's press. The cut slows it, so expect the most after the cut ends.",
+    plan: "Three chest days a week, about 14 hard sets, every press on an incline at about 30°, on the bar, the machine or dumbbells alike, with a fly, curls, pushdowns and lateral raises, and forearm work once the right wrist isn't sore. Read it from a tape at the nipple line once a month, a photo in the same light, and the reps at a fixed weight on Thursday's first press. The cut slows it, so expect the most after the cut ends.",
     state: "new",
   },
   {
@@ -508,7 +542,7 @@ export const CALENDAR: { when: string; what: string; detail: string; travel?: bo
   {
     when: "Mon Dec 21",
     what: "Trial heavy day",
-    detail: "The new heavy day, at home: the leg press goes in, and the trap bar goes last at 240. The bench is 155 for max reps, on Dec 23 too, and the best set on Dec 23 or Dec 29 sets the top set, T.",
+    detail: "The new heavy day, at home: the leg press goes in, and the trap bar goes last at 240. The press is on an incline from here, and Dec 21, Dec 23 and Dec 29 find where each tool starts.",
   },
   {
     when: "Dec 24 – about Jan 15",
@@ -519,7 +553,7 @@ export const CALENDAR: { when: string; what: string; detail: string; travel?: bo
   {
     when: "Mon Jan 4",
     what: "The next block starts, in BC",
-    detail: "Two more weeks on the BC shape. The gym day takes an incline press and lateral raises with the heavy day. Food as now.",
+    detail: "Two more weeks on the BC shape. The gym day takes two more sets of incline press and lateral raises with the heavy day. Food as now.",
   },
   {
     when: "Mon Jan 18",
@@ -539,7 +573,7 @@ export const CALENDAR: { when: string; what: string; detail: string; travel?: bo
   {
     when: "About early April",
     what: "The cut ends",
-    detail: "Back to 2,800 when the scale reaches 175–178 or the abs show. A stalled bench doesn't end it. Jun 1 is the limit.",
+    detail: "Back to 2,800 when the scale reaches 175–178 or the abs show. A stalled press doesn't end it. Jun 1 is the limit.",
   },
   {
     when: "Jun 28 – Oct 17",
@@ -548,19 +582,12 @@ export const CALENDAR: { when: string; what: string; detail: string; travel?: bo
   },
 ];
 
-export const BENCH_LINES: { line: string; offset: number; reps: string }[] = [
-  { line: "Heavy top set", offset: 0, reps: "5 to 7" },
-  { line: "Heavy back-offs", offset: -30, reps: "2 × 8 to 10" },
-  { line: "Thursday's press, to start", offset: -30, reps: "3 × 8 to 10" },
-  { line: "Paused press, to start", offset: -40, reps: "3 × 8 to 12" },
-];
-
 export const STARTING_WEIGHTS: { group: string; rows: { name: string; start: string; then: string }[] }[] = [
   {
     group: "Heavy full body",
     rows: [
-      { name: "Bench top set, T", start: "From the best 155 set on Dec 23 or Dec 29: the weight Epley gives for 5 at that many reps, rounded down to 5 (155 × 10 makes 175). If the wrist rules both out, the first pain-free bench day sets it", then: "+5 when the top set reaches 7 clean reps; −10 after two heavy days under 5" },
-      { name: "Bench back-offs", start: "T − 30", then: "Follows T" },
+      { name: "Incline press, top set", start: `Found on Dec 21, on whichever tool is free: sets of 5, a step up each time, until one leaves two reps. First guesses: ${pressWeight("top", "bar")} on the bar, ${pressWeight("top", "machine")} on the machine, ${pressWeight("top", "dumbbell")} a hand`, then: "A step up when it reaches 7 clean reps on the bar, or 8 on the machine or dumbbells; a step down after two heavy days under 5" },
+      { name: "Incline press, back-offs", start: "The weight of Thursday's first press on that tool", then: "Follows it" },
       { name: "Bulgarian split squat", start: "Where December leaves it: 50 a hand on Dec 14, with 55 and 60 on the two trial days if they go. About 60 a hand for 6 a leg matches the Smith's 225 × 5, give or take 10: 40 × 6 on Nov 7 felt like that day's 175", then: "+5 a hand when both sets of 6 are clean on both legs" },
       { name: "Leg press", start: "Found on the trial days, Dec 21 and Dec 29: the weight where 8 leaves three reps", then: "More weight when both sets reach 8 with two reps left" },
       { name: "Pullups, dips", start: "2 × 5 and 1 × 10, bodyweight", then: "Hold" },
@@ -570,9 +597,9 @@ export const STARTING_WEIGHTS: { group: string; rows: { name: string; start: str
   {
     group: "Chest days",
     rows: [
-      { name: "Bench 3 × 8 to 10", start: "T − 30, where 145 × 8 × 3 was hard on the third set with the bench at 175", then: "Its own count: +5 when all three sets reach 10, then back to 8s" },
-      { name: "Paused press 3 × 8 to 12", start: "T − 40 on the bar, a first guess; settle where a first set of 12 leaves a rep or two", then: "Its own count: +5 when all three sets reach 12, then back to 8s" },
-      { name: "Incline chest press, Life Fitness", start: "90, a first guess at two-thirds of the 3 × 8 weight; settle where 8 leaves 2 reps. The dumbbell stand-in starts at 35 a hand, also a guess", then: "The next pin, or 5 a hand, when both sets reach 12" },
+      { name: "Incline press 3 × 8 to 10", start: `First guesses: ${PRESS_START.bar} on the bar, from 145 × 8 × 3 flat on Nov 8 and 15, taken about a fifth down; ${PRESS_START.machine} on the machine and ${PRESS_START.dumbbell} a hand, with nothing logged behind them. Settle each where 8 leaves two reps, on Dec 21, 23 and 29`, then: "Its own count on each tool: a step up when all three sets reach 10, then back to 8s" },
+      { name: "Incline press, second tool, 2 × 8 to 12", start: `First guesses: ${pressWeight("second", "bar")} on the bar, ${pressWeight("second", "machine")} on the machine, ${pressWeight("second", "dumbbell")} a hand`, then: "A step up when both sets reach 12" },
+      { name: "Paused incline press 3 × 8 to 12", start: `First guesses: ${pressWeight("paused", "bar")} on the bar, ${pressWeight("paused", "machine")} on the machine, ${pressWeight("paused", "dumbbell")} a hand. Settle where a first set of 12 leaves a rep or two`, then: "Its own count on each tool: a step up when all three sets reach 12, then back to 8s" },
       { name: "Cable fly", start: "17.5 a hand, a guess from 22.5 a hand for 7 on Nov 15", then: "19 a hand, then 20.5, when both sets reach 15" },
       { name: "Cable row", start: "120, since 150 × 5 was at failure on Nov 19", then: "The next pin when both sets reach 12" },
       { name: "Dumbbell lateral raise", start: "10 a hand", then: "The next dumbbell when both sets reach 15" },
@@ -613,6 +640,7 @@ export const CUT: { what: string; why: string }[] = [
   { what: "Lat pulldown", why: "Pullups do its job, and most of the pulling is pullups by choice." },
   { what: "Light lower days and the lower-body back-off sets", why: "One hard day a week holds the legs." },
   { what: "The Smith squat", why: "Out since 225 × 5 closed on Dec 9, by choice on Nov 28: too much load on the spine. The split squat has its slot on the heavy day, and came off Saturday to make room." },
+  { what: "The flat bench, and the 225 number with it", why: "Set aside by choice on Dec 15. Every press went to an incline for chest size, on the bar, the machine or dumbbells alike. Dips and the fly keep the lower chest worked." },
   { what: "Back in on Dec 14: the cable fly and the Bayesian curl", why: "Cut in November as more work on tissue the bench and pullups already load. They came back when a bigger chest and arms became the aim." },
 ];
 
@@ -620,7 +648,8 @@ export const HYPERMOBILITY: string[] = [
   "Every rule on the program page still stands, and still no leg extensions.",
   "A jump set ends when a landing gets loud or a knee drifts in.",
   "Joint blocks run slow and stop at the first real stretch. No full-depth ATG work, Jefferson curls, couch stretch or elephant walks.",
-  "Dumbbell bench stops where the bar would, with the upper arms about level with the torso.",
+  "The incline sits at about 30° and never past 45°, where the press becomes a shoulder press.",
+  "A dumbbell press stops where the bar would, with the upper arms about level with the torso.",
   "A fly stops at the first real stretch, a lateral raise at shoulder height and a pushdown short of lockout. A wrist curl never bends the wrist back past straight.",
   "On the leg press the hips stay on the pad and the knees never lock.",
   "Heavy bag with wraps and gloves, punching through the bag, never into the air. The rower only while the back is quiet.",
@@ -633,7 +662,7 @@ export const BEFORE: string[] = [
   "Resting heart rate on waking, a full 60-second count at the wrist, when you can. None has been logged since Sep 5.",
   "Zone 2 starts in BC in December, on the bike there: 20 easy minutes on most days and a longer ride on Sunday.",
   "Weigh in on at least four mornings a week, and tape the waist at the navel once a week. Tape the chest at the nipple line once a month.",
-  "The best 155 set on Dec 23 or Dec 29 sets T, so there's no separate bench test.",
+  "Find where each tool starts on the incline press: one tool on each of Dec 21, Dec 23 and Dec 29, at the weight where 8 leaves two reps.",
   "Ask the physio about the right wrist: pressing, gripping, and when forearm work can start.",
   "Find the leg press weight on the two trial heavy days, Dec 21 and Dec 29.",
 ];

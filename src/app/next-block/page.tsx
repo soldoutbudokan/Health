@@ -3,20 +3,20 @@ import Link from "next/link";
 import { Barlow, Big_Shoulders } from "next/font/google";
 import {
   BEFORE,
-  BENCH_LINES,
   CALENDAR,
   CUT,
-  EXAMPLE_T,
   GOALS,
   HYPERMOBILITY,
   KIND_RANK,
   NORMAL_WEEK,
+  PRESS_LINES,
+  PRESS_TOOLS,
   RULES,
   SHORT_WEEKS,
   STARTING_WEIGHTS,
   VISIT_ORDER,
-  benchBackups,
   pieceById,
+  pressWeight,
   type Piece,
   type PieceKind,
   type Slot,
@@ -52,6 +52,8 @@ const display = Big_Shoulders({ subsets: ["latin"], variable: "--font-arena-disp
 const body = Barlow({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-arena-body" });
 
 const START_DAY = "2027-01-04";
+/** January 4 to June 27, 2027. */
+const BLOCK_WEEKS = 25;
 
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T12:00:00`) - Date.parse(`${from}T12:00:00`)) / 86_400_000);
@@ -333,10 +335,9 @@ export default function NextBlockPage() {
   const track = (id: string) => tracks.find((t) => t.id === id);
   const trap = track("deadlift");
   const squat = track("squat");
-  const bench = track("bench");
   const toStart = daysBetween(today, START_DAY);
+  const week = Math.max(1, Math.min(BLOCK_WEEKS, Math.floor(-toStart / 7) + 1));
 
-  const lookup = Array.from({ length: 17 }, (_, i) => 130 + i * 5);
   const otherGoals = GOALS.filter((g) => g.state === "new");
 
   return (
@@ -357,7 +358,7 @@ export default function NextBlockPage() {
           {toStart > 0 ? (
             <Stat label="Starts Jan 4" value={`${toStart}`} under={toStart === 1 ? "day away" : "days away"} />
           ) : (
-            bench && <Stat label="Bench × 5" value={`${bench.current ?? "–"}`} under={`of ${bench.target}`} />
+            <Stat label="Week" value={`${week}`} under={`of ${BLOCK_WEEKS}`} />
           )}
           {trap && <Stat label="Trap bar × 5" value={`${trap.current ?? "–"}`} under={`of ${trap.target}`} />}
           {squat && <Stat label="Squat × 5" value={`${squat.current ?? "–"}`} under={`of ${squat.target}`} />}
@@ -397,9 +398,9 @@ export default function NextBlockPage() {
             place after Saturday&apos;s jumps, and the intervals and short jumps sit that week out.
           </p>
           <p>
-            T is the bench top set, worked out from the best 155 set on Dec 23 or Dec 29. Until
-            then the bench numbers are drawn for T = {EXAMPLE_T}, with what to load when the
-            bench is taken.
+            Every press is on an incline, at about 30°, on the bar, the machine or dumbbells,
+            whichever is free. Each keeps its own numbers, and the ones printed are first guesses
+            until Dec 21, Dec 23 and Dec 29 find the real ones.
           </p>
         </div>
       </section>
@@ -520,69 +521,61 @@ export default function NextBlockPage() {
       <section className="space-y-3">
         <Heading>Reference</Heading>
 
-        <Reference title="Bench, three ways">
+        <Reference title="The incline press, three ways">
           <div className="space-y-4 text-sm">
             <p className="max-w-prose leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-              For chest size the bar, the machine and dumbbells count the same, so the wrist and
-              the queue decide. When the bench is taken, the whole bench slot moves to one stand-in for the day,
-              with the same sets. The Life Fitness lying chest press, with the handles on the top
-              of their three notches for the flat press and the incline alike, is 90% of the bar
-              rounded down to the pin: it went 150 × 5 on Sep 17 and 150 × 6 on Nov 12,
-              against a bench near 165 and 175. Dumbbells are 35% a hand rounded down to 5, a
-              first guess with nothing logged behind it. After its first go each tool keeps its
-              own number, and goes up when its top set reaches 8 or its 3 × 8 reaches three 10s,
-              since a pin or a pair of dumbbells is a bigger step than 5 lb on the bar. If a first
-              set leaves 3 or more reps, go up a step next time. T only steps on barbell days.
+              Every press is on an incline, by choice on Dec 15. In the one trial that compared
+              them, the incline grew the upper chest more than a flat press and the rest of the
+              chest the same. Set the bench at about 30°: past 45° the press becomes a shoulder
+              press. For size the bar, the machine and dumbbells count the same, so take whichever
+              is free and the wrist likes, on any of the three days. Each tool keeps its own
+              numbers and goes up a step when its sets reach the top of their range. If a first set
+              leaves 3 or more reps, go up a step next time. The flat bench and the 225 number are
+              set aside with this, and dips and the fly keep the lower chest worked.
             </p>
             <div className="overflow-x-auto">
-              <table className="tnum w-full min-w-[420px]">
+              <table className="w-full min-w-[520px]">
+                <caption className="arena-eyebrow pb-2 text-left text-[color:var(--arena-panel-ink-2)]">The three tools</caption>
+                <thead>
+                  <tr className="border-b text-left text-xs text-[color:var(--arena-panel-ink-2)]">
+                    <th className="py-2 pr-3 font-semibold">Tool</th>
+                    <th className="py-2 pr-3 font-semibold">Set up</th>
+                    <th className="py-2 font-semibold">A step</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {PRESS_TOOLS.map((t) => (
+                    <tr key={t.id} className="align-top">
+                      <td className="py-2 pr-3 font-semibold">{t.name}</td>
+                      <td className="py-2 pr-3 text-[color:var(--arena-panel-ink-2)]">{t.setup}</td>
+                      <td className="py-2 text-[color:var(--arena-panel-ink-2)]">{t.step}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="tnum w-full min-w-[520px]">
                 <caption className="arena-eyebrow pb-2 text-left text-[color:var(--arena-panel-ink-2)]">
-                  Every bench line, if T is {EXAMPLE_T}
+                  Every press line, as first guesses
                 </caption>
                 <thead>
                   <tr className="border-b text-left text-xs text-[color:var(--arena-panel-ink-2)]">
                     <th className="py-2 pr-3 font-semibold">Line</th>
                     <th className="py-2 pr-3 text-right font-semibold">Barbell</th>
-                    <th className="py-2 pr-3 text-right font-semibold">Chest press</th>
+                    <th className="py-2 pr-3 text-right font-semibold">Life Fitness press</th>
                     <th className="py-2 text-right font-semibold">Dumbbells, a hand</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {BENCH_LINES.map((l) => {
-                    const bar = EXAMPLE_T + l.offset;
-                    const b = benchBackups(bar);
-                    return (
-                      <tr key={l.line}>
-                        <td className="py-2 pr-3">
-                          {l.line} <span className="text-[color:var(--arena-panel-ink-2)]">{l.reps}</span>
-                        </td>
-                        <td className="py-2 pr-3 text-right font-semibold">{bar}</td>
-                        <td className="py-2 pr-3 text-right">{b.press}</td>
-                        <td className="py-2 text-right">{b.dumbbell}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="tnum w-full min-w-[640px]">
-                <caption className="arena-eyebrow pb-2 text-left text-[color:var(--arena-panel-ink-2)]">Lookup</caption>
-                <tbody className="divide-y">
-                  {(
-                    [
-                      ["Barbell", (w: number) => w],
-                      ["Press", (w: number) => benchBackups(w).press],
-                      ["DB", (w: number) => benchBackups(w).dumbbell],
-                    ] as const
-                  ).map(([label, f], row) => (
-                    <tr key={label}>
-                      <th className="py-1.5 pr-3 text-left text-xs font-semibold text-[color:var(--arena-panel-ink-2)]">{label}</th>
-                      {lookup.map((w) => (
-                        <td key={w} className={`py-1.5 text-right ${row === 0 ? "font-semibold" : ""}`}>
-                          {f(w)}
-                        </td>
-                      ))}
+                  {PRESS_LINES.map((l) => (
+                    <tr key={l.id}>
+                      <td className="py-2 pr-3">
+                        {l.line} <span className="text-[color:var(--arena-panel-ink-2)]">{l.reps}</span>
+                      </td>
+                      <td className="py-2 pr-3 text-right font-semibold">{pressWeight(l.id, "bar")}</td>
+                      <td className="py-2 pr-3 text-right font-semibold">{pressWeight(l.id, "machine")}</td>
+                      <td className="py-2 text-right font-semibold">{pressWeight(l.id, "dumbbell")}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -594,7 +587,7 @@ export default function NextBlockPage() {
         <Reference title="Starting weights">
           <div className="space-y-4 text-sm">
             <p className="max-w-prose leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-              Formulas and first guesses now; T gets its number from December&apos;s 155 sets.
+              First guesses now; the three press days left in December find the real ones.
               Anything marked hold stays put because it serves
               a goal without being one. A deload takes everything with a weight down 10–15%.
             </p>
