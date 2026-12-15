@@ -345,12 +345,12 @@ export default function NextBlockPage() {
       className={`${display.variable} ${body.variable} arena arena-court -mx-4 -mt-6 space-y-10 px-4 pb-10 pt-6 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:p-8`}
     >
       <header className="arena-scoreboard p-5 sm:p-6">
-        <div className="space-y-1">
+        <div className="space-y-1 text-center">
           <p className="arena-eyebrow text-[color:var(--arena-orange-bright)]">Jan 4 – Jun 27, 2027</p>
           <h1 className="arena-display text-6xl sm:text-7xl">
             Next Block <span className="whitespace-nowrap text-[color:var(--arena-orange-bright)]">(2027)</span>
           </h1>
-          <p className="max-w-md pt-2 text-sm text-[color:var(--arena-on-navy-2)]">
+          <p className="mx-auto max-w-2xl pt-2 text-sm text-[color:var(--arena-on-navy-2)]">
             Cardio comes first in this block: the heart rate, the cut and the run. One heavy day a
             week holds the strength, the chest gets three sessions with arms and shoulders on two
             of them, and the jumps get two. Every lift has a suggested weight from your log.
