@@ -3,55 +3,66 @@ import Link from "next/link";
 import { Barlow, Big_Shoulders } from "next/font/google";
 import {
   BEFORE,
-  CALENDAR,
+  BLOCK_START,
   CUT,
   GOALS,
   HYPERMOBILITY,
-  KIND_RANK,
+  KEY_DATES,
+  LOADS,
+  LOAD_GROUPS,
   NORMAL_WEEK,
+  PRESS_FROM,
   PRESS_LINES,
   PRESS_TOOLS,
   RULES,
   SHORT_WEEKS,
-  STARTING_WEIGHTS,
   VISIT_ORDER,
+  leadSlot,
   pieceById,
   pressWeight,
-  type Piece,
+  type LoadId,
   type PieceKind,
   type Slot,
   type WeekDay,
 } from "@/data/nextBlock";
+import { NextBlockCalendar } from "@/components/NextBlockCalendar";
+import { SessionCard, type LatestMap } from "@/components/NextBlockSession";
 import { TrapBarSetup } from "@/components/TrapBarSetup";
 import { toDateKey } from "@/lib/nutrition";
 import { bestWeight } from "@/lib/training";
-import { readTrainingGoals, readWorkouts } from "@/lib/trainingFile";
+import { readSessions, readTrainingGoals, readWorkouts } from "@/lib/trainingFile";
 import { readLastStretch } from "@/lib/lastStretchFile";
 import { goalTracks, trapBarRampFor, type GoalTrack, type RampStep } from "@/lib/lastStretch";
+import { blockPhases, latestLoads } from "@/lib/nextBlockCalendar";
 
 /**
- * The next block, rendered from `src/data/nextBlock.ts`: what a week is made
- * of from January 4, 2027, and the rules for moving the pieces when the
- * week doesn't go to plan. It describes a template, not dates — the dated
- * days, the trial heavy days and BC among them, stay on `/last-stretch`, the
- * one page that schedules.
+ * Next Block (2027), rendered from `src/data/nextBlock.ts`: the block's
+ * calendar from January 4 to June 27, 2027, what a week is made of, and the
+ * rules for moving the pieces when the week doesn't go to plan. The days
+ * before January 4, the trial heavy days and the first of BC among them, stay
+ * on `/last-stretch`.
+ *
+ * The calendar, the page's name and a suggested weight on every lift were
+ * asked for on December 15, 2026. The calendar dates the template and ticks a
+ * day from `data/sessions.csv`; each lift's weight is a row of `LOADS`, with
+ * its last logged sets read from `data/workouts.csv` beside it.
  *
  * The look — a hardwood court and a navy scoreboard — was picked on November
  * 4, 2026 from four samples, and lives in globals.css under `.arena`. The
  * scoreboard and the progress bars read the log through `goalTracks()`, so
- * they show the same figures `/last-stretch` does; everything else is the
- * data file. A day in the week opens to its sessions, asked for on November
- * 29, 2026: each tile is the `<summary>` of a `<details>`, and the seven share
- * a name so one closes when another opens. Reference material sits in closed
- * `<details>` too. Both work without JavaScript, so the snapshot keeps them.
+ * they show the same figures `/last-stretch` does. A day in the week opens to
+ * its sessions, asked for on November 29, 2026: each tile is the `<summary>`
+ * of a `<details>`, and the seven share a name so one closes when another
+ * opens. Reference material sits in closed `<details>` too. Both work without
+ * JavaScript, so the snapshot keeps them.
  */
 
-export const metadata = { title: "The Next Block · Health" };
+export const metadata = { title: "Next Block (2027) · Health" };
 
 const display = Big_Shoulders({ subsets: ["latin"], variable: "--font-arena-display" });
 const body = Barlow({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-arena-body" });
 
-const START_DAY = "2027-01-04";
+const START_DAY = BLOCK_START;
 /** January 4 to June 27, 2027. */
 const BLOCK_WEEKS = 25;
 
@@ -129,12 +140,12 @@ function TrapBarLast({ heavy }: { heavy: HeavyExtras }) {
 }
 
 /** A day's sessions, in the order they're done. */
-function DayPanel({ day, heavy }: { day: WeekDay; heavy: HeavyExtras }) {
+function DayPanel({ day, heavy, latest }: { day: WeekDay; heavy: HeavyExtras; latest: LatestMap }) {
   return (
     <div className="arena-day-panel grid gap-4 pt-3 md:grid-cols-2">
       {day.slots.map((slot) => (
         <Fragment key={slot.id}>
-          <SessionCard piece={pieceById(slot.id)} wide={slot.id === "H"} minutes={slot.minutes} />
+          <SessionCard piece={pieceById(slot.id)} latest={latest} wide={slot.id === "H"} minutes={slot.minutes} />
           {slot.id === "H" && <TrapBarLast heavy={heavy} />}
         </Fragment>
       ))}
@@ -142,7 +153,17 @@ function DayPanel({ day, heavy }: { day: WeekDay; heavy: HeavyExtras }) {
   );
 }
 
-function DayTile({ day, index, heavy }: { day: WeekDay; index: number; heavy: HeavyExtras }) {
+function DayTile({
+  day,
+  index,
+  heavy,
+  latest,
+}: {
+  day: WeekDay;
+  index: number;
+  heavy: HeavyExtras;
+  latest: LatestMap;
+}) {
   if (day.slots.length === 0) {
     return (
       <li className="flex items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1.5">
@@ -153,10 +174,7 @@ function DayTile({ day, index, heavy }: { day: WeekDay; index: number; heavy: He
       </li>
     );
   }
-  const ranked = [...day.slots].sort(
-    (a, b) => KIND_RANK[pieceById(a.id).kind] - KIND_RANK[pieceById(b.id).kind],
-  );
-  const lead = day.slots.find((s) => s.id === day.lead) ?? ranked[0];
+  const lead = leadSlot(day.slots, day.lead)!;
   const piece = pieceById(lead.id);
   const sub = lead.minutes !== undefined ? `${lead.minutes} min` : piece.tile.sub;
   const extras = day.slots
@@ -180,55 +198,9 @@ function DayTile({ day, index, heavy }: { day: WeekDay; index: number; heavy: He
             </span>
           </span>
         </summary>
-        <DayPanel day={day} heavy={heavy} />
+        <DayPanel day={day} heavy={heavy} latest={latest} />
       </details>
     </li>
-  );
-}
-
-function SessionCard({ piece, wide = false, minutes }: { piece: Piece; wide?: boolean; minutes?: number }) {
-  let n = 0;
-  return (
-    <section className={`arena-panel flex flex-col gap-3 p-5 ${wide ? "md:col-span-2" : ""}`}>
-      <div className="space-y-1">
-        <p className="arena-eyebrow text-[color:var(--arena-orange-text)]">
-          {piece.when} · {minutes !== undefined ? `${minutes} min today` : piece.time}
-        </p>
-        <h3 className="arena-display text-3xl">{piece.name}</h3>
-      </div>
-      <ol className={`divide-y ${wide ? "md:columns-2 md:gap-x-8" : ""}`}>
-        {piece.items.map((item) => (
-          <li
-            key={item.name}
-            className={`grid grid-cols-[2rem_1fr] items-baseline gap-2 py-2 ${wide ? "md:break-inside-avoid md:border-b" : ""}`}
-          >
-            <span className="arena-display text-2xl text-[color:var(--arena-orange-text)]">
-              {item.warmup ? "" : ++n}
-            </span>
-            <span className={item.warmup ? "text-[color:var(--arena-panel-ink-2)]" : ""}>
-              <span className="font-semibold">{item.name}</span>
-              <span className="tnum block text-sm text-[color:var(--arena-panel-ink-2)]">{item.dose}</span>
-              {item.alts && (
-                <span className="tnum mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[13px] leading-snug">
-                  {item.alts.map((a) => (
-                    <Fragment key={a.when}>
-                      <span className="font-semibold">{a.when}</span>
-                      <span className="text-[color:var(--arena-panel-ink-2)]">
-                        {a.tool ? `${a.tool}: ` : ""}
-                        {a.dose}
-                      </span>
-                    </Fragment>
-                  ))}
-                </span>
-              )}
-            </span>
-          </li>
-        ))}
-      </ol>
-      {piece.note && (
-        <p className="text-sm leading-relaxed text-[color:var(--arena-panel-ink-2)]">{piece.note}</p>
-      )}
-    </section>
   );
 }
 
@@ -337,6 +309,8 @@ export default function NextBlockPage() {
   const squat = track("squat");
   const toStart = daysBetween(today, START_DAY);
   const week = Math.max(1, Math.min(BLOCK_WEEKS, Math.floor(-toStart / 7) + 1));
+  const latest = latestLoads(workouts);
+  const phases = blockPhases(readSessions(), workouts, today);
 
   const otherGoals = GOALS.filter((g) => g.state === "new");
 
@@ -347,11 +321,13 @@ export default function NextBlockPage() {
       <header className="arena-scoreboard flex flex-col gap-5 p-5 sm:p-6 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1">
           <p className="arena-eyebrow text-[color:var(--arena-orange-bright)]">Jan 4 – Jun 27, 2027</p>
-          <h1 className="arena-display text-6xl sm:text-7xl">The Next Block</h1>
-          <p className="max-w-md pt-1 text-sm text-[color:var(--arena-on-navy-2)]">
+          <h1 className="arena-display text-6xl sm:text-7xl">
+            Next Block <span className="whitespace-nowrap text-[color:var(--arena-orange-bright)]">(2027)</span>
+          </h1>
+          <p className="max-w-md pt-2 text-sm text-[color:var(--arena-on-navy-2)]">
             Cardio comes first in this block: the heart rate, the cut and the run. One heavy day a
             week holds the strength, the chest gets three sessions with arms and shoulders on two
-            of them, and the jumps get two. Starting weights get real numbers before Jan 4.
+            of them, and the jumps get two. Every lift has a suggested weight from your log.
           </p>
         </div>
         <div className="grid grid-cols-3 gap-2 md:flex">
@@ -364,6 +340,13 @@ export default function NextBlockPage() {
           {squat && <Stat label="Squat × 5" value={`${squat.current ?? "–"}`} under={`of ${squat.target}`} />}
         </div>
       </header>
+
+      <section className="space-y-4">
+        <Heading sub="Tap a day for its sessions and the weight for each lift. Outlined is planned, filled is logged, faded passed with nothing logged. Orange is the heavy day, navy is gym work, white is cardio. A session can move inside its week, so a day fills when anything is logged on it.">
+          Calendar
+        </Heading>
+        <NextBlockCalendar phases={phases} latest={latest} today={today} />
+      </section>
 
       <section className="space-y-4">
         <Heading sub="Four fixed sessions and one that floats. The heavy day is Monday, when the machines are free, and chest and arms follows on Thursday. The weekend is fasted, so it gets the jumps and the cardio, with a paused press and arms after Saturday's jumps. No run of days is longer than three.">
@@ -381,7 +364,7 @@ export default function NextBlockPage() {
           </svg>
           <ol className="arena-week relative grid gap-2 sm:grid-cols-7">
             {NORMAL_WEEK.map((d, i) => (
-              <DayTile key={d.day} day={d} index={i} heavy={heavy} />
+              <DayTile key={d.day} day={d} index={i} heavy={heavy} latest={latest} />
             ))}
           </ol>
         </div>
@@ -502,9 +485,9 @@ export default function NextBlockPage() {
       </section>
 
       <section className="space-y-4">
-        <Heading>Calendar</Heading>
+        <Heading>Key dates</Heading>
         <ol className="arena-panel divide-y">
-          {CALENDAR.map((c) => (
+          {KEY_DATES.map((c) => (
             <li key={c.when} className="grid gap-x-5 gap-y-0.5 px-5 py-3.5 sm:grid-cols-[11rem_1fr]">
               <span className={`arena-display text-xl ${c.travel ? "text-[color:var(--arena-panel-ink-2)]" : "text-[color:var(--arena-orange-text)]"}`}>
                 {c.when}
@@ -555,7 +538,7 @@ export default function NextBlockPage() {
               </table>
             </div>
             <div className="overflow-x-auto">
-              <table className="tnum w-full min-w-[520px]">
+              <table className="tnum w-full min-w-[680px]">
                 <caption className="arena-eyebrow pb-2 text-left text-[color:var(--arena-panel-ink-2)]">
                   Every press line, as first guesses
                 </caption>
@@ -564,45 +547,71 @@ export default function NextBlockPage() {
                     <th className="py-2 pr-3 font-semibold">Line</th>
                     <th className="py-2 pr-3 text-right font-semibold">Barbell</th>
                     <th className="py-2 pr-3 text-right font-semibold">Life Fitness press</th>
-                    <th className="py-2 text-right font-semibold">Dumbbells, a hand</th>
+                    <th className="py-2 pr-3 text-right font-semibold">Dumbbells, a hand</th>
+                    <th className="py-2 font-semibold">Goes up a step</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
                   {PRESS_LINES.map((l) => (
-                    <tr key={l.id}>
+                    <tr key={l.id} className="align-top">
                       <td className="py-2 pr-3">
                         {l.line} <span className="text-[color:var(--arena-panel-ink-2)]">{l.reps}</span>
                       </td>
                       <td className="py-2 pr-3 text-right font-semibold">{pressWeight(l.id, "bar")}</td>
                       <td className="py-2 pr-3 text-right font-semibold">{pressWeight(l.id, "machine")}</td>
-                      <td className="py-2 text-right font-semibold">{pressWeight(l.id, "dumbbell")}</td>
+                      <td className="py-2 pr-3 text-right font-semibold">{pressWeight(l.id, "dumbbell")}</td>
+                      <td className="w-[34%] py-2 text-[color:var(--arena-panel-ink-2)]">{l.then}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            <div>
+              <p className="arena-eyebrow pb-1.5 text-[color:var(--arena-panel-ink-2)]">Where the first guesses come from</p>
+              <ul className="divide-y">
+                {PRESS_TOOLS.map((t) => (
+                  <li key={t.id} className="py-2">
+                    <span className="font-semibold">{t.name}.</span>{" "}
+                    <span className="text-[color:var(--arena-panel-ink-2)]">{PRESS_FROM[t.id]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </Reference>
 
-        <Reference title="Starting weights">
+        <Reference title="Starting weights, and where each comes from">
           <div className="space-y-4 text-sm">
             <p className="max-w-prose leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-              First guesses now; the three press days left in December find the real ones.
-              Anything marked hold stays put because it serves
-              a goal without being one. A deload takes everything with a weight down 10–15%.
+              A number for every lift, each from a set in your log. Where the log has never held
+              the lift, the number is reasoned from one beside it and marked a guess: the first
+              session corrects it. The presses are in the table above. Once a lift is logged in the
+              block, its card leads with the last sets in place of the number here. A deload takes
+              everything with a weight down 10–15%.
             </p>
-            {STARTING_WEIGHTS.map((g) => (
-              <div key={g.group} className="overflow-x-auto">
-                <table className="w-full min-w-[520px]">
-                  <caption className="arena-eyebrow pb-1.5 text-left text-[color:var(--arena-orange-text)]">{g.group}</caption>
+            {LOAD_GROUPS.map((group) => (
+              <div key={group} className="overflow-x-auto">
+                <table className="w-full min-w-[560px]">
+                  <caption className="arena-eyebrow pb-1.5 text-left text-[color:var(--arena-orange-text)]">{group}</caption>
                   <tbody className="divide-y">
-                    {g.rows.map((r) => (
-                      <tr key={r.name} className="align-top">
-                        <td className="w-[30%] py-2 pr-3 font-semibold">{r.name}</td>
-                        <td className="w-[38%] py-2 pr-3 text-[color:var(--arena-panel-ink-2)]">{r.start}</td>
-                        <td className="py-2 text-[color:var(--arena-panel-ink-2)]">{r.then}</td>
-                      </tr>
-                    ))}
+                    {(Object.keys(LOADS) as LoadId[])
+                      .filter((id) => LOADS[id].group === group)
+                      .map((id) => {
+                        const l = LOADS[id];
+                        return (
+                          <tr key={id} className="align-top">
+                            <td className="w-[24%] py-2 pr-3 font-semibold">{l.name}</td>
+                            <td className="tnum w-[46%] py-2 pr-3 text-[color:var(--arena-panel-ink-2)]">
+                              <span className="font-bold text-[color:var(--arena-panel-ink)]">
+                                {l.start}
+                                {l.guess && ", a guess"}
+                              </span>
+                              . {l.from}
+                            </td>
+                            <td className="py-2 text-[color:var(--arena-panel-ink-2)]">{l.then}</td>
+                          </tr>
+                        );
+                      })}
                   </tbody>
                 </table>
               </div>
@@ -644,7 +653,7 @@ export default function NextBlockPage() {
           href="/last-stretch"
           className="underline decoration-2 underline-offset-4 hover:opacity-80"
         >
-          The last stretch →
+          Last Stretch (2026) →
         </Link>
       </footer>
     </div>

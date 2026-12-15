@@ -37,15 +37,15 @@ const target = join(root, "snapshot.html");
 
 const LIVE = "https://soldoutbudokan.github.io/Health";
 
-/** Page order matches the nav. `id` becomes the in-file anchor. */
+/** The nav's three pages in the nav's order, then the ones it no longer links. `id` becomes the in-file anchor. */
 const PAGES = [
   { file: "index.html", id: "today", label: "Today" },
+  { file: "next-block.html", id: "next-block", label: "Next Block (2027)" },
+  { file: "last-stretch.html", id: "last-stretch", label: "Last Stretch (2026)" },
   { file: "history.html", id: "history", label: "History" },
   { file: "foods.html", id: "foods", label: "Foods" },
   { file: "training.html", id: "training", label: "Training" },
   { file: "program.html", id: "program", label: "Program" },
-  { file: "last-stretch.html", id: "last-stretch", label: "Last stretch" },
-  { file: "next-block.html", id: "next-block", label: "Next block" },
 ];
 
 if (!existsSync(outDir)) {

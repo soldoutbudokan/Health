@@ -16,7 +16,7 @@ import { LastStretchCalendar } from "@/components/LastStretchCalendar";
  * it is worked around on a page whose whole purpose is the plan.
  */
 
-export const metadata = { title: "The Last Stretch · Health" };
+export const metadata = { title: "Last Stretch (2026) · Health" };
 
 export default function LastStretchPage() {
   const plans = readLastStretch();
@@ -35,17 +35,17 @@ export default function LastStretchPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h1 className="text-3xl font-bold leading-none">The Last Stretch</h1>
+        <h1 className="text-3xl font-bold leading-none">Last Stretch (2026)</h1>
         <p className="w-full text-sm text-muted">
           Every planned session from the BC break to the day the trap bar reaches 300 × 5,
           the squat 225 × 5 and the pullups 10, assuming every session goes well, then buffer
           to Jan 3. The bench rides along at an assumed rate and is not a
-          condition of finishing. The{" "}
+          condition of finishing.{" "}
           <Link
             href="/next-block"
             className="font-medium text-ink-2 underline decoration-hairline underline-offset-4 hover:text-ink"
           >
-            next block
+            Next Block (2027)
           </Link>{" "}
           starts Jan 4. The plan is{" "}
           <code className="text-[13px]">data/last-stretch.csv</code>; the ticks come from{" "}

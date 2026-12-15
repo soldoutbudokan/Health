@@ -364,6 +364,7 @@ body {
   --arena-panel-shadow: 0 6px 0 rgba(19, 35, 63, 0.16);
   --arena-navy: #13233f;
   --arena-navy-deep: #0a1526;
+  --arena-gym-line: #13233f;
   --arena-on-navy: #ffffff;
   --arena-on-navy-2: #9fb0cc;
   --arena-orange: #e8692a;
@@ -391,6 +392,7 @@ body {
     --arena-panel-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
     --arena-navy: #0c1628;
     --arena-navy-deep: #060d19;
+    --arena-gym-line: #8fa6cf;
     --arena-orange: #f07a3a;
     --arena-orange-text: #ff9a5c;
     --arena-cardio: #e9dcc6;
@@ -410,6 +412,7 @@ body {
   --arena-panel-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
   --arena-navy: #0c1628;
   --arena-navy-deep: #060d19;
+  --arena-gym-line: #8fa6cf;
   --arena-orange: #f07a3a;
   --arena-orange-text: #ff9a5c;
   --arena-cardio: #e9dcc6;
@@ -500,6 +503,57 @@ body {
 }
 .arena-lines:has(.arena-day[open]) > svg {
   display: none;
+}
+/* The block's calendar sits on the court. An outlined cell is planned, a
+   filled one has a session in the log, and a faded one passed with nothing
+   logged: the grammar of /last-stretch in this page's three colours. --cal is
+   the outline and --cal-fill the logged fill, kept apart because navy can't
+   outline anything on the dark floor. */
+.arena-cal {
+  --cal: currentColor;
+  --cal-fill: var(--cal);
+  --cal-on: #13233f;
+  border: 2px solid var(--cal);
+  border-radius: 8px;
+  color: var(--arena-ink);
+}
+.arena-cal-heavy {
+  --cal: var(--arena-orange);
+  background: color-mix(in srgb, var(--arena-orange) 16%, transparent);
+}
+.arena-cal-gym {
+  --cal: var(--arena-gym-line);
+  --cal-fill: var(--arena-navy);
+  --cal-on: var(--arena-on-navy);
+  background: color-mix(in srgb, var(--arena-gym-line) 10%, transparent);
+}
+.arena-cal-cardio {
+  --cal: var(--arena-cardio);
+}
+.arena-cal-rest {
+  border-style: dashed;
+  opacity: 0.6;
+}
+.arena-cal[data-status="done"] {
+  background: var(--cal-fill);
+  color: var(--cal-on);
+}
+.arena-cal-rest[data-status="done"] {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-style: solid;
+  color: var(--arena-ink);
+  opacity: 1;
+}
+.arena-cal[data-status="open"] {
+  opacity: 0.5;
+}
+.arena-cal[aria-pressed="true"] {
+  outline: 3px solid var(--arena-ink);
+  outline-offset: 2px;
+}
+.arena-cal-phase + .arena-cal-phase {
+  border-top: 2px solid var(--arena-line);
+  padding-top: 0.25rem;
 }
 /* Border colours live here, not in utilities: the unlayered `* { border-color }`
    above outranks Tailwind's layered border-colour classes. */

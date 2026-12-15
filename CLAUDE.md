@@ -379,22 +379,26 @@ keep their own fill when logged. Green is for the workouts being chased.
 
 **This page schedules; nothing else does.** The dashboard's rule — it records and
 never suggests — stands everywhere else. Don't put planned sessions on the
-dashboard or the training page, however convenient it looks mid-week.
+dashboard or the training page, however convenient it looks mid-week. From
+January 4, 2027 the scheduling passes to the calendar on `/next-block` (below),
+and to nothing else.
 
 ## THE NEXT BLOCK — `src/data/nextBlock.ts`
 
 The routine from January 4 to June 27, 2027, rendered at `/next-block` (November 30
 until the owner kept the last stretch running through December, on November 5).
 Drafted October 27 to November 4, 2026 and audited on November 4; the reasoning
-is Section 11 of `docs/training-plan.md`. It is a plan document, not a calendar:
-the pieces of a week, a normal week, the short-week fallbacks and six rules for
-moving things. Its look — a hardwood court, a navy scoreboard, orange for the
+is Section 11 of `docs/training-plan.md`. It was a plan document with no calendar
+until December 15, 2026: the pieces of a week, a normal week, the short-week
+fallbacks and six rules for moving things. The calendar and a suggested weight
+for every lift went in that day (below), and the page took the name Next Block
+(2027). Its look — a hardwood court, a navy scoreboard, orange for the
 heavy day — was picked from four samples on November 4, 2026 and lives in
 `globals.css` under `.arena`, scoped to that page; plain labels, no sports puns,
 by request. The scoreboard and progress bars read the log through
-`goalTracks()`, the same figures `/last-stretch` shows; nothing else on the page
-does, and it carries no dates beyond its own calendar list. The dated days stay in
-`data/last-stretch.csv`, which is still the one file that schedules.
+`goalTracks()`, the same figures `/last-stretch` shows; the calendar's ticks and
+the last-sets line under each lift read it too. `data/last-stretch.csv`
+schedules through January 3 and this page's calendar from January 4.
 
 The rules that matter when asked what to do: five sessions a week at most, two
 of them on the weekend; one heavy full-body day on a weekday, fed, never on the
@@ -489,18 +493,70 @@ the panel breaks out of its column through the `--i` custom property
 (`.arena-day-panel` in `globals.css`). It is plain HTML on purpose: the
 snapshot strips scripts and disables buttons, and `<details>` survives both.
 The separate list of session cards went, so a piece on no day of `NORMAL_WEEK`
-has nowhere to show. The second week diagram, for a heavy day off Monday, came
+shows only on the calendar days that carry it, as BC's two home pieces do (`JH`
+and `home`). The second week diagram, for a heavy day off Monday, came
 out on November 28 and the owner doesn't want it back; the caption under the
 week says how that week runs, and Section 11 has the working.
 
+**The calendar is drawn from the week, not written a row a day.** Asked for on
+December 15, 2026: a calendar like the last stretch's. `blockDays()` in
+`src/lib/nextBlockCalendar.ts` lays `NORMAL_WEEK` over January 4 to June 27,
+with `BC_WEEK` to the flight home about January 15, `DAY_OVERRIDES` for the odd
+day and `BLOCK_PHASES` for the blocks: BC to January 17, then four blocks of
+five, five, five and four weeks with a deload week after each, on February 22,
+April 5, May 17 and June 21. A deload week drops the intervals and takes every
+weight down 10–15%. Each block's last Saturday (February 20, April 3, May 15,
+June 19) films the three standing jumps and takes a max set of pullups, and the
+first run-walk is Sunday February 7. Claude placed the deload weeks, the test
+Saturdays and BC's gym day on the two Mondays; the owner hasn't ruled on them,
+so they are his to move, in that data and never as a row a day. A day carries no
+weight line of its own, because a session floats inside its week and each lift
+climbs by its own rule. A day fills when any session is logged on it, since the
+new session types aren't built, and a planned day that passed with nothing
+logged fades; it is never a red miss. The phases are `<details>`, all open
+before January 4 and after June 27, and in between only the one holding today. The cells are buttons in a
+client component (`NextBlockCalendar`), as on `/last-stretch`, so the snapshot
+shows them dimmed, with the first day's card open.
+
+**Every lift has a suggested weight.** Asked for on December 15, 2026, from what
+the log shows he has done. `LOADS` in `nextBlock.ts` holds one entry a lift:
+where it starts, the logged sets behind that, and what moves it up. A card
+prints the start in bold with the last logged sets after it. From January 4 a
+climbing lift's line leads with its last sets and adds "up next" once every set
+reached the top of its range; a lift marked `holds` keeps its number. Five
+starts have no set behind them: the leg press at 230, the pushdown at 37.5 and
+the reverse and wrist curls at 10 a hand, which their cards mark "a guess", and
+the dumbbell press at 40 a hand (`PRESS_FROM`). No bike level, treadmill speed
+or heart rate is in the log either, so the intervals and Zone 2 go by feel
+until one is. The "Starting weights" table under the references prints every
+entry with its basis. An entry's `log` lists the names the lift is filed under
+in `data/workouts.csv`: log it under one of them, or add the name, or its card
+never moves. The presses keep `PRESS_START`, and their cards print those
+numbers as written, so change a tool's number in the same commit as the session
+that moves it. Saturday's paused press reads its own sets, logged as "Paused
+incline bench press" and the like. When December 21, 23 and 29 find a real
+number, change the start.
+
+**The pancakes are out of the heavy day's warmup.** The owner's call on
+December 15, 2026. He had been told the day before to keep them as slow reps,
+since they move the back without loading it; the warmup is now the bike or
+sled and the shoulder warmup, and the trap bar keeps its own set at 150.
+`program.ts` still lists them on the 2026 days, which are history. Don't put
+them back unasked.
+
 **Not built yet.** None of the new sessions has a `program.ts` entry or a
-session type, and the starting weights are first guesses. Both are due before
-January 4. Until then, log a heavy full-body day as `full-body`.
+session type, and five starting weights are guesses with no set behind them.
+Both are due before January 4. Until then, log a heavy full-body day as
+`full-body`; the calendar ticks a day on any logged session, so nothing waits
+on the types.
 
 ## The look, and what the nav shows
 
-The nav carries three pages, Today, Last stretch and Next block, by request on
-November 10, 2026. History, Foods, Training and Program still build and answer
+The nav carries three pages, by request on November 10, 2026: Today, Next Block
+(2027) and Last Stretch (2026). The owner gave the two their years on December
+15, 2026 and asked for the next block to come first; Today stayed ahead of
+both, which was Claude's reading of that. On a phone each year sits under its
+name so the three fit. History, Foods, Training and Program still build and answer
 at their URLs but nothing links to them; don't put them back in the nav unasked.
 
 The site outside `/next-block` wears **Iron**, picked the same day from three

@@ -43,11 +43,21 @@
  * incline. One small trial and one set of muscle readings stand behind the
  * incline; Section 11 has them.
  *
- * Nothing in `program.ts` knows about these sessions yet. They get program
- * entries, and the starting weights get numbers, before January 4.
+ * Later on December 15 he asked for a calendar like the last stretch's, a
+ * suggested weight for every lift from what he has done so far, and the
+ * pancakes out of the warmup. So this file is no longer only a template. The
+ * block's days, January 4 to June 27, are generated from `NORMAL_WEEK`,
+ * `BC_WEEK` and `BLOCK_PHASES` by `blockDays()` in
+ * `src/lib/nextBlockCalendar.ts`, and every lift points at a row of `LOADS`:
+ * a number, the logged sets it comes from, and how it moves. A lift with
+ * nothing logged behind it says it is a guess.
+ *
+ * Nothing in `program.ts` knows about these sessions yet, and none has a
+ * session type. Both are due before January 4.
  */
 
-export type PieceId = "H" | "B2" | "B3" | "J" | "J2" | "I" | "Z" | "knees" | "hips";
+/** `JH` and `home` are the two BC sessions done at the house; no normal week has them. */
+export type PieceId = "H" | "B2" | "B3" | "J" | "J2" | "I" | "Z" | "knees" | "hips" | "JH" | "home";
 
 /** Drives the chip colour: the four session hues the week strip already validates. */
 export type PieceKind = "heavy" | "bench" | "jump" | "cardio" | "joint";
@@ -57,17 +67,435 @@ export interface Alt {
   when: string;
   /** The tool's setting, or the stand-in. Blank where the line needs none. */
   tool?: string;
+  /** Sets, reps and the weight. A figure between asterisks prints bold. */
   dose: string;
+  /** Whose last logged sets print under the row. */
+  last?: LatestKey;
 }
 
 export interface Item {
   name: string;
+  /** Sets and reps, or time. The weight is the `load`'s. */
   dose: string;
+  /** The lift's suggested weight, in `LOADS`. A press line carries its three in `alts`. */
+  load?: LoadId;
   /** Warmups print muted and unnumbered. */
   warmup?: boolean;
   /** Printed under the dose. On a press line, one row a tool, drawn from `PRESS_START`. */
   alts?: Alt[];
 }
+
+/**
+ * A suggested weight for every lift, asked for on December 15, 2026: "based on
+ * what I have been able to do thus far". Each row is the number a card prints
+ * in bold, the logged sets it comes from, and how it moves. `guess` marks a
+ * lift the log has never held, where the number is reasoned from a neighbour
+ * and the card says so.
+ *
+ * A card leads with `start` until the lift is logged inside the block, and
+ * with the last logged sets after that (`latestLoads()` in
+ * `src/lib/nextBlockCalendar.ts`); a lift that `holds` keeps its number in
+ * bold throughout. `log` is the name `data/workouts.csv` files the lift
+ * under, so log it under that name. Where `sets` and `top` are given, every
+ * set reaching `top` is the cue to go up a `step`, and the card prints it.
+ *
+ * The December trial days move some of these before the block starts: the
+ * split squat and the leg press on December 21 and 29. Change `start` and
+ * `from` here when they do.
+ */
+export type LoadId =
+  | "splitSquat"
+  | "legPress"
+  | "pullups"
+  | "dips"
+  | "trapBar"
+  | "row"
+  | "fly"
+  | "lateral"
+  | "pushdown"
+  | "curl"
+  | "inclineCurl"
+  | "reverseCurl"
+  | "wristCurl"
+  | "yRaise"
+  | "pogo"
+  | "depth"
+  | "approach"
+  | "weightedJump"
+  | "legCurl"
+  | "intervals"
+  | "zone2"
+  | "runWalk"
+  | "backSled"
+  | "tib"
+  | "stepUp"
+  | "kneeRaise"
+  | "calf"
+  | "reverseHyper"
+  | "pushups"
+  | "oneArmRow"
+  | "dbCurl"
+  | "bridge";
+
+export type LoadGroup = "Heavy full body" | "Chest days" | "Jumps" | "Joint blocks and cardio" | "At home in BC";
+
+export const LOAD_GROUPS: LoadGroup[] = ["Heavy full body", "Chest days", "Jumps", "Joint blocks and cardio", "At home in BC"];
+
+export interface Load {
+  group: LoadGroup;
+  /** The row's name under Starting weights. */
+  name: string;
+  /** The suggested weight, as a card prints it in bold. */
+  start: string;
+  /** What follows the bold figure, with its own comma where it wants one. "to start" where a lift climbs and nothing else is said. */
+  tail?: string;
+  /** The logged sets the number comes from. */
+  from: string;
+  /** How it moves. */
+  then: string;
+  /** Nothing in the log stands behind the number. */
+  guess?: boolean;
+  /** It doesn't climb, so a card keeps the number in bold however often the lift is logged. */
+  holds?: boolean;
+  /** Printed after a logged weight: " a hand", " a side". */
+  unit?: string;
+  /** The names `data/workouts.csv` files it under. */
+  log?: string[];
+  /** The log's weight times this is the card's figure: the fly is logged as both handles. */
+  scale?: number;
+  /** Work sets, and the top of the rep range. Every set reaching it is the cue to go up a `step`. */
+  sets?: number;
+  top?: number;
+  step?: string;
+}
+
+export const LOADS: Record<LoadId, Load> = {
+  splitSquat: {
+    group: "Heavy full body",
+    name: "Bulgarian split squat",
+    start: "65 a hand",
+    from: "50 a hand went 6 and 6 on Dec 14, after 45 on Dec 5 and 40 on Nov 7. Dec 21 takes 55 and Dec 29 takes 60, so 65 is next; if one of them stalls, start 5 over the last clean weight. About 60 a hand for 6 a leg is the Smith's 225 × 5, give or take 10.",
+    then: "+5 a hand when both sets of 6 are clean on both legs",
+    unit: " a hand",
+    log: ["Bulgarian split squat"],
+    sets: 2,
+    top: 6,
+    step: "+5 a hand",
+  },
+  legPress: {
+    group: "Heavy full body",
+    name: "Leg press",
+    start: "230",
+    from: "Nothing logged on a leg press. A guess from the Smith's 225 × 5 on Dec 9 and 135 × 7 on the hack squat a year ago: one set of 8 at 180 to learn the machine, then 230. If it takes the rack's plates, that is the 45, the 35, the 25 and the 10 a side. Dec 21 and Dec 29 set the real number.",
+    then: "More weight when both sets reach 8 with two reps left",
+    guess: true,
+    log: ["Leg press"],
+  },
+  pullups: {
+    group: "Heavy full body",
+    name: "Pullups",
+    start: "Bodyweight",
+    from: "2 × 5 on most upper days since August, and 10 in one set on Oct 25 and Nov 8.",
+    then: "Hold, with a max set at each block's end",
+    holds: true,
+    log: ["Pullups"],
+  },
+  dips: {
+    group: "Heavy full body",
+    name: "Dips",
+    start: "Bodyweight",
+    from: "10 in one set since Aug 8, last on Nov 5.",
+    then: "Hold",
+    holds: true,
+    log: ["Dips"],
+  },
+  trapBar: {
+    group: "Heavy full body",
+    name: "Trap bar deadlift",
+    start: "240",
+    tail: ", capped",
+    from: "300 × 5 on Dec 14, and capped at 240 by choice that evening. On the 60 lb bar 150 is the 45 a side, and 240 the 45, the 35 and the 10.",
+    then: "It doesn't. If the back flags at 240 or under, it comes out",
+    holds: true,
+    log: ["Trap bar deadlift"],
+  },
+  row: {
+    group: "Chest days",
+    name: "Cable row",
+    start: "120",
+    from: "150 × 5 was right at failure on Nov 19, and 130 went 6 and 6 on a tired Nov 15. 120 leaves room for sets of 8 to 12.",
+    then: "The next pin, 10 lb, when both sets reach 12",
+    log: ["Cable row"],
+    sets: 2,
+    top: 12,
+    step: "the next pin",
+  },
+  fly: {
+    group: "Chest days",
+    name: "Cable fly",
+    start: "17.5 a hand",
+    from: "22.5 a hand went 7 on Nov 15 and 5 on Oct 25. 17.5 is the stack number under it, for sets of 12 to 15.",
+    then: "The next setting when both sets reach 15: 19 a hand, 20.5, then 22.5",
+    unit: " a hand",
+    log: ["Cable fly"],
+    scale: 0.5,
+    sets: 2,
+    top: 15,
+    step: "the next setting, 19, 20.5, then 22.5 a hand",
+  },
+  lateral: {
+    group: "Chest days",
+    name: "Dumbbell lateral raise",
+    start: "10 a hand",
+    from: "12.5 on the cable went 4 and 3 on Aug 26, and 15 lb dumbbells went 6 and 7 in early 2025. 10 a hand should reach sets of 10 to 15.",
+    then: "The next dumbbell when both sets reach 15",
+    unit: " a hand",
+    log: ["Dumbbell lateral raise", "Lateral raise"],
+    sets: 2,
+    top: 15,
+    step: "the next dumbbell",
+  },
+  pushdown: {
+    group: "Chest days",
+    name: "Cable triceps pushdown",
+    start: "37.5",
+    from: "Nothing logged. A guess from the one-arm curl on the same stack, 25.5 for 8: two arms pushing down should manage about half as much again for 12. Low on purpose.",
+    then: "The next stack number, 5 lb, when both sets reach 15",
+    guess: true,
+    log: ["Cable triceps pushdown", "Triceps pushdown"],
+    sets: 2,
+    top: 15,
+    step: "the next stack number",
+  },
+  curl: {
+    group: "Chest days",
+    name: "Bayesian cable curl",
+    start: "20.5 a side",
+    from: "25.5 a side went 8 and 7 on Nov 15, with the form going on the last reps, so 20.5 for sets of 10 to 15.",
+    then: "22.5 a side when both sets reach 15",
+    unit: " a side",
+    log: ["Bayesian cable curl"],
+    sets: 2,
+    top: 15,
+    step: "22.5 a side",
+  },
+  inclineCurl: {
+    group: "Chest days",
+    name: "Incline dumbbell curl, when the cables are taken",
+    start: "20 a hand",
+    from: "25 a hand went 8 and 8 on Nov 19.",
+    then: "25 a hand when both sets reach 15",
+    unit: " a hand",
+    log: ["Incline dumbbell curl"],
+    sets: 2,
+    top: 15,
+    step: "25 a hand",
+  },
+  reverseCurl: {
+    group: "Chest days",
+    name: "Reverse curl",
+    start: "10 a hand",
+    tail: "once the wrist allows",
+    from: "Nothing logged. A guess at under half the incline curl's 25 a hand, light for a wrist coming back.",
+    then: "The next dumbbell when both sets reach 15",
+    guess: true,
+    unit: " a hand",
+    log: ["Reverse curl"],
+    sets: 2,
+    top: 15,
+    step: "the next dumbbell",
+  },
+  wristCurl: {
+    group: "Chest days",
+    name: "Wrist curl",
+    start: "10 a hand",
+    tail: "once the wrist allows",
+    from: "Nothing logged. Light on purpose, and the wrist never bends back past straight.",
+    then: "The next dumbbell when both sets reach 15",
+    guess: true,
+    unit: " a hand",
+    log: ["Wrist curl", "Dumbbell wrist curl"],
+    sets: 2,
+    top: 15,
+    step: "the next dumbbell",
+  },
+  yRaise: {
+    group: "Chest days",
+    name: "Seated Y raise",
+    start: "20",
+    tail: ", held",
+    from: "20 × 5 twice on every upper day since Aug 22, last on Nov 19.",
+    then: "Hold",
+    holds: true,
+    log: ["Seated Y raise"],
+  },
+  pogo: {
+    group: "Jumps",
+    name: "Pogo hops",
+    start: "Bodyweight",
+    from: "2 × 20 on four stretch days in August, last on Aug 19.",
+    then: "Hold",
+    holds: true,
+    log: ["Pogo hops"],
+  },
+  depth: {
+    group: "Jumps",
+    name: "Depth jumps",
+    start: "Bodyweight",
+    tail: ", off the same box as now",
+    from: "2 × 5 on the light lower days, last on Dec 5. The box height was never logged, so keep the box.",
+    then: "Hold",
+    holds: true,
+    log: ["Depth jumps"],
+  },
+  approach: {
+    group: "Jumps",
+    name: "Approach jumps",
+    start: "Bodyweight",
+    from: "Never logged as its own lift. Reach for the same spot on the wall each week.",
+    then: "Hold",
+    holds: true,
+    log: ["Approach jumps"],
+  },
+  weightedJump: {
+    group: "Jumps",
+    name: "Weighted jumps",
+    start: "20 a hand",
+    tail: ", held",
+    from: "20 a hand for 5 and 5 on the light lower days since Aug 23, last on Dec 5.",
+    then: "Hold",
+    holds: true,
+    unit: " a hand",
+    log: ["Weighted jumps"],
+  },
+  legCurl: {
+    group: "Jumps",
+    name: "Lying leg curl",
+    start: "140",
+    tail: ", held",
+    from: "140 × 5 twice on the last four heavy lowers, the latest on Dec 14.",
+    then: "Hold",
+    holds: true,
+    log: ["Lying leg curl"],
+  },
+  intervals: {
+    group: "Joint blocks and cardio",
+    name: "Intervals",
+    start: "By feel",
+    tail: ", no level logged yet",
+    from: "No bike level, speed or heart rate is in the log. The first session finds the level where each interval's last minute allows only a few words.",
+    then: "A level up when the fourth interval is comfortable",
+    log: ["Bike intervals", "Intervals"],
+  },
+  zone2: {
+    group: "Joint blocks and cardio",
+    name: "Zone 2",
+    start: "By feel",
+    tail: ", no level logged yet",
+    from: "Nothing in the log gives a bike level or a treadmill speed. On the treadmill, about 3 mph at 10% is a first guess: slow it or speed it until you can talk in full sentences and no more.",
+    then: "More resistance or speed as the same effort gets easier",
+    log: ["Zone 2", "Bike", "Elliptical", "Treadmill"],
+  },
+  runWalk: {
+    group: "Joint blocks and cardio",
+    name: "Run-walk, from Feb 7",
+    start: "1 min running, 2 walking",
+    tail: ", for 20 min",
+    from: "No running is in the log.",
+    then: "Longer runs between the walks, to 30 min unbroken by June",
+    log: ["Run-walk"],
+  },
+  backSled: {
+    group: "Joint blocks and cardio",
+    name: "Backwards sled or treadmill",
+    start: "A slow walk",
+    from: "The backwards treadmill walk went 5 minutes on Oct 7, with no speed logged. On the sled, the lightest setting that still works the legs.",
+    then: "Hold",
+    holds: true,
+    log: ["Backwards treadmill walk", "Backwards sled"],
+  },
+  tib: {
+    group: "Joint blocks and cardio",
+    name: "Wall tibialis raise",
+    start: "Bodyweight",
+    tail: ", heels a foot out",
+    from: "Never logged.",
+    then: "Heels further out at 20, then one leg",
+    log: ["Wall tibialis raise"],
+  },
+  stepUp: {
+    group: "Joint blocks and cardio",
+    name: "Slow step-up",
+    start: "Bodyweight",
+    tail: ", on a low step",
+    from: "Never logged.",
+    then: "A higher step, then dumbbells",
+    log: ["Slow step-up"],
+  },
+  kneeRaise: {
+    group: "Joint blocks and cardio",
+    name: "Knee raises",
+    start: "Bodyweight",
+    from: "Never logged.",
+    then: "Slower, then a light dumbbell between the feet",
+    log: ["Knee raises"],
+  },
+  calf: {
+    group: "Joint blocks and cardio",
+    name: "Straight-knee calf raise",
+    start: "Bodyweight",
+    tail: ", one leg at a time, off a step",
+    from: "10 a side went twice off a step on Aug 18 and 19, three seconds down. 12 a side is the next step from there.",
+    then: "A dumbbell in the far hand when both sets reach 15",
+    log: ["Slow single-leg calf raise", "Calf raise"],
+    sets: 2,
+    top: 15,
+    step: "hold a dumbbell",
+  },
+  reverseHyper: {
+    group: "Joint blocks and cardio",
+    name: "Reverse hyper",
+    start: "Bodyweight",
+    from: "Never logged.",
+    then: "A 2-second hold at level",
+    log: ["Reverse hyper"],
+  },
+  pushups: {
+    group: "At home in BC",
+    name: "Pushups",
+    start: "Bodyweight",
+    from: "No recent sets are logged, so the first set finds the count: stop two short of the last clean one.",
+    then: "Feet raised, or three seconds down, once all three sets pass 15",
+    log: ["Pushups"],
+  },
+  oneArmRow: {
+    group: "At home in BC",
+    name: "One-arm dumbbell row",
+    start: "25",
+    tail: ", the one dumbbell there",
+    from: "The cable row's 150 × 5 says 25 is light, which is why the sets are 15 and slow.",
+    then: "A pause at the top when 15 is easy",
+    log: ["One-arm dumbbell row"],
+  },
+  dbCurl: {
+    group: "At home in BC",
+    name: "Dumbbell curl",
+    start: "25",
+    tail: ", the one dumbbell there",
+    from: "25 a hand went 8 and 8 on the incline curl on Nov 19. Standing is a little easier, so 12 may take a week or two.",
+    then: "As many as go clean, up to 12",
+    log: ["Dumbbell curl"],
+  },
+  bridge: {
+    group: "At home in BC",
+    name: "Hamstring bridge hold",
+    start: "Bodyweight",
+    from: "30 seconds twice in the daily routine since November.",
+    then: "Hold",
+    holds: true,
+    log: ["Hamstring bridge hold"],
+  },
+};
 
 /**
  * The press and its three tools. From December 15, 2026, by the owner's word,
@@ -89,6 +517,19 @@ export type PressTool = "bar" | "machine" | "dumbbell";
 
 export const PRESS_START: Record<PressTool, number> = { bar: 115, machine: 100, dumbbell: 40 };
 
+/** Where each tool's first guess comes from, for the Starting weights table. */
+export const PRESS_FROM: Record<PressTool, string> = {
+  bar: "145 × 8 × 3 flat on Nov 8 and 15 and 175 × 5 on Nov 5, taken about a fifth down for the incline and a month without pressing. The only incline in the log is 100 × 5 on Aug 4, after the flat sets on a tired day.",
+  machine: "150 × 6 on its flat setting on Nov 12. The incline setting is new, so the guess sits a pin or two under where that would put it.",
+  dumbbell: "Nothing logged. Dumbbells run about a sixth under the bar, and the guess sits under that again.",
+};
+
+/**
+ * A lift's last logged sets are filed under its `LoadId`, a press tool's under
+ * these: Saturday's paused press runs lighter, so its rows read its own sets.
+ */
+export type LatestKey = LoadId | `press-${PressTool}` | `press-${PressTool}-paused`;
+
 export interface PressToolRow {
   id: PressTool;
   name: string;
@@ -99,10 +540,21 @@ export interface PressToolRow {
   setup: string;
   step: string;
   unit: string;
+  /** The names `data/workouts.csv` files it under, the paused press included. */
+  log: string[];
 }
 
 export const PRESS_TOOLS: PressToolRow[] = [
-  { id: "bar", name: "Barbell", short: "Bar", card: "Bench at about 30°", setup: "Bench at about 30°", step: "5 lb", unit: "" },
+  {
+    id: "bar",
+    name: "Barbell",
+    short: "Bar",
+    card: "Bench at about 30°",
+    setup: "Bench at about 30°",
+    step: "5 lb",
+    unit: "",
+    log: ["Incline bench press", "Paused incline bench press"],
+  },
   {
     id: "machine",
     name: "Life Fitness press",
@@ -111,6 +563,7 @@ export const PRESS_TOOLS: PressToolRow[] = [
     setup: "The incline setting, handles on the top notch",
     step: "The next pin, 10 lb",
     unit: "",
+    log: ["Incline chest press (machine)", "Paused incline chest press (machine)"],
   },
   {
     id: "dumbbell",
@@ -120,18 +573,56 @@ export const PRESS_TOOLS: PressToolRow[] = [
     setup: "Bench at about 30°, palms turned in if the wrist complains",
     step: "5 lb a hand",
     unit: " a hand",
+    log: ["Incline dumbbell press", "Paused incline dumbbell press"],
   },
 ];
 
 export type PressLineId = "top" | "backoff" | "first" | "second" | "paused";
 
 /** Every press line of the week, and how far it sits from `PRESS_START` on each tool. */
-export const PRESS_LINES: { id: PressLineId; line: string; reps: string; offset: Record<PressTool, number> }[] = [
-  { id: "top", line: "Monday's top set", reps: "5 to 7 on the bar, 5 to 8 off it", offset: { bar: 15, machine: 10, dumbbell: 5 } },
-  { id: "backoff", line: "Monday's back-offs", reps: "2 × 8 to 10", offset: { bar: 0, machine: 0, dumbbell: 0 } },
-  { id: "first", line: "Thursday's first press", reps: "3 × 8 to 10", offset: { bar: 0, machine: 0, dumbbell: 0 } },
-  { id: "second", line: "Thursday's second press", reps: "2 × 8 to 12", offset: { bar: -15, machine: -10, dumbbell: -5 } },
-  { id: "paused", line: "Saturday's paused press", reps: "3 × 8 to 12", offset: { bar: -10, machine: -10, dumbbell: -5 } },
+export const PRESS_LINES: {
+  id: PressLineId;
+  line: string;
+  reps: string;
+  offset: Record<PressTool, number>;
+  /** When the line goes up a step on a tool. */
+  then: string;
+}[] = [
+  {
+    id: "top",
+    line: "Monday's top set",
+    reps: "5 to 7 on the bar, 5 to 8 off it",
+    offset: { bar: 15, machine: 10, dumbbell: 5 },
+    then: "At 7 clean reps on the bar, or 8 on the machine or dumbbells. Down a step after two heavy days under 5",
+  },
+  {
+    id: "backoff",
+    line: "Monday's back-offs",
+    reps: "2 × 8 to 10",
+    offset: { bar: 0, machine: 0, dumbbell: 0 },
+    then: "With Thursday's first press on that tool",
+  },
+  {
+    id: "first",
+    line: "Thursday's first press",
+    reps: "3 × 8 to 10",
+    offset: { bar: 0, machine: 0, dumbbell: 0 },
+    then: "When all three sets reach 10, then back to 8s",
+  },
+  {
+    id: "second",
+    line: "Thursday's second press",
+    reps: "2 × 8 to 12",
+    offset: { bar: -15, machine: -10, dumbbell: -5 },
+    then: "When both sets reach 12",
+  },
+  {
+    id: "paused",
+    line: "Saturday's paused press",
+    reps: "3 × 8 to 12",
+    offset: { bar: -10, machine: -10, dumbbell: -5 },
+    then: "When all three sets reach 12, then back to 8s",
+  },
 ];
 
 /** A press line's first-guess weight on one tool. */
@@ -140,11 +631,16 @@ export function pressWeight(line: PressLineId, tool: PressTool): number {
 }
 
 /** The three rows under a press line: the bar, the machine, the dumbbells. */
-function pressAlts(dose: (w: (line: PressLineId) => number, unit: string, tool: PressTool) => string, setup = true): Alt[] {
+function pressAlts(
+  dose: (w: (line: PressLineId) => number, unit: string, tool: PressTool) => string,
+  setup = true,
+  paused = false,
+): Alt[] {
   return PRESS_TOOLS.map((t) => ({
     when: t.short,
     tool: setup ? t.card : undefined,
     dose: dose((line) => pressWeight(line, t.id), t.unit, t.id),
+    last: paused ? (`press-${t.id}-paused` as const) : (`press-${t.id}` as const),
   }));
 }
 
@@ -155,6 +651,8 @@ export interface Piece {
   name: string;
   /** The big word on a week tile, and the line under it. */
   tile: { big: string; sub?: string };
+  /** Its word on a calendar cell where another piece names the day. `short` in lower case if absent. */
+  cell?: string;
   kind: PieceKind;
   when: string;
   time: string;
@@ -172,19 +670,19 @@ export const PIECES: Piece[] = [
     when: "Monday, or the first free weekday after it, fed",
     time: "~90 min with warmups",
     items: [
-      { name: "Bike or sled, pancakes, shoulder warmup with band pull-aparts", dose: "10 min", warmup: true },
+      { name: "Bike or sled, then the shoulder warmup with band pull-aparts", dose: "10 min, easy", warmup: true },
       {
         name: "Incline press, on the bar, the machine or dumbbells",
         dose: "A top set of 5 to 7, then 2 × 8 to 10 lighter",
         alts: pressAlts(
-          (w, u, tool) => `${w("top")}${u} for 5 to ${tool === "bar" ? 7 : 8}, then 2 × 8 to 10 at ${w("backoff")}`,
+          (w, u, tool) => `*${w("top")}*${u} for 5 to ${tool === "bar" ? 7 : 8}, then 2 × 8 to 10 at *${w("backoff")}*`,
         ),
       },
-      { name: "Bulgarian split squat", dose: "2 × 6 a leg, climbing. About 60 a hand is the Smith's 225 × 5" },
-      { name: "Leg press, hips on the pad, knees short of lockout", dose: "2 × 8, with two or three reps left. On trial from Dec 21" },
-      { name: "Pullups", dose: "2 × 5" },
-      { name: "Dips", dose: "1 × 10" },
-      { name: "Trap bar deadlift, no belt, last", dose: "150 × 5, then one easy set of 5 at 240" },
+      { name: "Bulgarian split squat", dose: "2 × 6 a leg, climbing", load: "splitSquat" },
+      { name: "Leg press, hips on the pad, knees short of lockout", dose: "2 × 8, with two or three reps left. On trial from Dec 21", load: "legPress" },
+      { name: "Pullups", dose: "2 × 5", load: "pullups" },
+      { name: "Dips", dose: "1 × 10", load: "dips" },
+      { name: "Trap bar deadlift, no belt, last", dose: "150 × 5, then one easy set of 5 at 240", load: "trapBar" },
     ],
     note: "The press goes first because it's the only lift here meant to climb, and this is the one day that is always fed. It is on an incline, like every press since Dec 15, on whichever of the three tools is free, and each tool keeps its own numbers. The top set is as many clean reps as go: seven on the bar, or eight on the machine or dumbbells, puts that tool up a step next time, and two heavy days under 5 bring it down one. The back-offs are sets of 8 to 10, for chest size. The split squat and the leg press carry the legs, with the Smith squat gone to spare the spine. The trap bar is capped at 240 since Dec 14, one easy set that keeps the movement: it stops at the first rep that changes shape, and stays out on a day the back isn't quiet.",
   },
@@ -201,31 +699,40 @@ export const PIECES: Piece[] = [
       {
         name: "Incline press, on the bar, the machine or dumbbells",
         dose: "3 × 8 to 10",
-        alts: pressAlts((w, u) => `3 × 8 to 10 at ${w("first")}${u}`),
+        alts: pressAlts((w, u) => `3 × 8 to 10 at *${w("first")}*${u}`),
       },
-      { name: "Pullups", dose: "2 × 5" },
+      { name: "Pullups", dose: "2 × 5", load: "pullups" },
       {
         name: "Incline press again, on a second tool",
         dose: "2 × 8 to 12",
-        alts: pressAlts((w, u) => `2 × 8 to 12 at ${w("second")}${u}`, false),
+        alts: pressAlts((w, u) => `2 × 8 to 12 at *${w("second")}*${u}`, false),
       },
-      { name: "Cable row", dose: "2 × 8 to 12, 120 to start" },
-      { name: "Cable fly, to the first real stretch", dose: "2 × 12 to 15, 17.5 a hand to start" },
-      { name: "Dumbbell lateral raise, to shoulder height", dose: "2 × 10 to 15, 10 a hand to start" },
-      { name: "Cable triceps pushdown, short of lockout", dose: "2 × 10 to 15" },
+      { name: "Cable row", dose: "2 × 8 to 12", load: "row" },
+      { name: "Cable fly, to the first real stretch", dose: "2 × 12 to 15", load: "fly" },
+      { name: "Dumbbell lateral raise, to shoulder height", dose: "2 × 10 to 15", load: "lateral" },
+      { name: "Cable triceps pushdown, short of lockout", dose: "2 × 10 to 15", load: "pushdown" },
       {
         name: "Bayesian cable curl",
-        dose: "2 × 10 to 15 a side, 20.5 to start",
-        alts: [{ when: "Cables taken", tool: "Incline dumbbell curl", dose: "2 × 10 to 15, 20 a hand to start" }],
+        dose: "2 × 10 to 15 a side",
+        load: "curl",
+        alts: [
+          {
+            when: "Cables taken",
+            tool: "Incline dumbbell curl",
+            dose: `2 × 10 to 15 at *${LOADS.inclineCurl.start}*`,
+            last: "inclineCurl",
+          },
+        ],
       },
-      { name: "Reverse curl, once the right wrist isn't sore", dose: "2 × 12 to 15, light" },
-      { name: "Seated Y raise", dose: "2 × 5 at 20" },
+      { name: "Reverse curl with dumbbells, once the right wrist isn't sore", dose: "2 × 12 to 15", load: "reverseCurl" },
+      { name: "Seated Y raise", dose: "2 × 5", load: "yRaise" },
     ],
     note: "Both presses are on an incline, the second on a different tool from the first, so two of the three stay in practice. The 3 × 8 keeps its own count on each tool: when all three sets reach 10, go up a step and back to 8s. Every lift after it stops a rep or two short and steps up when both sets reach the top of its range. The fly, the raise, the pushdown, the curl and the forearm work are here for size, asked for on Dec 14: run them back to back to keep the session near an hour, and they are the first to go on a short day. The pullups and row keep pulling close to pressing, which keeps a hypermobile shoulder centred.",
   },
   {
     id: "B3",
     tile: { big: "Chest", sub: "paused" },
+    cell: "press",
     short: "Paused press",
     name: "Paused press and arms",
     kind: "bench",
@@ -237,14 +744,18 @@ export const PIECES: Piece[] = [
       {
         name: "Paused incline press, 1 s at the bottom, on any of the three",
         dose: "3 × 8 to 12",
-        alts: pressAlts((w, u) => `3 × 8 to 12 at ${w("paused")}${u}`),
+        alts: pressAlts((w, u) => `3 × 8 to 12 at *${w("paused")}*${u}`, true, true),
       },
-      { name: "Pullups", dose: "2 × 5" },
-      { name: "Cable row", dose: "2 × 8 to 12" },
-      { name: "Dumbbell lateral raise, to shoulder height", dose: "2 × 10 to 15" },
-      { name: "Cable triceps pushdown, short of lockout", dose: "2 × 10 to 15" },
-      { name: "Bayesian cable curl", dose: "2 × 10 to 15 a side" },
-      { name: "Wrist curl, once the right wrist isn't sore", dose: "2 × 12 to 15, light, the wrist never back past straight" },
+      { name: "Pullups", dose: "2 × 5", load: "pullups" },
+      { name: "Cable row", dose: "2 × 8 to 12", load: "row" },
+      { name: "Dumbbell lateral raise, to shoulder height", dose: "2 × 10 to 15", load: "lateral" },
+      { name: "Cable triceps pushdown, short of lockout", dose: "2 × 10 to 15", load: "pushdown" },
+      { name: "Bayesian cable curl", dose: "2 × 10 to 15 a side", load: "curl" },
+      {
+        name: "Dumbbell wrist curl, once the right wrist isn't sore",
+        dose: "2 × 12 to 15, the wrist never back past straight",
+        load: "wristCurl",
+      },
     ],
     note: "Blades pinned, on an incline. The press stops for a second at the bottom; the chest doesn't sink to meet it. Three sets that stop a rep or two short, on the bar, the machine or dumbbells, which count the same for size. It keeps its own count on each tool: a step up when all three sets reach 12, then back to 8s. In a week the weekdays couldn't carry the chest and arms day, that takes this slot.",
   },
@@ -257,18 +768,19 @@ export const PIECES: Piece[] = [
     when: "Saturday",
     time: "30 min",
     items: [
-      { name: "Bike or sled", dose: "5–10 min", warmup: true },
-      { name: "Pogo hops", dose: "2 × 20" },
-      { name: "Depth jumps", dose: "2 × 5" },
-      { name: "Approach jumps, one foot and two, at the same high mark each week", dose: "~10 min" },
-      { name: "Weighted jumps", dose: "2 × 5 at 20s" },
-      { name: "Lying leg curl", dose: "2 × 5" },
+      { name: "Bike or sled", dose: "5–10 min, easy", warmup: true },
+      { name: "Pogo hops", dose: "2 × 20", load: "pogo" },
+      { name: "Depth jumps", dose: "2 × 5", load: "depth" },
+      { name: "Approach jumps, one foot and two, at the same high mark each week", dose: "~10 min", load: "approach" },
+      { name: "Weighted jumps", dose: "2 × 5", load: "weightedJump" },
+      { name: "Lying leg curl", dose: "2 × 5", load: "legCurl" },
     ],
-    note: "The gym won't take a taped wall, so reach for the same spot on the wall every week. Stop the approach jumps when two in a row come up short of the day's best, and keep the one-foot jumps about even between the legs. A hoop, when there is one, is the real measure. Between hoops it's air time, from slow-motion film of three standing jumps every four weeks.",
+    note: "The gym won't take a taped wall, so reach for the same spot on the wall every week. Stop the approach jumps when two in a row come up short of the day's best, and keep the one-foot jumps about even between the legs. A hoop, when there is one, is the real measure. Between hoops it's air time, from slow-motion film of three standing jumps on each block's last Saturday.",
   },
   {
     id: "J2",
     tile: { big: "Jumps", sub: "short" },
+    cell: "jumps",
     short: "Short jumps",
     name: "Short jumps",
     kind: "jump",
@@ -276,7 +788,7 @@ export const PIECES: Piece[] = [
     time: "10 min",
     items: [
       { name: "Easy bike", dose: "5 min", warmup: true },
-      { name: "Approach jumps at the same high mark", dose: "3 × 3" },
+      { name: "Approach jumps at the same high mark", dose: "3 × 3", load: "approach" },
     ],
     note: "The week's second jump session, two days from Saturday's. It goes when the chest and arms day goes.",
   },
@@ -289,7 +801,7 @@ export const PIECES: Piece[] = [
     when: "After chest and arms",
     time: "25 min",
     items: [
-      { name: "Bike, hard enough for only a few words", dose: "4 × 4 min" },
+      { name: "Bike, hard enough for only a few words", dose: "4 × 4 min", load: "intervals" },
       { name: "Easy between", dose: "3 min" },
     ],
     note: "Starts as 4 × 2 min. Sled pushes, heavy bag rounds or the rower can stand in, and basketball will once you're playing again.",
@@ -303,10 +815,10 @@ export const PIECES: Piece[] = [
     when: "Anywhere, about 2 hours 20 a week",
     time: "20–60 min a go",
     items: [
-      { name: "Bike or elliptical", dose: "first choice" },
-      { name: "Treadmill", dose: "~10% incline" },
+      { name: "Bike or elliptical", dose: "first choice", load: "zone2" },
+      { name: "Treadmill", dose: "~10% incline, about 3 mph to start" },
       { name: "Sled", dose: "when it's free" },
-      { name: "Easy run-walk, from February", dose: "one a week, 20–30 min" },
+      { name: "Easy run-walk, from Feb 7", dose: "one a week, on Sunday, 20–30 min", load: "runWalk" },
     ],
     note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the rest rides on the weekend. It starts in December in BC, where the bike goes every day but the gym day, about two easy hours a week, and reaches the full amount by Jan 18. The run-walk counts toward the total and goes on Sunday.",
   },
@@ -319,9 +831,9 @@ export const PIECES: Piece[] = [
     when: "With the jumps",
     time: "12 min",
     items: [
-      { name: "Backwards sled, or backwards treadmill walk", dose: "5 min" },
-      { name: "Wall tibialis raise", dose: "2 × 20" },
-      { name: "Slow step-up, knee over toe", dose: "2 × 10 a leg" },
+      { name: "Backwards sled, or backwards treadmill walk", dose: "5 min", load: "backSled" },
+      { name: "Wall tibialis raise", dose: "2 × 20", load: "tib" },
+      { name: "Slow step-up, knee over toe", dose: "2 × 10 a leg", load: "stepUp" },
     ],
     note: "For the tib raise, stand with your back to a wall, heels a foot out and legs straight, and lift the toes toward the shins.",
   },
@@ -334,11 +846,45 @@ export const PIECES: Piece[] = [
     when: "Sunday",
     time: "12 min",
     items: [
-      { name: "Knee raises on the roman chair", dose: "2 × 10" },
-      { name: "Slow straight-knee calf raise, leg press or a step", dose: "2 × 12" },
-      { name: "Reverse hyper on a flat bench", dose: "2 × 12" },
+      { name: "Knee raises on the roman chair", dose: "2 × 10", load: "kneeRaise" },
+      { name: "Slow straight-knee calf raise, leg press or a step", dose: "2 × 12 a side", load: "calf" },
+      { name: "Reverse hyper on a flat bench", dose: "2 × 12", load: "reverseHyper" },
     ],
     note: "For the reverse hyper, lie face down with your hips at the end of the bench and raise straight legs until they're level with the body, never higher.",
+  },
+  {
+    id: "JH",
+    tile: { big: "Jumps", sub: "at home" },
+    short: "Home jumps",
+    name: "Jumps at home",
+    kind: "jump",
+    when: "Saturday in BC",
+    time: "30 min",
+    items: [
+      { name: "Pogo hops", dose: "2 × 20", load: "pogo" },
+      { name: "Depth jumps, off a low step", dose: "2 × 5", load: "depth" },
+      { name: "Approach jumps", dose: "~10 min", load: "approach" },
+      { name: "Wall tibialis raise", dose: "2 × 20", load: "tib" },
+      { name: "Slow step-up, knee over toe", dose: "2 × 10 a leg", load: "stepUp" },
+      { name: "Hamstring bridge hold", dose: "2 × 30 s a side", load: "bridge" },
+    ],
+    note: "Jumps need dry ground and headroom. Without them, skip the jumps that day and keep the rest. The bridge hold stands in for the leg curl, and the tib raises and step-ups for the sled.",
+  },
+  {
+    id: "home",
+    tile: { big: "Home", sub: "pushups" },
+    cell: "pushups",
+    short: "Pushups and rows",
+    name: "Pushups, rows and curls",
+    kind: "bench",
+    when: "Thursday and Saturday in BC",
+    time: "20 min",
+    items: [
+      { name: "Pushups", dose: "3 sets, each stopped two short", load: "pushups" },
+      { name: "One-arm dumbbell row", dose: "2 × 15 a side", load: "oneArmRow" },
+      { name: "Dumbbell curl", dose: "2 × 12 a side", load: "dbCurl" },
+    ],
+    note: "Pushups stand in for the press. When all three sets pass 15, raise the feet or lower for three seconds. Fists or a handle spare the wrist if a flat hand hurts.",
   },
 ];
 
@@ -353,11 +899,19 @@ export interface Slot {
   minutes?: number;
 }
 
+/** The piece that names a day's tile or calendar cell: the one asked for, else the top of the ranking. */
+export function leadSlot(slots: Slot[], lead?: PieceId): Slot | undefined {
+  const ranked = [...slots].sort((a, b) => KIND_RANK[pieceById(a.id).kind] - KIND_RANK[pieceById(b.id).kind]);
+  return slots.find((s) => s.id === lead) ?? ranked[0];
+}
+
 export interface WeekDay {
   day: string;
   slots: Slot[];
   /** A line under the tile, for a session that can move. */
   note?: string;
+  /** A line for the day's card in the calendar. */
+  detail?: string;
   /** The piece that names the tile, where the usual ranking picks the wrong one. */
   lead?: PieceId;
 }
@@ -373,9 +927,18 @@ export interface WeekDay {
  * where it adds no day. No run of days is longer than three.
  */
 export const NORMAL_WEEK: WeekDay[] = [
-  { day: "Mon", slots: [{ id: "H" }] },
+  {
+    day: "Mon",
+    slots: [{ id: "H" }],
+    detail: "Fed. If Monday is gone, the heavy day moves to Tuesday and nothing else changes.",
+  },
   { day: "Tue", slots: [] },
-  { day: "Wed", slots: [{ id: "Z", minutes: 60 }], note: "any free weekday" },
+  {
+    day: "Wed",
+    slots: [{ id: "Z", minutes: 60 }],
+    note: "any free weekday",
+    detail: "This one floats to whichever weekday is free, and its minutes go on the weekend when none is.",
+  },
   { day: "Thu", slots: [{ id: "J2" }, { id: "B2" }, { id: "I" }] },
   { day: "Fri", slots: [] },
   { day: "Sat", slots: [{ id: "J" }, { id: "B3" }, { id: "Z", minutes: 20 }, { id: "knees" }], lead: "J" },
@@ -452,6 +1015,184 @@ export const SHORT_WEEKS: ShortWeek[] = [
   },
 ];
 
+/* ------------------------------------------------------------ the calendar */
+
+/**
+ * The block as dated days, asked for on December 15, 2026: "a calendar thingy
+ * like we have for the Last Stretch". The days are generated, not written out
+ * (`blockDays()` in `src/lib/nextBlockCalendar.ts`): a BC week through the
+ * flight home, then `NORMAL_WEEK` every week, with the intervals out of a
+ * deload week. It dates the template. It doesn't draw a weight for each day
+ * the way `data/last-stretch.csv` does, because nobody can call 25 weeks of
+ * lifts ahead; a day's card shows each lift's suggested weight, and its last
+ * logged sets once the block is under way.
+ *
+ * The phases were placed the same day from the rule this file already had,
+ * blocks of 4 to 5 weeks with a deload after each. The 23 weeks after BC tile
+ * only one way that ends on a deload: three blocks of 5 and one of 4. Each
+ * block's last Saturday carries its test. The owner hasn't been through the
+ * dates; they are his to move.
+ *
+ * A session can move inside its week by the rules above, so a day fills when
+ * anything is logged on it, and a day that passed empty reads as nothing
+ * logged, never as a miss.
+ */
+export const BLOCK_START = "2027-01-04";
+export const BLOCK_END = "2027-06-27";
+
+/** The flight home, about: the end of the BC row in `data/breaks.csv`. Move the two together. */
+export const BC_ENDS = "2027-01-15";
+
+export interface BlockPhase {
+  id: string;
+  label: string;
+  /** A Monday and a Sunday. */
+  start: string;
+  end: string;
+  blurb: string;
+  deload?: boolean;
+}
+
+const DELOAD_BLURB = "The same sessions, every weight 10–15% under last week's, and no intervals.";
+
+/** The line a deload day's card opens with. */
+export const DELOAD_NOTE = `Deload week. ${DELOAD_BLURB}`;
+
+export const BLOCK_PHASES: BlockPhase[] = [
+  {
+    id: "bc",
+    label: "In BC",
+    start: "2027-01-04",
+    end: "2027-01-17",
+    blurb: "One gym day a week, with the bike and one 25 lb dumbbell at the house. The flight home is about Jan 15, and the weekend after it is the first normal one.",
+  },
+  {
+    id: "block-1",
+    label: "Block 1",
+    start: "2027-01-18",
+    end: "2027-02-21",
+    blurb: "The full week and the cut start together. Every lift opens at its suggested weight and climbs by its own rule. The first run-walk is Sunday Feb 7.",
+  },
+  { id: "deload-1", label: "Deload", start: "2027-02-22", end: "2027-02-28", blurb: DELOAD_BLURB, deload: true },
+  {
+    id: "block-2",
+    label: "Block 2",
+    start: "2027-03-01",
+    end: "2027-04-04",
+    blurb: "The cut should end about when this block does: 175–178 on the scale or the abs showing, then back to 2,800.",
+  },
+  { id: "deload-2", label: "Deload", start: "2027-04-05", end: "2027-04-11", blurb: DELOAD_BLURB, deload: true },
+  {
+    id: "block-3",
+    label: "Block 3",
+    start: "2027-04-12",
+    end: "2027-05-16",
+    blurb: "Fed at 2,800 if the cut ended on time, which is when the press and the chest should move most.",
+  },
+  { id: "deload-3", label: "Deload", start: "2027-05-17", end: "2027-05-23", blurb: DELOAD_BLURB, deload: true },
+  {
+    id: "block-4",
+    label: "Block 4",
+    start: "2027-05-24",
+    end: "2027-06-20",
+    blurb: "Four weeks. Jun 1 is the cut's limit, and the run-walk reaches 30 minutes unbroken by the end.",
+  },
+  {
+    id: "deload-4",
+    label: "Deload",
+    start: "2027-06-21",
+    end: "2027-06-27",
+    blurb: `${DELOAD_BLURB} The block's last week: the half marathon build starts on Jun 28.`,
+    deload: true,
+  },
+];
+
+/**
+ * A week in BC: the gym on Monday and the house on every other day, with a
+ * bike and one 25 lb dumbbell there. It is the shape `data/last-stretch.csv`
+ * gives the last days of December, less the daily routine, which stopped on
+ * January 3. Monday stands for whichever day the gym is open to him: Section
+ * 11 lists it as a question he hasn't answered.
+ */
+export const BC_WEEK: WeekDay[] = [
+  {
+    day: "Mon",
+    slots: [{ id: "H" }],
+    detail: "The week's gym day in BC. The heavy day as written, plus two more sets of incline press on a second tool, 8 to 12 reps, and lateral raises, 2 × 12 to 15, since nothing else this week has a machine. The trap bar is 240, or the nearest load under it on that gym's bar. If the gym day lands on another day, swap the two.",
+  },
+  {
+    day: "Tue",
+    slots: [{ id: "Z", minutes: 20 }],
+    detail: "At the house, the day after the heavy day. A very easy ride, or a walk if the back or the legs ask for one.",
+  },
+  { day: "Wed", slots: [{ id: "Z", minutes: 20 }], detail: "At the house. An easy ride." },
+  {
+    day: "Thu",
+    slots: [{ id: "J2" }, { id: "home" }, { id: "I" }],
+    detail: "At the house. The jumps need dry ground and headroom. The intervals are the week's one hard ride, 4 × 2 minutes with 3 easy between, a few hours after the jumps if the day allows.",
+  },
+  { day: "Fri", slots: [{ id: "Z", minutes: 20 }], detail: "At the house. An easy ride." },
+  {
+    day: "Sat",
+    slots: [{ id: "JH" }, { id: "home" }, { id: "Z", minutes: 20 }],
+    lead: "JH",
+    detail: "At the house. Jumps first, then the pushups, rows and curls. The ride is easy, a few hours later if the day allows.",
+  },
+  {
+    day: "Sun",
+    slots: [{ id: "Z", minutes: 50 }],
+    detail: "At the house. The week's long ride, slow enough to talk in full sentences.",
+  },
+];
+
+/** Days that differ from their week's template. */
+export const DAY_OVERRIDES: Record<string, { slots?: Slot[]; note?: string }> = {
+  [BC_ENDS]: {
+    slots: [],
+    note: "The flight home, about. If the trip runs longer, the BC week carries on until it ends.",
+  },
+};
+
+/** One easy run-walk a week from here, inside Sunday's Zone 2. */
+export const RUN_WALK_FROM = "2027-02-07";
+export const RUN_WALK_NOTE =
+  "The run-walk goes first and counts toward the hour: 1 minute running and 2 walking, for 20 minutes to start, and a few minutes longer each week at most.";
+
+const BLOCK_TEST = "Block test: three standing jumps on film, then a max set of pullups";
+const BLOCK_TEST_NOTE =
+  "Film the three standing jumps first, from the side in slow motion, before the pogo hops. The max set of pullups takes the place of the paused press session's 2 × 5.";
+
+/** The dates worth a star. */
+export const MILESTONES: Record<string, { what: string; note?: string }> = {
+  "2027-01-04": { what: "The next block starts, in BC" },
+  "2027-01-18": {
+    what: "The full week and the cut start",
+    note: "2,400 kcal with protein at 180, about a pound a week, until the scale reads 175–178.",
+  },
+  "2027-02-07": { what: "The first run-walk" },
+  "2027-02-20": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
+  "2027-04-03": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
+  "2027-05-15": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
+  "2027-06-01": { what: "The cut's limit", note: "Back to 2,800 from today if the cut is still running." },
+  "2027-06-19": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
+  "2027-06-27": {
+    what: "The block ends",
+    note: "The half marathon build starts tomorrow: sixteen weeks to Oct 17.",
+  },
+};
+
+/** One day of the block, as `blockDays()` generates it. */
+export interface BlockDay {
+  date: string;
+  /** A `BLOCK_PHASES` id. */
+  phase: string;
+  deload: boolean;
+  slots: Slot[];
+  lead?: PieceId;
+  note?: string;
+  milestone?: string;
+}
+
 export type GoalState = "open" | "done" | "climbing" | "new";
 
 export const GOALS: { name: string; target: string; plan: string; state: GoalState }[] = [
@@ -506,7 +1247,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Dunk",
     target: "touch 6–8 in over the rim",
-    plan: "You're 6 ft 4, could nearly graze one in before August, and just about palm the ball. The approach jumps reach for a spot on the gym wall, air time on slow-motion film tracks the jump every four weeks, and a hoop, when one is near, is the test. The cut and the jumps both move it.",
+    plan: "You're 6 ft 4, could nearly graze one in before August, and just about palm the ball. The approach jumps reach for a spot on the gym wall, air time on slow-motion film tracks the jump at each block's end, and a hoop, when one is near, is the test. The cut and the jumps both move it.",
     state: "new",
   },
   {
@@ -517,7 +1258,8 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   },
 ];
 
-export const CALENDAR: { when: string; what: string; detail: string; travel?: boolean }[] = [
+/** The dates around the block, the weeks before it and the build after it included. The days themselves are the calendar's. */
+export const KEY_DATES: { when: string; what: string; detail: string; travel?: boolean }[] = [
   {
     when: "Nov 5 – 20",
     what: "The last stretch, as drawn",
@@ -561,14 +1303,14 @@ export const CALENDAR: { when: string; what: string; detail: string; travel?: bo
     detail: "Home. The four fixed sessions and the floating one, and 2,400 kcal with protein at 180, which works out to about a pound a week.",
   },
   {
-    when: "February",
+    when: "Sun Feb 7",
     what: "The first run-walk",
-    detail: "One a week on a weekend, 20 minutes to start.",
+    detail: "One a week, on Sunday, 20 minutes to start.",
   },
   {
-    when: "After BC – Jun 27",
-    what: "Blocks of 4–5 weeks",
-    detail: "A deload after each. Each block ends with a max set of pullups and three standing jumps on slow-motion film, for air time. The jump gets tested at a hoop whenever one is near.",
+    when: "Jan 18 – Jun 27",
+    what: "Four blocks, a deload after each",
+    detail: "The deload weeks start Feb 22, Apr 5, May 17 and Jun 21. Each block's last Saturday takes three standing jumps on slow-motion film, for air time, and a max set of pullups. The jump gets tested at a hoop whenever one is near.",
   },
   {
     when: "About early April",
@@ -579,56 +1321,6 @@ export const CALENDAR: { when: string; what: string; detail: string; travel?: bo
     when: "Jun 28 – Oct 17",
     what: "Half marathon build",
     detail: "Sixteen weeks to the TCS Toronto Waterfront half, planned in June. Outside this block.",
-  },
-];
-
-export const STARTING_WEIGHTS: { group: string; rows: { name: string; start: string; then: string }[] }[] = [
-  {
-    group: "Heavy full body",
-    rows: [
-      { name: "Incline press, top set", start: `Found on Dec 21, on whichever tool is free: sets of 5, a step up each time, until one leaves two reps. First guesses: ${pressWeight("top", "bar")} on the bar, ${pressWeight("top", "machine")} on the machine, ${pressWeight("top", "dumbbell")} a hand`, then: "A step up when it reaches 7 clean reps on the bar, or 8 on the machine or dumbbells; a step down after two heavy days under 5" },
-      { name: "Incline press, back-offs", start: "The weight of Thursday's first press on that tool", then: "Follows it" },
-      { name: "Bulgarian split squat", start: "Where December leaves it: 50 a hand on Dec 14, with 55 and 60 on the two trial days if they go. About 60 a hand for 6 a leg matches the Smith's 225 × 5, give or take 10: 40 × 6 on Nov 7 felt like that day's 175", then: "+5 a hand when both sets of 6 are clean on both legs" },
-      { name: "Leg press", start: "Found on the trial days, Dec 21 and Dec 29: the weight where 8 leaves three reps", then: "More weight when both sets reach 8 with two reps left" },
-      { name: "Pullups, dips", start: "2 × 5 and 1 × 10, bodyweight", then: "Hold" },
-      { name: "Trap bar", start: "240 × 5 after 150 × 5, no belt, last. The 45, the 35 and the 10 a side", then: "It doesn't. If the back flags at 240 or under, it comes out" },
-    ],
-  },
-  {
-    group: "Chest days",
-    rows: [
-      { name: "Incline press 3 × 8 to 10", start: `First guesses: ${PRESS_START.bar} on the bar, from 145 × 8 × 3 flat on Nov 8 and 15, taken about a fifth down; ${PRESS_START.machine} on the machine and ${PRESS_START.dumbbell} a hand, with nothing logged behind them. Settle each where 8 leaves two reps, on Dec 21, 23 and 29`, then: "Its own count on each tool: a step up when all three sets reach 10, then back to 8s" },
-      { name: "Incline press, second tool, 2 × 8 to 12", start: `First guesses: ${pressWeight("second", "bar")} on the bar, ${pressWeight("second", "machine")} on the machine, ${pressWeight("second", "dumbbell")} a hand`, then: "A step up when both sets reach 12" },
-      { name: "Paused incline press 3 × 8 to 12", start: `First guesses: ${pressWeight("paused", "bar")} on the bar, ${pressWeight("paused", "machine")} on the machine, ${pressWeight("paused", "dumbbell")} a hand. Settle where a first set of 12 leaves a rep or two`, then: "Its own count on each tool: a step up when all three sets reach 12, then back to 8s" },
-      { name: "Cable fly", start: "17.5 a hand, a guess from 22.5 a hand for 7 on Nov 15", then: "19 a hand, then 20.5, when both sets reach 15" },
-      { name: "Cable row", start: "120, since 150 × 5 was at failure on Nov 19", then: "The next pin when both sets reach 12" },
-      { name: "Dumbbell lateral raise", start: "10 a hand", then: "The next dumbbell when both sets reach 15" },
-      { name: "Triceps pushdown", start: "Where 12 leaves 2 reps", then: "A step when both sets reach 15" },
-      { name: "Bayesian cable curl", start: "20.5 a side, since 25.5 went 8 and 7 on Nov 15. The incline dumbbell stand-in starts at 20 a hand", then: "22.5 a side when both sets reach 15" },
-      { name: "Reverse curl and wrist curl", start: "Not until the right wrist isn't sore. Then light, where 15 leaves 3 reps", then: "A step when both sets reach 15" },
-      { name: "Seated Y raise", start: "20", then: "Hold" },
-    ],
-  },
-  {
-    group: "Jumps",
-    rows: [
-      { name: "Pogos, depth and approach jumps", start: "Bodyweight, the same box as now", then: "Hold" },
-      { name: "Weighted jumps", start: "20 a hand", then: "Hold" },
-      { name: "Lying leg curl", start: "The last clean heavy-lower weight in December", then: "Hold" },
-    ],
-  },
-  {
-    group: "Joint blocks and cardio",
-    rows: [
-      { name: "Backwards sled or treadmill", start: "Steady steps for 5 min", then: "Hold" },
-      { name: "Wall tibialis raise", start: "Bodyweight, heels a foot out", then: "Heels further out at 20, then one leg" },
-      { name: "Slow step-up", start: "Bodyweight, a low step", then: "A higher step, then dumbbells" },
-      { name: "Knee raises", start: "Bodyweight", then: "Slower, then a light dumbbell between the feet" },
-      { name: "Straight-knee calf raise", start: "Where 12 leaves 2 reps", then: "A step when both sets reach 15" },
-      { name: "Reverse hyper", start: "Bodyweight", then: "A 2-second hold at level" },
-      { name: "Intervals", start: "The bike level where the fourth interval is barely held", then: "A level up when the fourth is comfortable" },
-      { name: "Run-walk, from February", start: "1 min running, 2 walking, for 20 min", then: "Longer runs between the walks, to 30 min unbroken by June" },
-    ],
   },
 ];
 
@@ -653,7 +1345,7 @@ export const HYPERMOBILITY: string[] = [
   "A fly stops at the first real stretch, a lateral raise at shoulder height and a pushdown short of lockout. A wrist curl never bends the wrist back past straight.",
   "On the leg press the hips stay on the pad and the knees never lock.",
   "Heavy bag with wraps and gloves, punching through the bag, never into the air. The rower only while the back is quiet.",
-  "Deloads every 4–5 weeks from BC on: same sessions, weights down 10–15%, intervals out.",
+  "A deload after each block, in the weeks of Feb 22, Apr 5, May 17 and Jun 21: same sessions, weights down 10–15%, intervals out.",
   "The run-walk grows by a few minutes a week at most, and stops for a sore joint, not for hard breathing.",
 ];
 
@@ -664,5 +1356,5 @@ export const BEFORE: string[] = [
   "Weigh in on at least four mornings a week, and tape the waist at the navel once a week. Tape the chest at the nipple line once a month.",
   "Find where each tool starts on the incline press: one tool on each of Dec 21, Dec 23 and Dec 29, the Life Fitness press on a home day, at the weight where 8 leaves two reps.",
   "Ask the physio about the right wrist: pressing, gripping, and when forearm work can start.",
-  "Find the leg press weight on the two trial heavy days, Dec 21 and Dec 29.",
+  "Find the leg press weight on the two trial heavy days, Dec 21 and Dec 29: one set of 8 at 180, then 230 if that left more than three.",
 ];

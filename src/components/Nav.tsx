@@ -7,12 +7,14 @@ import { useEffect, useState } from "react";
 /*
  * Only the three pages in daily use, by request on November 10, 2026. History,
  * Foods, Training and Program still build and still answer at their URLs; they
- * are just not linked from anywhere.
+ * are just not linked from anywhere. The two plan pages took their years and
+ * swapped places on December 15, 2026, by request: the one still to come
+ * first.
  */
-const LINKS = [
+const LINKS: { href: string; label: string; year?: string }[] = [
   { href: "/", label: "Today" },
-  { href: "/last-stretch", label: "Last stretch" },
-  { href: "/next-block", label: "Next block" },
+  { href: "/next-block", label: "Next Block", year: "(2027)" },
+  { href: "/last-stretch", label: "Last Stretch", year: "(2026)" },
 ];
 
 function ThemeToggle() {
@@ -74,18 +76,18 @@ export function Nav() {
       <div className="mx-auto flex w-full max-w-5xl items-center gap-1 px-4 py-3 sm:px-6">
         <Link
           href="/"
-          className="mr-3 shrink-0 font-display text-xl font-bold uppercase tracking-wider text-white"
+          className="mr-1 shrink-0 font-display text-xl font-bold uppercase tracking-wider text-white sm:mr-3"
         >
           Health
         </Link>
 
-        {/* Five links no longer fit a narrow phone. Scrolling the strip keeps
-            every destination reachable without collapsing them behind a menu
-            that costs a tap to open — but a link sheared off mid-word reads as
-            a broken layout, not as "there is more this way", so the right edge
-            fades. Where the links already fit, the fade lands on empty space
-            and shows nothing. */}
-        <nav className="-mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 [mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {/* The three links fit a phone only because a plan page's year drops
+            under its name there; from the sm breakpoint it sits beside it.
+            Below about 370px they still run past the edge, so the strip
+            scrolls, and its right edge fades at that width alone: a link
+            sheared off mid-word reads as a broken layout, not as "there is
+            more this way". */}
+        <nav className="-mx-1 flex min-w-0 flex-1 items-stretch overflow-x-auto px-1 [scrollbar-width:none] max-[369px]:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] sm:gap-1 [&::-webkit-scrollbar]:hidden">
           {LINKS.map((l) => {
             const active = pathname === l.href;
             return (
@@ -93,15 +95,16 @@ export function Nav() {
                 key={l.href}
                 href={l.href}
                 aria-current={active ? "page" : undefined}
-                className="site-nav-link shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors"
+                className="site-nav-link flex shrink-0 flex-col items-center justify-center rounded-lg px-1.5 py-1 text-sm font-semibold leading-tight transition-colors sm:flex-row sm:gap-1 sm:px-3 sm:py-1.5 sm:leading-normal"
               >
-                {l.label}
+                <span>{l.label}</span>
+                {l.year && <span className="text-[11px] opacity-80 sm:text-sm sm:opacity-100">{l.year}</span>}
               </Link>
             );
           })}
         </nav>
 
-        <div className="ml-2 shrink-0">
+        <div className="ml-1 shrink-0 sm:ml-2">
           <ThemeToggle />
         </div>
       </div>
