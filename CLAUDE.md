@@ -398,8 +398,11 @@ for every lift went in that day (below), and the page took the name Next Block
 (2027). Its look — a hardwood court, a navy scoreboard, orange for the
 heavy day — was picked from four samples on November 4, 2026 and lives in
 `globals.css` under `.arena`, scoped to that page; plain labels, no sports puns,
-by request. The scoreboard and progress bars read the log through
-`goalTracks()`, the same figures `/last-stretch` shows; the calendar's ticks and
+by request. The progress bars read the log through
+`goalTracks()`, the same figures `/last-stretch` shows; the header's three
+tiles (a countdown to January 4 and the trap bar and squat top sets) came out
+on December 15, 2026, when the owner judged them no longer applicable, so
+don't put them back unasked; the calendar's ticks and
 the last-sets line under each lift read it too. `data/last-stretch.csv`
 schedules through January 3 and this page's calendar from January 4.
 

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Barlow, Big_Shoulders } from "next/font/google";
 import {
   BEFORE,
-  BLOCK_START,
   CUT,
   GOALS,
   HYPERMOBILITY,
@@ -50,8 +49,9 @@ import { blockPhases, latestLoads } from "@/lib/nextBlockCalendar";
  *
  * The look — a hardwood court and a navy scoreboard — was picked on November
  * 4, 2026 from four samples, and lives in globals.css under `.arena`. The
- * scoreboard and the progress bars read the log through `goalTracks()`, so
- * they show the same figures `/last-stretch` does. A day in the week opens to
+ * progress bars read the log through `goalTracks()`, so they show the same
+ * figures `/last-stretch` does. The header's three tiles, a countdown and the
+ * trap bar and squat top sets, came out on December 15, 2026, by request. A day in the week opens to
  * its sessions, asked for on November 29, 2026: each tile is the `<summary>`
  * of a `<details>`, and the seven share a name so one closes when another
  * opens. Reference material sits in closed `<details>` too. Both work without
@@ -62,14 +62,6 @@ export const metadata = { title: "Next Block (2027) · Health" };
 
 const display = Big_Shoulders({ subsets: ["latin"], variable: "--font-arena-display" });
 const body = Barlow({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-arena-body" });
-
-const START_DAY = BLOCK_START;
-/** January 4 to June 27, 2027. */
-const BLOCK_WEEKS = 25;
-
-function daysBetween(from: string, to: string): number {
-  return Math.round((Date.parse(`${to}T12:00:00`) - Date.parse(`${from}T12:00:00`)) / 86_400_000);
-}
 
 const TILE: Record<PieceKind, string> = {
   heavy: "arena-tile-heavy",
@@ -256,16 +248,6 @@ function Bar({ track }: { track: GoalTrack }) {
   );
 }
 
-function Stat({ label, value, under }: { label: string; value: string; under: string }) {
-  return (
-    <div className="flex min-w-0 flex-col items-center rounded-lg bg-[var(--arena-navy-deep)] px-2 py-2 text-center md:min-w-24 md:px-3">
-      <span className="arena-eyebrow arena-stat-label text-[color:var(--arena-on-navy-2)]">{label}</span>
-      <span className="arena-display tnum text-4xl text-[color:var(--arena-orange-bright)]">{value}</span>
-      <span className="arena-eyebrow arena-stat-label text-[color:var(--arena-on-navy-2)]">{under}</span>
-    </div>
-  );
-}
-
 function Heading({ children, sub }: { children: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <div className="space-y-1">
@@ -305,11 +287,6 @@ export default function NextBlockPage() {
         ? { weight: best.weightLbs, reps: best.reps }
         : undefined,
   };
-  const track = (id: string) => tracks.find((t) => t.id === id);
-  const trap = track("deadlift");
-  const squat = track("squat");
-  const toStart = daysBetween(today, START_DAY);
-  const week = Math.max(1, Math.min(BLOCK_WEEKS, Math.floor(-toStart / 7) + 1));
   const latest = latestLoads(workouts);
   const phases = blockPhases(readSessions(), workouts, today);
 
@@ -319,7 +296,7 @@ export default function NextBlockPage() {
     <div
       className={`${display.variable} ${body.variable} arena arena-court -mx-4 -mt-6 space-y-10 px-4 pb-10 pt-6 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:p-8`}
     >
-      <header className="arena-scoreboard flex flex-col gap-5 p-5 sm:p-6 md:flex-row md:items-center md:justify-between">
+      <header className="arena-scoreboard p-5 sm:p-6">
         <div className="space-y-1">
           <p className="arena-eyebrow text-[color:var(--arena-orange-bright)]">Jan 4 – Jun 27, 2027</p>
           <h1 className="arena-display text-6xl sm:text-7xl">
@@ -330,15 +307,6 @@ export default function NextBlockPage() {
             week holds the strength, the chest gets three sessions with arms and shoulders on two
             of them, and the jumps get two. Every lift has a suggested weight from your log.
           </p>
-        </div>
-        <div className="grid grid-cols-3 gap-2 md:flex">
-          {toStart > 0 ? (
-            <Stat label="Starts Jan 4" value={`${toStart}`} under={toStart === 1 ? "day away" : "days away"} />
-          ) : (
-            <Stat label="Week" value={`${week}`} under={`of ${BLOCK_WEEKS}`} />
-          )}
-          {trap && <Stat label="Trap bar × 5" value={`${trap.current ?? "–"}`} under={`of ${trap.target}`} />}
-          {squat && <Stat label="Squat × 5" value={`${squat.current ?? "–"}`} under={`of ${squat.target}`} />}
         </div>
       </header>
 
