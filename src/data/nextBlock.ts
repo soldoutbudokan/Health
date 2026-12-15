@@ -662,7 +662,7 @@ export const BEFORE: string[] = [
   "Resting heart rate on waking, a full 60-second count at the wrist, when you can. None has been logged since Sep 5.",
   "Zone 2 starts in BC in December, on the bike there: 20 easy minutes on most days and a longer ride on Sunday.",
   "Weigh in on at least four mornings a week, and tape the waist at the navel once a week. Tape the chest at the nipple line once a month.",
-  "Find where each tool starts on the incline press: one tool on each of Dec 21, Dec 23 and Dec 29, at the weight where 8 leaves two reps.",
+  "Find where each tool starts on the incline press: one tool on each of Dec 21, Dec 23 and Dec 29, the Life Fitness press on a home day, at the weight where 8 leaves two reps.",
   "Ask the physio about the right wrist: pressing, gripping, and when forearm work can start.",
   "Find the leg press weight on the two trial heavy days, Dec 21 and Dec 29.",
 ];
