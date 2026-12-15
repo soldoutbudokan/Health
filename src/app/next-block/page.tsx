@@ -33,8 +33,8 @@ import { goalTracks, trapBarRampFor, type GoalTrack, type RampStep } from "@/lib
  * The next block, rendered from `src/data/nextBlock.ts`: what a week is made
  * of from January 4, 2027, and the rules for moving the pieces when the
  * week doesn't go to plan. It describes a template, not dates — the dated
- * heavy days that close the last two goals stay on `/last-stretch`, the one
- * page that schedules.
+ * days, the trial heavy days and BC among them, stay on `/last-stretch`, the
+ * one page that schedules.
  *
  * The look — a hardwood court and a navy scoreboard — was picked on November
  * 4, 2026 from four samples, and lives in globals.css under `.arena`. The
@@ -51,7 +51,7 @@ export const metadata = { title: "The Next Block · Health" };
 const display = Big_Shoulders({ subsets: ["latin"], variable: "--font-arena-display" });
 const body = Barlow({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-arena-body" });
 
-const TEST_DAY = "2026-12-15";
+const START_DAY = "2027-01-04";
 
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T12:00:00`) - Date.parse(`${from}T12:00:00`)) / 86_400_000);
@@ -92,31 +92,36 @@ function Chips({ slots }: { slots: Slot[] }) {
 /** What the heavy day's panel reads from the log and the plate table. */
 interface HeavyExtras {
   ramp?: RampStep[];
-  rampNoFives?: RampStep[];
   best?: { weight: number; reps: number };
 }
 
-function TrapBarRamp({ heavy }: { heavy: HeavyExtras }) {
+/**
+ * The trap bar's set on the heavy day: one warmup and one easy set of 5 at
+ * 240, last and beltless, by the owner's call on December 14, 2026. Until
+ * then this card was the ramp to 300 × 3.
+ */
+function TrapBarLast({ heavy }: { heavy: HeavyExtras }) {
   if (!heavy.ramp) return null;
   return (
     <section className="arena-panel grid gap-5 p-5 md:col-span-2 md:grid-cols-2">
       <div className="space-y-4">
         <div className="space-y-1">
           <p className="arena-eyebrow text-[color:var(--arena-orange-text)]">
-            Heavy day · eleven warmup reps, then one try
+            Heavy day · one warmup set, then one easy set
           </p>
-          <h3 className="arena-display text-3xl">The trap bar ramp</h3>
+          <h3 className="arena-display text-3xl">The trap bar, last</h3>
         </div>
-        <Ramp title="With the 5s on the rack" steps={heavy.ramp} />
-        {heavy.rampNoFives && <Ramp title="No 5s that day" steps={heavy.rampNoFives} />}
+        <Ramp title="No belt" steps={heavy.ramp} />
         <p className="text-sm leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-          The ramp is beltless, and the belt goes on for the top set. A minute after the first
-          two, 2&ndash;3 after the double, 4&ndash;5 after the single. The bar takes one 45, one
-          35, one 25 and one 10 a side, and a 5 when the 5s are there, so 300 is all five on.
-          Without the 5s, 290 &times; 4 is the same work as 300 &times; 3.
+          Capped at 240 since Dec 14, to keep the movement without chasing the number. Two or
+          three minutes after the warmup set, then five easy reps. The bar takes one 45, one 35,
+          one 25 and one 10 a side, so 240 is the 45, the 35 and the 10. With no belt the breath
+          goes into the belly. Stop at the first rep that changes shape, and leave the bar alone
+          on a day the back isn&apos;t quiet. The checklist beside this still sets the feet and
+          the brace; only the weight is easy.
         </p>
       </div>
-      <TrapBarSetup setup={{ top: 300, best: heavy.best }} />
+      <TrapBarSetup setup={{ top: 240, best: heavy.best }} />
     </section>
   );
 }
@@ -128,7 +133,7 @@ function DayPanel({ day, heavy }: { day: WeekDay; heavy: HeavyExtras }) {
       {day.slots.map((slot) => (
         <Fragment key={slot.id}>
           <SessionCard piece={pieceById(slot.id)} wide={slot.id === "H"} minutes={slot.minutes} />
-          {slot.id === "H" && <TrapBarRamp heavy={heavy} />}
+          {slot.id === "H" && <TrapBarLast heavy={heavy} />}
         </Fragment>
       ))}
     </div>
@@ -319,8 +324,7 @@ export default function NextBlockPage() {
   ]);
   const best = bestWeight(workouts, "Trap bar deadlift", 5);
   const heavy: HeavyExtras = {
-    ramp: trapBarRampFor(300, 3),
-    rampNoFives: trapBarRampFor(290, 4),
+    ramp: trapBarRampFor(240, 5),
     best:
       best?.weightLbs !== undefined && best.reps !== undefined
         ? { weight: best.weightLbs, reps: best.reps }
@@ -330,7 +334,7 @@ export default function NextBlockPage() {
   const trap = track("deadlift");
   const squat = track("squat");
   const bench = track("bench");
-  const toTest = daysBetween(today, TEST_DAY);
+  const toStart = daysBetween(today, START_DAY);
 
   const lookup = Array.from({ length: 17 }, (_, i) => 130 + i * 5);
   const otherGoals = GOALS.filter((g) => g.state === "new");
@@ -345,13 +349,13 @@ export default function NextBlockPage() {
           <h1 className="arena-display text-6xl sm:text-7xl">The Next Block</h1>
           <p className="max-w-md pt-1 text-sm text-[color:var(--arena-on-navy-2)]">
             Cardio comes first in this block: the heart rate, the cut and the run. One heavy day a
-            week holds the strength, the bench rides on three sessions, and the jumps get two.
-            Starting weights get real numbers before Jan 4.
+            week holds the strength, the chest gets three sessions with arms and shoulders on two
+            of them, and the jumps get two. Starting weights get real numbers before Jan 4.
           </p>
         </div>
         <div className="grid grid-cols-3 gap-2 md:flex">
-          {toTest >= 0 ? (
-            <Stat label="Dec 15 goal" value={toTest === 0 ? "Today" : `${toTest}`} under={toTest === 0 ? "Dec 15" : "days away"} />
+          {toStart > 0 ? (
+            <Stat label="Starts Jan 4" value={`${toStart}`} under={toStart === 1 ? "day away" : "days away"} />
           ) : (
             bench && <Stat label="Bench × 5" value={`${bench.current ?? "–"}`} under={`of ${bench.target}`} />
           )}
@@ -361,7 +365,7 @@ export default function NextBlockPage() {
       </header>
 
       <section className="space-y-4">
-        <Heading sub="Four fixed sessions and one that floats. The heavy day is Monday, when the machines are free, and bench volume follows on Thursday. The weekend is fasted, so it gets the jumps and the cardio, with a light paused bench after Saturday's jumps. No run of days is longer than three.">
+        <Heading sub="Four fixed sessions and one that floats. The heavy day is Monday, when the machines are free, and chest and arms follows on Thursday. The weekend is fasted, so it gets the jumps and the cardio, with a paused press and arms after Saturday's jumps. No run of days is longer than three.">
           A normal week
         </Heading>
         <div className="arena-lines relative overflow-hidden rounded-md p-3 sm:p-4">
@@ -389,11 +393,11 @@ export default function NextBlockPage() {
           </p>
           <p>
             If Monday is gone, the heavy day moves to Tuesday and nothing else changes. If it
-            can&apos;t go until Wednesday or later, bench volume takes the light bench&apos;s place
-            after Saturday&apos;s jumps, and the intervals and short jumps sit that week out.
+            can&apos;t go until Wednesday or later, chest and arms takes the paused press&apos;s
+            place after Saturday&apos;s jumps, and the intervals and short jumps sit that week out.
           </p>
           <p>
-            T is the bench top set, worked out from the best 155 set on Dec 23 or Dec 31. Until
+            T is the bench top set, worked out from the best 155 set on Dec 23 or Dec 29. Until
             then the bench numbers are drawn for T = {EXAMPLE_T}, with what to load when the
             bench is taken.
           </p>
@@ -519,7 +523,8 @@ export default function NextBlockPage() {
         <Reference title="Bench, three ways">
           <div className="space-y-4 text-sm">
             <p className="max-w-prose leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-              When the bench is taken, the whole bench slot moves to one stand-in for the day,
+              For chest size the bar, the machine and dumbbells count the same, so the wrist and
+              the queue decide. When the bench is taken, the whole bench slot moves to one stand-in for the day,
               with the same sets. The Life Fitness lying chest press, with the handles on the top
               of their three notches for the flat press and the incline alike, is 90% of the bar
               rounded down to the pin: it went 150 × 5 on Sep 17 and 150 × 6 on Nov 12,
@@ -589,7 +594,8 @@ export default function NextBlockPage() {
         <Reference title="Starting weights">
           <div className="space-y-4 text-sm">
             <p className="max-w-prose leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-              Formulas now, numbers after Mexico. Anything marked hold stays put because it serves
+              Formulas and first guesses now; T gets its number from December&apos;s 155 sets.
+              Anything marked hold stays put because it serves
               a goal without being one. A deload takes everything with a weight down 10–15%.
             </p>
             {STARTING_WEIGHTS.map((g) => (

@@ -283,6 +283,9 @@ const TRAP_BAR_RAMPS: Record<number, [weight: number, reps: number][]> = {
   290: [[150, 5], [200, 3], [240, 2], [270, 1]],
   295: [[150, 5], [200, 3], [245, 2], [275, 1]],
   300: [[150, 5], [210, 3], [250, 2], [280, 1]],
+  // The capped set from December 14, 2026: one warmup, then 240. No stretch row
+  // reads it, since the trial days are `full-body`; `/next-block` does.
+  240: [[150, 5]],
 };
 
 /**
@@ -311,7 +314,8 @@ function perSide(weight: number): string | undefined {
 
 /**
  * The ramp to a top set, with the plates for every step. Shared with the next
- * block's heavy day, whose top set is a triple with no back-off.
+ * block's heavy day, whose one set is 240 × 5 after a single warmup, with no
+ * back-off. Until December 14, 2026 that day took a triple at 300.
  */
 export function trapBarRampFor(top: number, topReps: number, backoff?: number): RampStep[] | undefined {
   const warmups = TRAP_BAR_RAMPS[top];

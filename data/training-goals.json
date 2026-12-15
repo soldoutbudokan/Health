@@ -11,8 +11,8 @@
       "baseline": 260,
       "target": 300,
       "unit": "lbs",
-      "status": "on-track",
-      "note": "About 2 lbs a week gets there. The two heavy-day sets are the most important sets of the week."
+      "status": "achieved",
+      "note": "300 × 5 on December 14, 2026. The lower back felt strained again that evening, so from here it is one easy set of 5 at 240, last on the heavy day, by choice."
     },
     {
       "id": "squat",
@@ -23,8 +23,8 @@
       "baseline": 185,
       "target": 225,
       "unit": "lbs",
-      "status": "on-track",
-      "note": "Same 2 lbs a week as the deadlift."
+      "status": "achieved",
+      "note": "225 × 5 on December 9, 2026, its last set: the Smith squat is retired to spare the spine, and the Bulgarian split squat has its slot."
     },
     {
       "id": "bench",

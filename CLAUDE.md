@@ -253,7 +253,8 @@ heavy lower's card lists eleven warmup reps with the plates a side on the 60 lb
 bar: 5 near half, 3 near 70%, 2 near 83%, a single near 93%, then one try at the
 top set and the back-off. It is `TRAP_BAR_RAMPS` in `src/lib/lastStretch.ts`,
 one row per top weight (290, 295 and 300). A weight with no row shows no ramp; add
-the row. Light days and the BC row get none.
+the row. Light days and the BC row get none. The 240 row, one warmup at 150, is
+the next block's capped set and shows only on `/next-block`.
 
 **The bar takes one of each plate a side.** Given by the owner on November 28,
 2026: one 45, one 35, one 25 and one 10, sometimes a 5, and a pair of 2.5s he
@@ -390,19 +391,19 @@ heavy day — was picked from four samples on November 4, 2026 and lives in
 `globals.css` under `.arena`, scoped to that page; plain labels, no sports puns,
 by request. The scoreboard and progress bars read the log through
 `goalTracks()`, the same figures `/last-stretch` shows; nothing else on the page
-does, and it carries no dates beyond its own calendar list. The dated heavy days that close the last two goals stay in
+does, and it carries no dates beyond its own calendar list. The dated days stay in
 `data/last-stretch.csv`, which is still the one file that schedules.
 
 The rules that matter when asked what to do: five sessions a week at most, two
 of them on the weekend; one heavy full-body day on a weekday, fed, never on the
-fasted weekend; the day after it is Zone 2 or rest; a day between bench days;
+fasted weekend; the day after it is Zone 2 or rest; a day between chest days;
 jumps first and never the day after intervals or the heavy day; no run of days
-longer than three. The trap bar takes a set of 3 every week, and its set of 5 is
-tested once, on the last heavy day in June. The heavy day is Monday, when the
-machines are free, bench volume is Thursday, the weekend is jumps and cardio
-with a light paused bench after Saturday's jumps, and one Zone 2 session floats
-to whichever weekday is free; in a week the weekdays can't carry bench volume it
-takes the light bench's place on Saturday, never Sunday.
+longer than three. The trap bar is one easy set of 5 at 240, last on the heavy
+day (below). The heavy day is Monday, when the machines are free, the chest and
+arms day is Thursday, the weekend is jumps and cardio with a paused press and
+arms after Saturday's jumps, and one Zone 2 session floats to whichever weekday
+is free; in a week the weekdays can't carry the chest and arms day it takes the
+paused press's place on Saturday, never Sunday.
 Audited again on November 9, 2026: a cut at 2,400 kcal runs from January
 18 until the scale reaches 175–178, about early April at the pound a week it
 works out to and the end of May at the latest (a calorie span in
@@ -419,11 +420,14 @@ heart rate, the cut and the run outrank the lifts, and a stalled bench doesn't
 end the cut. He asked for three bench days in a row and was talked out of it,
 since the day after the heavy day takes no bench, and he turned down a Monday,
 Wednesday, Friday bench because it made four days running. The light paused
-bench sits after Saturday's jumps, where it adds no day to the week.
+bench, the paused press since December 14, sits after Saturday's jumps, where
+it adds no day to the week.
 
 **The bench, and what stands in for it.** The top set is T for up to 7 clean
-reps, 5 lb up at seven, then 2 × 5 at T − 15; the volume day keeps its own
-count, 3 × 8 to 10; the light day is 3 × 5 paused at T − 25. Every bench line
+reps, 5 lb up at seven, then 2 × 8 to 10 at T − 30; Thursday's press keeps its
+own count, 3 × 8 to 10; Saturday's is paused, 3 × 8 to 12 from T − 40, with its
+own count too. Until December 14 the back-offs were 2 × 5 at T − 15 and the
+paused day 3 × 5 at T − 25. Every bench line
 prints two stand-ins with a weight, because the bench is often taken: the Life
 Fitness lying chest press with its handles on the top of three notches, for
 the flat press and the incline alike (90% of the bar, rounded down to the pin) and
@@ -436,9 +440,39 @@ his spine. The Bulgarian split squat takes its slot on the heavy day, 2 × 6 a
 leg and climbing; about 60 a hand is the same work, an estimate from his log
 with 10 either way on it (Section 11). Don't put the Smith back.
 
-**The heavy day's card carries the trap bar ramp**, to 300 × 3 and to 290 × 4
-for a day the 5s are gone, with the setup checklist: `trapBarRampFor()` and
-`TrapBarSetup`, the same pieces `/last-stretch` uses.
+**The trap bar is capped at 240.** The owner's call on December 14, 2026, the
+day it closed at 300 × 5 and his lower back felt strained again: too
+injury-prone to carry into a year of dunking and a half marathon. One easy set
+of 5, no belt, last on the heavy day, after 150 × 5. No weekly triple, no ramp
+and no June test. It stops at the first rep that changes shape, stays out when
+the back isn't quiet, and comes out for good if the back flags at 240 or under.
+The split squat carries the legs, and a leg press, 2 × 8, is on trial from
+December 21; he asked for it over a hip thrust and was told it does little for
+the jump. Don't step the 240 or put a heavy pull back.
+
+**The heavy day's card carries the trap bar's warmup and its set**, 150 × 5 and
+240 × 5 with the plates a side, and the setup checklist: `trapBarRampFor(240, 5)`
+and `TrapBarSetup`, the same pieces `/last-stretch` uses. Until December 14 it
+was the ramp to 300 × 3.
+
+**The upper-body goal is a bigger chest, not 225.** The owner's word on
+December 14, 2026: he'd neglected his upper body all year. The bench days are
+chest days, about 14 hard sets a week: one heavy top set on Monday that keeps
+score, every other chest set at 8 to 12 and a rep or two short, on the bar, the
+machine or dumbbells, which count the same for size. The cable fly and the
+Bayesian curl came back, a lateral raise went in, and the raise, pushdown and
+curl run two sets on Thursday and on Saturday. He put forearm work in against
+the advice to wait for the physio: a reverse curl and a wrist curl that start
+once the right wrist isn't sore. He kept the cut against the caution that a
+pound a week is about where muscle gain is predicted to stop. Both are his
+calls. 225 × 5 stays a far marker.
+
+**Proposed on December 14 and not agreed:** a short trunk routine, a second
+and third weekly run before July, drop jumps and trap bar jumps on Saturday, a
+cable external rotation and a suitcase carry. Section 11 lists them. None is on
+the page; don't add one unasked. Two things he did settle: the jump is tracked
+by air time from slow-motion film, and the race is the TCS Toronto Waterfront
+half marathon, October 17, 2027 if the half keeps its Sunday.
 
 **A day in the week opens to its sessions.** Asked for on November 29, 2026.
 Each tile on `/next-block` is the `<summary>` of a `<details>`, and the seven
