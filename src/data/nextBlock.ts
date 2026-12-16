@@ -400,7 +400,7 @@ export const LOADS: Record<LoadId, Load> = {
     start: "By feel",
     tail: ", no level logged yet",
     from: "No bike level, speed or heart rate is in the log. The first session finds the level where each interval's last minute allows only a few words.",
-    then: "Longer by the month, 4 × 2 min in January, 4 × 3 in February and 4 × 4 from March, and a level up when the fourth interval is comfortable",
+    then: "4 × 3 min in January and 4 × 4 from February, then a level up whenever the fourth interval is comfortable",
     log: ["Bike intervals", "Intervals"],
   },
   zone2: {
@@ -408,18 +408,18 @@ export const LOADS: Record<LoadId, Load> = {
     name: "Zone 2",
     start: "By feel",
     tail: ", no level logged yet",
-    from: "Nothing in the log gives a bike level or a treadmill speed. On the treadmill, about 3 mph at 10% is a first guess: slow it or speed it until you can talk in full sentences and no more.",
+    from: "Nothing in the log gives a bike level or a treadmill speed. On the treadmill, 3.5 to 4 mph at 10 to 12% is a first try: speed it up until you can talk in full sentences and no more.",
     then: "More resistance or speed as the same effort gets easier. Sunday's grows by the block: 60 min, then 75, then 90",
     log: ["Zone 2", "Bike", "Elliptical", "Treadmill"],
   },
   runWalk: {
     group: "Joint blocks and cardio",
-    name: "Run-walk, from Feb 7",
+    name: "Easy run, from Feb 7",
     start: "An easy jog",
     tail: ", slow enough to talk",
-    from: "No running is in the log, so the pace is whatever leaves you able to talk in full sentences. Feb 7 is 1 minute running and 2 walking, 7 times.",
-    then: "By the Sunday ladder on the calendar, to 30 min unbroken on Jun 20. A Sunday that wasn't comfortable repeats, and the rest slide a week",
-    log: ["Run-walk"],
+    from: "No running is in the log, so the pace is whatever leaves you able to talk in full sentences. Feb 7 is 20 minutes, unbroken if it comes easily, with a walk break if it doesn't.",
+    then: "By the Sunday ladder on the calendar: 30 min unbroken on Feb 21 and an hour by Jun 6. A Sunday that left a shin, Achilles or knee sore repeats, and the rest slide a week",
+    log: ["Run", "Easy run", "Run-walk"],
   },
   backSled: {
     group: "Joint blocks and cardio",
@@ -859,11 +859,11 @@ export const PIECES: Piece[] = [
     when: "After chest and arms",
     time: "25–35 min",
     items: [
-      { name: "Bike, hard enough for only a few words", dose: "4 × 2 min to start, 4 × 4 from March", load: "intervals" },
+      { name: "Bike, hard enough for only a few words", dose: "4 × 3 min in January, 4 × 4 from February", load: "intervals" },
       { name: "Easy between", dose: "3 min", anim: "bike" },
     ],
     stepped: "intervals",
-    note: "4 × 2 minutes in January, 4 × 3 in February and 4 × 4 from March; a day on the calendar prints its own. A session whose last interval fell apart repeats its length the next week. Sled pushes, heavy bag rounds or the rower can stand in, and basketball will once you're playing again.",
+    note: "4 × 3 minutes in January and 4 × 4 from February; a day on the calendar prints its own. A session whose last interval fell apart repeats its length the next week. Sled pushes, heavy bag rounds or the rower can stand in, and basketball will once you're playing again.",
   },
   {
     id: "Z",
@@ -875,12 +875,12 @@ export const PIECES: Piece[] = [
     time: "20–90 min a go",
     items: [
       { name: "Bike or elliptical", dose: "first choice", load: "zone2" },
-      { name: "Treadmill", dose: "~10% incline, about 3 mph to start", anim: "treadmill" },
+      { name: "Treadmill", dose: "10 to 12% incline, as fast as still lets you talk: try 3.5 to 4 mph", anim: "treadmill" },
       { name: "Sled", dose: "when it's free", anim: "sled" },
-      { name: "Easy run-walk, from Feb 7", dose: "one a week, first thing on Sunday", load: "runWalk" },
+      { name: "Easy run, from Feb 7", dose: "one a week, first thing on Sunday", load: "runWalk" },
     ],
     stepped: "runWalk",
-    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the rest rides on the weekend. Sunday's is the one that grows: 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3, which with the intervals makes about three and a half hours a week, as much as the research clears without a cost to strength or size. The jump is what pays first when cardio piles up, and a cut runs deeper, so Wednesday's and Saturday's hold. In BC the bike goes every day but the gym day, about three easy hours a week. The run-walk counts toward Sunday's total and goes first.",
+    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the rest rides on the weekend. Sunday's is the one that grows: 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3, which with the intervals makes about three and a half hours a week, as much as the research clears without a cost to strength or size. The jump is what pays first when cardio piles up, and a cut runs deeper, so Wednesday's and Saturday's hold. In BC the bike goes every day but the gym day, about three easy hours a week. The run counts toward Sunday's total and goes first.",
   },
   {
     id: "knees",
@@ -1125,7 +1125,7 @@ const DELOAD_BLURB = "The same sessions, every weight 10–15% under last week's
 export const DELOAD_NOTE = `Deload week. ${DELOAD_BLURB}`;
 
 /** What a deload week's heading says: the test sits on its Saturday, on rested legs. */
-const DELOAD_PHASE = `${DELOAD_BLURB} Sunday's Zone 2 is 60 minutes and the run-walk steps back. Saturday takes the block's test, on rested legs.`;
+const DELOAD_PHASE = `${DELOAD_BLURB} Sunday's Zone 2 is 60 minutes and the run steps back. Saturday takes the block's test, on rested legs.`;
 
 export const BLOCK_PHASES: BlockPhase[] = [
   {
@@ -1133,14 +1133,14 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "In BC",
     start: "2027-01-04",
     end: "2027-01-17",
-    blurb: "One gym day a week, with the bike and one 25 lb dumbbell at the house. Easy rides are 30 minutes, Sunday Jan 10 is 60, and the intervals are 4 × 2 minutes. The flight home is about Jan 15, and the weekend after it is the first normal one.",
+    blurb: "One gym day a week, with the bike and one 25 lb dumbbell at the house. Easy rides are 30 minutes, Sunday Jan 10 is 60, and the intervals are 4 × 3 minutes. The flight home is about Jan 15, and the weekend after it is the first normal one.",
   },
   {
     id: "block-1",
     label: "Block 1",
     start: "2027-01-18",
     end: "2027-02-21",
-    blurb: "The full week and the cut start together. Every lift opens at its suggested weight and climbs by its own rule. The intervals are 4 × 2 minutes in January and 4 × 3 in February, Sunday's Zone 2 is 60 minutes, and the run-walk starts on Feb 7 at a minute running and 2 walking.",
+    blurb: "The full week and the cut start together. Every lift opens at its suggested weight and climbs by its own rule. The intervals are 4 × 3 minutes in January and 4 × 4 from February, Sunday's Zone 2 is 60 minutes, and the run starts on Feb 7 at 20 minutes and reaches 30 unbroken on Feb 21.",
   },
   { id: "deload-1", label: "Deload", start: "2027-02-22", end: "2027-02-28", blurb: DELOAD_PHASE, deload: true },
   {
@@ -1148,7 +1148,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "Block 2",
     start: "2027-03-01",
     end: "2027-04-04",
-    blurb: "The intervals go to 4 × 4 minutes and Sunday's Zone 2 to 75. The run-walk climbs from 2-minute runs to 4. The cut should end about when this block does: 175–178 on the scale or the abs showing, then back to 2,800.",
+    blurb: "The intervals stay at 4 × 4 minutes and go up in level, and Sunday's Zone 2 goes to 75. The run climbs from 30 minutes to 40. The cut should end about when this block does: 175–178 on the scale or the abs showing, then back to 2,800.",
     sunday: 75,
   },
   { id: "deload-2", label: "Deload", start: "2027-04-05", end: "2027-04-11", blurb: DELOAD_PHASE, deload: true },
@@ -1157,7 +1157,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "Block 3",
     start: "2027-04-12",
     end: "2027-05-16",
-    blurb: "Sunday's Zone 2 goes to 90 minutes, and the run-walk climbs from 5-minute runs to 10. Fed at 2,800 if the cut ended on time, which is when the press and the chest should move most.",
+    blurb: "Sunday's Zone 2 goes to 90 minutes, and the run climbs from 45 minutes to 55. Fed at 2,800 if the cut ended on time, which is when the press and the chest should move most.",
     sunday: 90,
   },
   { id: "deload-3", label: "Deload", start: "2027-05-17", end: "2027-05-23", blurb: DELOAD_PHASE, deload: true },
@@ -1166,7 +1166,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "Block 4",
     start: "2027-05-24",
     end: "2027-06-20",
-    blurb: "Four weeks. Sunday stays at 90 minutes, and the run-walk goes 15, 20 and 25 minutes, then 30 unbroken on Jun 20. Jun 1 is the cut's limit.",
+    blurb: "Four weeks. Sunday stays at 90 minutes, and the run reaches an hour on Jun 6 and holds it. Jun 1 is the cut's limit.",
     sunday: 90,
   },
   {
@@ -1252,9 +1252,8 @@ export const DAY_OVERRIDES: Record<string, { slots?: Slot[]; note?: string }> = 
  * deepens the cut.
  */
 export const INTERVAL_STEPS: { from: string; dose: string }[] = [
-  { from: BLOCK_START, dose: "4 × 2 min" },
-  { from: "2027-02-01", dose: "4 × 3 min" },
-  { from: "2027-03-01", dose: "4 × 4 min" },
+  { from: BLOCK_START, dose: "4 × 3 min" },
+  { from: "2027-02-01", dose: "4 × 4 min" },
 ];
 
 /** The intervals' length on a date. */
@@ -1266,39 +1265,44 @@ export function intervalDose(date: string): string {
 export const RUN_WALK_FROM = "2027-02-07";
 
 /**
- * The run-walk, one row a Sunday from `RUN_WALK_FROM`: the line where every
- * Sunday goes well, to 30 minutes unbroken on June 20. `run` is the minutes
- * spent running, which never rise by more than a quarter in a week. The
- * fourth, tenth, sixteenth and last rows are deload Sundays and step back.
- * One that wasn't comfortable repeats, and the rows after it slide a week.
+ * The Sunday run, one row a Sunday from `RUN_WALK_FROM`: the line where every
+ * Sunday goes well. Redrawn December 16, 2026, when the owner called the first
+ * ladder, a minute at a time to 30 unbroken on June 20, far too slow: he could
+ * run 30 minutes now. So it opens at 20 minutes, reaches 30 unbroken on
+ * February 21 and an hour on June 6, 5 minutes a step. `run` is the minutes
+ * spent running. The fourth, tenth, sixteenth and last rows are deload
+ * Sundays and step back. He was told the lungs are ahead of the shins,
+ * Achilles and knees, which twice-weekly jumps already load, so a sore joint
+ * repeats the row and the rows after it slide a week. The name is from the
+ * first ladder.
  */
 export const RUN_WALK: { dose: string; run: number }[] = [
-  { dose: "1 min running, 2 walking, 7 times", run: 7 },
-  { dose: "1 min running, 2 walking, 8 times", run: 8 },
-  { dose: "90 s running, 2 min walking, 6 times", run: 9 },
-  { dose: "1 min running, 2 walking, 7 times", run: 7 },
-  { dose: "2 min running, 2 walking, 5 times", run: 10 },
-  { dose: "2 min running, 2 walking, 6 times", run: 12 },
-  { dose: "3 min running, 2 walking, 5 times", run: 15 },
-  { dose: "3 min running, 2 walking, 6 times", run: 18 },
-  { dose: "4 min running, 2 walking, 5 times", run: 20 },
-  { dose: "3 min running, 2 walking, 4 times", run: 12 },
-  { dose: "5 min running, 2 walking, 4 times", run: 20 },
-  { dose: "6 min running, 2 walking, 4 times", run: 24 },
-  { dose: "8 min running, 2 walking, 3 times", run: 24 },
-  { dose: "9 min running, 2 walking, 3 times", run: 27 },
-  { dose: "10 min running, 2 walking, 3 times", run: 30 },
-  { dose: "8 min running, 2 walking, twice", run: 16 },
-  { dose: "15 min running, 2 walking, twice", run: 30 },
-  { dose: "20 min running, 2 walking, then 10 running", run: 30 },
-  { dose: "25 min running, 2 walking, then 5 running", run: 30 },
+  { dose: "20 min running, easy, with a walk break if you need one", run: 20 },
+  { dose: "25 min running, unbroken", run: 25 },
   { dose: "30 min running, unbroken", run: 30 },
   { dose: "20 min running, easy", run: 20 },
+  { dose: "30 min running, unbroken", run: 30 },
+  { dose: "35 min running, unbroken", run: 35 },
+  { dose: "35 min running, unbroken", run: 35 },
+  { dose: "40 min running, unbroken", run: 40 },
+  { dose: "40 min running, unbroken", run: 40 },
+  { dose: "25 min running, easy", run: 25 },
+  { dose: "45 min running, unbroken", run: 45 },
+  { dose: "45 min running, unbroken", run: 45 },
+  { dose: "50 min running, unbroken", run: 50 },
+  { dose: "50 min running, unbroken", run: 50 },
+  { dose: "55 min running, unbroken", run: 55 },
+  { dose: "30 min running, easy", run: 30 },
+  { dose: "55 min running, unbroken", run: 55 },
+  { dose: "60 min running, unbroken", run: 60 },
+  { dose: "60 min running, unbroken", run: 60 },
+  { dose: "60 min running, unbroken", run: 60 },
+  { dose: "40 min running, easy", run: 40 },
 ];
 
 /** The line a run-walk Sunday's card carries. */
 export const runWalkNote = (dose: string, minutes: number) =>
-  `The run-walk goes first and counts toward the ${minutes} minutes: ${dose}. If last Sunday's wasn't comfortable, repeat it and let the rest slide a week.`;
+  `The run goes first and counts toward the ${minutes} minutes: ${dose}. If last Sunday's left a joint sore, repeat it and let the rest slide a week.`;
 
 /** How the block goes up, for the panel above the calendar. Each lift's own rule is on its card. */
 export const PROGRESSION: { what: string; rule: string }[] = [
@@ -1316,7 +1320,7 @@ export const PROGRESSION: { what: string; rule: string }[] = [
   },
   {
     what: "Cardio",
-    rule: "This is what the calendar dates. The intervals are 4 × 2 minutes in January, 4 × 3 in February and 4 × 4 from March, with a level up when the fourth is comfortable. Sunday's Zone 2 is 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3. The run-walk has a step for every Sunday from Feb 7, to 30 minutes unbroken on Jun 20.",
+    rule: "This is what the calendar dates. The intervals are 4 × 3 minutes in January and 4 × 4 from February, with a level up when the fourth is comfortable. Sunday's Zone 2 is 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3. The run has a step for every Sunday from Feb 7: 30 minutes unbroken on Feb 21 and an hour by Jun 6.",
   },
   {
     what: "Jumps",
@@ -1328,7 +1332,7 @@ export const PROGRESSION: { what: string; rule: string }[] = [
   },
   {
     what: "A bad day",
-    rule: "A set that wasn't clean repeats its weight next time. A run-walk that wasn't comfortable repeats, and the Sundays after it slide a week.",
+    rule: "A set that wasn't clean repeats its weight next time. A run that left a joint sore repeats, and the Sundays after it slide a week.",
   },
   {
     what: "Deload weeks",
@@ -1347,7 +1351,7 @@ export const MILESTONES: Record<string, { what: string; note?: string }> = {
     what: "The full week and the cut start",
     note: "2,400 kcal with protein at 180, about a pound a week, until the scale reads 175–178.",
   },
-  "2027-02-07": { what: "The first run-walk" },
+  "2027-02-07": { what: "The first run" },
   "2027-02-27": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
   "2027-04-10": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
   "2027-05-22": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
@@ -1431,7 +1435,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Half marathon",
     target: "October 2027",
-    plan: "The TCS Toronto Waterfront half, on Oct 17 if it keeps its Sunday. One easy run-walk a week from February, inside the Zone 2 hours. The 16-week build starts Jun 28, after this block, with the jumps down to one session.",
+    plan: "The TCS Toronto Waterfront half, on Oct 17 if it keeps its Sunday. One easy run a week from February, inside the Zone 2 hours, to an hour by June. The 16-week build starts Jun 28, after this block, with the jumps down to one session.",
     state: "new",
   },
 ];
@@ -1482,8 +1486,8 @@ export const KEY_DATES: { when: string; what: string; detail: string; travel?: b
   },
   {
     when: "Sun Feb 7",
-    what: "The first run-walk",
-    detail: "One a week, first thing on Sunday: a minute running and 2 walking, 7 times. The calendar has every Sunday's step, to 30 minutes unbroken on Jun 20.",
+    what: "The first run",
+    detail: "One a week, first thing on Sunday: 20 easy minutes. The calendar has every Sunday's step, to 30 minutes unbroken on Feb 21 and an hour by Jun 6.",
   },
   {
     when: "Jan 18 – Jun 27",
@@ -1524,7 +1528,7 @@ export const HYPERMOBILITY: string[] = [
   "On the leg press the hips stay on the pad and the knees never lock.",
   "Heavy bag with wraps and gloves, punching through the bag, never into the air. The rower only while the back is quiet.",
   "A deload after each block, in the weeks of Feb 22, Apr 5, May 17 and Jun 21: same sessions, weights down 10–15%, intervals out.",
-  "The run-walk grows by a quarter a week at most, and stops for a sore joint, not for hard breathing.",
+  "The run adds 5 minutes at most in a week, and stops for a sore shin, Achilles or knee, not for hard breathing: the lungs are ahead of the tendons.",
 ];
 
 export const BEFORE: string[] = [

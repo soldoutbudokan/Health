@@ -57,7 +57,7 @@ function slotName(slot: Slot): string {
   const p = pieceById(slot.id);
   const name = slot.minutes !== undefined ? `${p.name} ${slot.minutes} min` : p.name;
   // The run-walk rides inside Sunday's Zone 2; the intervals' dose is the session.
-  return slot.dose === undefined ? name : slot.id === "Z" ? `${name}, with the run-walk` : `${name} ${slot.dose}`;
+  return slot.dose === undefined ? name : slot.id === "Z" ? `${name}, with the run` : `${name} ${slot.dose}`;
 }
 
 function Cell({

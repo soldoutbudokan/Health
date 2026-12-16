@@ -558,6 +558,18 @@ deepens the cut; Wednesday's 60 and Saturday's 20 hold. The approach jumps'
 spot on the wall moves up once most of a session's jumps touch it. Don't write
 a weight a day into the calendar.
 
+**The cardio was redrawn faster on December 16, 2026.** The owner called the
+first plan "extremely conservative": he could run 30 minutes unbroken now,
+and that was the goal for June. He was right about the lungs and was told the
+limit is the shins, Achilles and knees, which the jumps already load. So
+`RUN_WALK` opens at 20 minutes on February 7, reaches 30 unbroken on February
+21 and an hour on June 6, 5 minutes a step, and a sore joint, not hard
+breathing, repeats a row. The intervals are 4 × 3 minutes in January and
+4 × 4 from February, and the treadmill line reads 10 to 12% at 3.5 to 4 mph,
+as fast as still lets him talk. The paragraph above gives the first ladder's
+figures. Sunday's Zone 2 totals didn't change, and the run still counts inside
+them.
+
 **The house in BC has no headroom.** Said by the owner on December 15, 2026.
 No approach or depth jump is done there: `BC_WEEK`'s Thursday lost the short
 jumps, `JH` keeps the pogo hop as its only jump, and the gym day opens with
