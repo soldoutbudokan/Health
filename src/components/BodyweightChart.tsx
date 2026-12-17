@@ -58,6 +58,11 @@ export function BodyweightChart({ points, today, height = 150 }: Props) {
   const yMax = hi + pad;
   const y = (v: number) => height - ((v - yMin) / (yMax - yMin)) * height;
 
+  // Y axis: round-number ticks inside the padded domain, at most about six.
+  const step = [0.5, 1, 2, 5, 10, 20].find((s) => (yMax - yMin) / s <= 6) ?? 50;
+  const ticks: number[] = [];
+  for (let v = Math.ceil(yMin / step) * step; v <= yMax; v += step) ticks.push(round(v, 1));
+
   const path = points
     .map((p, i) => `${i === 0 ? "M" : "L"}${x(p.date).toFixed(2)},${y(p.lbs).toFixed(2)}`)
     .join(" ");
@@ -76,7 +81,19 @@ export function BodyweightChart({ points, today, height = 150 }: Props) {
         </span>
       </figcaption>
 
-      <div className="relative" style={{ height }} onMouseLeave={() => setHover(null)}>
+      <div className="flex">
+      <div className="relative w-9 shrink-0" style={{ height }} aria-hidden="true">
+        {ticks.map((t) => (
+          <span
+            key={t}
+            className="tnum absolute right-1.5 -translate-y-1/2 text-[10px] text-muted"
+            style={{ top: `${(y(t) / height) * 100}%` }}
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+      <div className="relative flex-1" style={{ height }} onMouseLeave={() => setHover(null)}>
         <svg
           width="100%"
           height={height}
@@ -90,6 +107,20 @@ export function BodyweightChart({ points, today, height = 150 }: Props) {
               <rect x="0" y="0" width={W} height={height} />
             </clipPath>
           </defs>
+
+          {ticks.map((t) => (
+            <line
+              key={t}
+              x1="0"
+              x2={W}
+              y1={y(t)}
+              y2={y(t)}
+              stroke="var(--baseline)"
+              strokeOpacity="0.35"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
 
           <g clipPath={`url(#${clipId})`}>
             {points.length > 1 && (
@@ -140,8 +171,9 @@ export function BodyweightChart({ points, today, height = 150 }: Props) {
           </button>
         ))}
       </div>
+      </div>
 
-      <div className="mt-2 flex justify-between text-[10px] text-muted">
+      <div className="mt-2 flex justify-between pl-9 text-[10px] text-muted">
         <span>{formatDay(windowStart, today)}</span>
         <span>{formatDay(today, today)}</span>
       </div>
