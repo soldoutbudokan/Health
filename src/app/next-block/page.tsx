@@ -434,7 +434,7 @@ export default function NextBlockPage() {
         <div className="space-y-2 text-sm font-semibold text-[color:var(--arena-ink-2)]">
           <p>
             Tap a day to open its sessions. Orange is the heavy day, navy is gym work, white is
-            cardio. About 2 hours 20 of Zone 2 a week to start, plus the intervals, with
+            cardio. No gym day runs past 70 minutes. About 2 hours of Zone 2 a week to start, plus the intervals, with
             Sunday&apos;s growing to 75 minutes in Block 2 and 90 from Block 3. Wednesday&apos;s
             Zone 2 floats to whichever weekday is free, and its minutes go on the weekend when
             none is.

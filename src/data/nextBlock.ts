@@ -621,7 +621,7 @@ export const PRESS_TOOLS: PressToolRow[] = [
   },
 ];
 
-export type PressLineId = "top" | "backoff" | "first" | "second" | "paused";
+export type PressLineId = "top" | "backoff" | "first" | "paused";
 
 /** Every press line of the week, and how far it sits from `PRESS_START` on each tool. */
 export const PRESS_LINES: {
@@ -644,21 +644,14 @@ export const PRESS_LINES: {
     line: "Monday's back-offs",
     reps: "2 × 8 to 10",
     offset: { bar: 0, machine: 0, dumbbell: 0 },
-    then: "With Thursday's first press on that tool",
+    then: "With Thursday's press on that tool",
   },
   {
     id: "first",
-    line: "Thursday's first press",
+    line: "Thursday's press",
     reps: "3 × 8 to 10",
     offset: { bar: 0, machine: 0, dumbbell: 0 },
     then: "When all three sets reach 10, then back to 8s",
-  },
-  {
-    id: "second",
-    line: "Thursday's second press",
-    reps: "2 × 8 to 12",
-    offset: { bar: -15, machine: -10, dumbbell: -5 },
-    then: "When both sets reach 12",
   },
   {
     id: "paused",
@@ -721,24 +714,24 @@ export const PIECES: Piece[] = [
     name: "Heavy full body",
     kind: "heavy",
     when: "Monday, or the first free weekday after it, fed",
-    time: "~90 min with warmups",
+    time: "about 65 min with warmups",
     items: [
-      { name: "Bike or sled, then the shoulder warmup with band pull-aparts", dose: "10 min, easy", warmup: true, anim: "bike" },
+      { name: "Bike or sled, then the shoulder warmup with band pull-aparts", dose: "6 min, easy", warmup: true, anim: "bike" },
       {
         name: "Incline press, on the bar, the machine or dumbbells",
         dose: "A top set of 5 to 7, then 2 × 8 to 10 lighter",
         alts: pressAlts(
           (w, u, tool) => `*${w("top")}*${u} for 5 to ${tool === "bar" ? 7 : 8}, then 2 × 8 to 10 at *${w("backoff")}*`,
         ),
-        rule: pressRule("top", "The back-offs go up with Thursday's first press on that tool."),
+        rule: pressRule("top", "The back-offs go up with Thursday's press on that tool."),
       },
       { name: "Bulgarian split squat", dose: "2 × 6 a leg, climbing", load: "splitSquat" },
       { name: "Leg press, hips on the pad, knees short of lockout", dose: "2 × 8, with two or three reps left. On trial from Dec 21", load: "legPress" },
       { name: "Pullups", dose: "2 × 5", load: "pullups" },
-      { name: "Dips", dose: "1 × 10", load: "dips" },
+      { name: "Dips, straight after the first set of pullups", dose: "1 × 10", load: "dips" },
       { name: "Trap bar deadlift, no belt, last", dose: "150 × 5, then one easy set of 5 at 240", load: "trapBar" },
     ],
-    note: "The press goes first because it's the only lift here meant to climb, and this is the one day that is always fed. It is on an incline, like every press since Dec 15, on whichever of the three tools is free, and each tool keeps its own numbers. The top set is as many clean reps as go: seven on the bar, or eight on the machine or dumbbells, puts that tool up a step next time, and two heavy days under 5 bring it down one. The back-offs are sets of 8 to 10, for chest size. The split squat and the leg press carry the legs, with the Smith squat gone to spare the spine. The trap bar is capped at 240 since Dec 14, one easy set that keeps the movement: it stops at the first rep that changes shape, and stays out on a day the back isn't quiet.",
+    note: "Rest about 2 minutes after the press's top set, the split squats and the trap bar, and about 90 seconds after everything else, which keeps the day near 65 minutes; no session in the block runs past 70. The press goes first because it's the only lift here meant to climb, and this is the one day that is always fed. It is on an incline, like every press since Dec 15, on whichever of the three tools is free, and each tool keeps its own numbers. The top set is as many clean reps as go: seven on the bar, or eight on the machine or dumbbells, puts that tool up a step next time, and two heavy days under 5 bring it down one. The back-offs are sets of 8 to 10, for chest size. The split squat and the leg press carry the legs, with the Smith squat gone to spare the spine. The trap bar is capped at 240 since Dec 14, one easy set that keeps the movement: it stops at the first rep that changes shape, and stays out on a day the back isn't quiet.",
   },
   {
     id: "B2",
@@ -747,24 +740,18 @@ export const PIECES: Piece[] = [
     name: "Chest and arms",
     kind: "bench",
     when: "Thursday, or any weekday two or more days after the heavy day",
-    time: "65 min",
+    time: "about 35 min",
     items: [
-      { name: "Shoulder warmup with band pull-aparts", dose: "5 min", warmup: true, anim: "pullAparts" },
+      { name: "Shoulder warmup with band pull-aparts", dose: "3 min", warmup: true, anim: "pullAparts" },
       {
         name: "Incline press, on the bar, the machine or dumbbells",
         dose: "3 × 8 to 10",
         alts: pressAlts((w, u) => `3 × 8 to 10 at *${w("first")}*${u}`),
         rule: pressRule("first"),
       },
-      { name: "Pullups", dose: "2 × 5", load: "pullups" },
-      {
-        name: "Incline press again, on a second tool",
-        dose: "2 × 8 to 12",
-        alts: pressAlts((w, u) => `2 × 8 to 12 at *${w("second")}*${u}`, false),
-        rule: pressRule("second"),
-      },
-      { name: "Cable row", dose: "2 × 8 to 12", load: "row" },
       { name: "Cable fly, to the first real stretch", dose: "2 × 12 to 15", load: "fly" },
+      { name: "Cable row", dose: "2 × 8 to 12", load: "row" },
+      { name: "Seated Y raise", dose: "2 × 5", load: "yRaise" },
       { name: "Dumbbell lateral raise, to shoulder height", dose: "2 × 10 to 15", load: "lateral" },
       { name: "Cable triceps pushdown, short of lockout", dose: "2 × 10 to 15", load: "pushdown" },
       {
@@ -782,9 +769,8 @@ export const PIECES: Piece[] = [
         ],
       },
       { name: "Reverse curl with dumbbells, once the right wrist isn't sore", dose: "2 × 12 to 15", load: "reverseCurl" },
-      { name: "Seated Y raise", dose: "2 × 5", load: "yRaise" },
     ],
-    note: "Both presses are on an incline, the second on a different tool from the first, so two of the three stay in practice. The 3 × 8 keeps its own count on each tool: when all three sets reach 10, go up a step and back to 8s. Every lift after it stops a rep or two short and steps up when both sets reach the top of its range. The fly, the raise, the pushdown, the curl and the forearm work are here for size, asked for on Dec 14: run them back to back to keep the session near an hour, and they are the first to go on a short day. The pullups and row keep pulling close to pressing, which keeps a hypermobile shoulder centred.",
+    note: "About 35 minutes, so the short jumps before it and the intervals after it fit inside 70. The press is the only lift here that rests a full 2 minutes; when all three sets reach 10, that tool goes up a step and back to 8s. After the fly, the rest runs in pairs, back and forth with about a minute between rounds: the row with the Y raise, the lateral raise with the pushdown, the curl with the reverse curl. Each stops a rep or two short and steps up when both sets reach the top of its range. The second press and the pullups came out on Dec 17 to make the time: the chest still gets about 11 hard sets a week, and Monday and Saturday keep the pullups.",
   },
   {
     id: "B3",
@@ -794,9 +780,8 @@ export const PIECES: Piece[] = [
     name: "Paused press and arms",
     kind: "bench",
     when: "Saturday, after the jumps",
-    time: "40 min",
+    time: "about 25 min",
     items: [
-      { name: "Shoulder warmup with band pull-aparts", dose: "5 min", warmup: true, anim: "pullAparts" },
       { name: "Deep pushup hold", dose: "2 × 15–20 s", warmup: true, anim: "pushupHold" },
       {
         name: "Paused incline press, 1 s at the bottom, on any of the three",
@@ -815,7 +800,7 @@ export const PIECES: Piece[] = [
         load: "wristCurl",
       },
     ],
-    note: "Blades pinned, on an incline. The press stops for a second at the bottom; the chest doesn't sink to meet it. Three sets that stop a rep or two short, on the bar, the machine or dumbbells, which count the same for size. It keeps its own count on each tool: a step up when all three sets reach 12, then back to 8s. In a week the weekdays couldn't carry the chest and arms day, that takes this slot.",
+    note: "The jumps have you warm, so it opens with the pushup hold. After the press, the rest runs in pairs with about a minute between rounds: pullups with the row, the lateral raise with the pushdown, the curl with the wrist curl. About 25 minutes. Blades pinned, on an incline. The press stops for a second at the bottom; the chest doesn't sink to meet it. Three sets that stop a rep or two short, on the bar, the machine or dumbbells, which count the same for size. It keeps its own count on each tool: a step up when all three sets reach 12, then back to 8s. In a week the weekdays couldn't carry the chest and arms day, that takes this slot.",
   },
   {
     id: "J",
@@ -826,7 +811,7 @@ export const PIECES: Piece[] = [
     when: "Saturday",
     time: "30 min",
     items: [
-      { name: "Bike or sled", dose: "5–10 min, easy", warmup: true, anim: "bike" },
+      { name: "Bike or sled", dose: "5 min, easy", warmup: true, anim: "bike" },
       { name: "Pogo hops", dose: "2 × 20", load: "pogo" },
       { name: "Depth jumps", dose: "2 × 5", load: "depth" },
       { name: "Approach jumps, one foot and two, at the same high mark each week", dose: "~10 min", load: "approach" },
@@ -843,9 +828,9 @@ export const PIECES: Piece[] = [
     name: "Short jumps",
     kind: "jump",
     when: "Before chest and arms",
-    time: "10 min",
+    time: "8 min",
     items: [
-      { name: "Easy bike", dose: "5 min", warmup: true, anim: "bike" },
+      { name: "Easy bike", dose: "3 min", warmup: true, anim: "bike" },
       { name: "Approach jumps at the same high mark", dose: "3 × 3", load: "approach" },
     ],
     note: "The week's second jump session, two days from Saturday's. It goes when the chest and arms day goes.",
@@ -857,7 +842,7 @@ export const PIECES: Piece[] = [
     name: "Intervals",
     kind: "cardio",
     when: "After chest and arms",
-    time: "25–35 min",
+    time: "21–25 min",
     items: [
       { name: "Bike, hard enough for only a few words", dose: "4 × 3 min in January, 4 × 4 from February", load: "intervals" },
       { name: "Easy between", dose: "3 min", anim: "bike" },
@@ -871,8 +856,8 @@ export const PIECES: Piece[] = [
     short: "Zone 2",
     name: "Zone 2",
     kind: "cardio",
-    when: "Anywhere, about 2 hours 20 a week to start",
-    time: "20–90 min a go",
+    when: "Its own day, about 2 hours a week to start",
+    time: "60–90 min a go",
     items: [
       { name: "Bike or elliptical", dose: "first choice", load: "zone2" },
       { name: "Treadmill", dose: "10 to 12% incline, as fast as still lets you talk: try 3.5 to 4 mph", anim: "treadmill" },
@@ -880,7 +865,7 @@ export const PIECES: Piece[] = [
       { name: "Easy run, from Feb 7", dose: "one a week, first thing on Sunday", load: "runWalk" },
     ],
     stepped: "runWalk",
-    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the rest rides on the weekend. Sunday's is the one that grows: 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3, which with the intervals makes about three and a half hours a week, as much as the research clears without a cost to strength or size. The jump is what pays first when cardio piles up, and a cut runs deeper, so Wednesday's and Saturday's hold. In BC the bike goes every day but the gym day, about three easy hours a week. The run counts toward Sunday's total and goes first.",
+    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the other is Sunday's. Sunday's is the one that grows: 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3, which with the intervals makes about three hours a week. The jump is what pays first when cardio piles up, and a cut runs deeper, so Wednesday's holds. Saturday's 20 minutes came out on Dec 17, when every gym day was cut to fit 70 minutes. In BC the bike goes every day but the gym day, about three easy hours a week. The run counts toward Sunday's total and goes first.",
   },
   {
     id: "knees",
@@ -1004,11 +989,15 @@ export const NORMAL_WEEK: WeekDay[] = [
   },
   { day: "Thu", slots: [{ id: "J2" }, { id: "B2" }, { id: "I" }] },
   { day: "Fri", slots: [] },
-  { day: "Sat", slots: [{ id: "J" }, { id: "B3" }, { id: "Z", minutes: 20 }, { id: "knees" }], lead: "J" },
+  { day: "Sat", slots: [{ id: "J" }, { id: "B3" }, { id: "knees" }], lead: "J" },
   { day: "Sun", slots: [{ id: "Z", minutes: 60 }, { id: "hips" }] },
 ];
 
 export const RULES: { rule: string; detail: string }[] = [
+  {
+    rule: "No gym session runs past 70 minutes.",
+    detail: "Monday is about 65, Thursday about 68 with its jumps and intervals, Saturday about 67. Rests are about 2 minutes on the heavy sets and 90 seconds or less on the rest, and the arm and shoulder work runs in pairs. A day that is running long drops its last pair. Sunday's easy cardio is the one long session.",
+  },
   {
     rule: "Five sessions a week at most.",
     detail: "Saturday and Sunday are two of them, for the jumps and the cardio. No run of days is longer than three.",
@@ -1031,7 +1020,7 @@ export const RULES: { rule: string; detail: string }[] = [
   },
   {
     rule: "Cardio and the joint blocks ride along.",
-    detail: "Zone 2 and the two joint blocks attach to any session. One Zone 2 go floats to whichever weekday is free, and goes on the weekend when none is.",
+    detail: "Zone 2 has its own days, Sunday and one weekday that floats to whichever is free. The joint blocks attach to a session with room for them.",
   },
 ];
 
@@ -1051,29 +1040,29 @@ export const SHORT_WEEKS: ShortWeek[] = [
   {
     free: "3",
     weekdays: [[{ id: "H" }], [{ id: "Z", minutes: 60 }], [{ id: "J2" }, { id: "B2" }, { id: "I" }]],
-    saturday: [{ id: "J" }, { id: "B3" }, { id: "Z", minutes: 20 }, { id: "knees" }],
+    saturday: [{ id: "J" }, { id: "B3" }, { id: "knees" }],
     sunday: [{ id: "Z", minutes: 60 }, { id: "hips" }],
     note: "The normal week.",
   },
   {
     free: "2",
     weekdays: [[{ id: "H" }], [{ id: "J2" }, { id: "B2" }, { id: "I" }]],
-    saturday: [{ id: "J" }, { id: "B3" }, { id: "Z", minutes: 20 }, { id: "knees" }],
+    saturday: [{ id: "J" }, { id: "B3" }, { id: "knees" }],
     sunday: [{ id: "Z", minutes: 75 }, { id: "hips" }],
     note: "If the two days are back to back, the second is Zone 2, and Saturday takes chest and arms in place of the paused press.",
   },
   {
     free: "1",
-    weekdays: [[{ id: "H" }, { id: "Z", minutes: 15 }]],
-    saturday: [{ id: "J" }, { id: "B2" }, { id: "knees" }],
-    sunday: [{ id: "Z", minutes: 75 }, { id: "hips" }],
+    weekdays: [[{ id: "H" }]],
+    saturday: [{ id: "J" }, { id: "B2" }],
+    sunday: [{ id: "Z", minutes: 75 }, { id: "hips" }, { id: "knees" }],
     note: "If that day is Friday, Saturday is Zone 2 and the knees block, Sunday opens with the jumps and then chest and arms, and the next heavy day waits for Tuesday.",
   },
   {
     free: "0",
     weekdays: [],
-    saturday: [{ id: "J" }, { id: "B2" }, { id: "knees" }],
-    sunday: [{ id: "Z", minutes: 75 }, { id: "hips" }],
+    saturday: [{ id: "J" }, { id: "B2" }],
+    sunday: [{ id: "Z", minutes: 75 }, { id: "hips" }, { id: "knees" }],
     note: "No heavy day. It goes on the first free weekday after.",
   },
 ];
@@ -1196,7 +1185,7 @@ export const BC_WEEK: WeekDay[] = [
   {
     day: "Mon",
     slots: [{ id: "H" }],
-    detail: "The week's gym day in BC. Approach jumps go first, 3 × 3, if that gym has the headroom the house doesn't. Then the heavy day as written, plus two more sets of incline press on a second tool, 8 to 12 reps, and lateral raises, 2 × 12 to 15, since nothing else this week has a machine. The trap bar is 240, or the nearest load under it on that gym's bar. If the gym day lands on another day, swap the two.",
+    detail: "The week's gym day in BC. Approach jumps go first, 3 × 3, if that gym has the headroom the house doesn't. Then the heavy day as written, with two more sets of incline press on a second tool, 8 to 12 reps, in place of the dips, and lateral raises, 2 × 12 to 15, since nothing else this week has a machine. That keeps it near 70 minutes. The trap bar is 240, or the nearest load under it on that gym's bar. If the gym day lands on another day, swap the two.",
   },
   {
     day: "Tue",
@@ -1411,7 +1400,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Chest, arms and shoulders",
     target: "bigger",
-    plan: "Three chest days a week, about 14 hard sets, every press on an incline at about 30°, on the bar, the machine or dumbbells alike, with a fly, curls, pushdowns and lateral raises, and forearm work once the right wrist isn't sore. Read it from a tape at the nipple line once a month, a photo in the same light, and the reps at a fixed weight on Thursday's first press. The cut slows it, so expect the most after the cut ends.",
+    plan: "Three chest days a week, about 11 hard sets, every press on an incline at about 30°, on the bar, the machine or dumbbells alike, with a fly, curls, pushdowns and lateral raises, and forearm work once the right wrist isn't sore. Read it from a tape at the nipple line once a month, a photo in the same light, and the reps at a fixed weight on Thursday's press. The cut slows it, so expect the most after the cut ends.",
     state: "new",
   },
   {

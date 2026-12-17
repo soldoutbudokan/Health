@@ -571,6 +571,21 @@ as fast as still lets him talk. The paragraph above gives the first ladder's
 figures. Sunday's Zone 2 totals didn't change, and the run still counts inside
 them.
 
+**No gym session runs past 70 minutes.** The owner's word on December 17,
+2026: the sessions were "absurdly long" (Monday about 90 minutes, Thursday
+and Saturday over 100 with everything stacked on them), rests can be shorter
+now that the lifts aren't chasing strength, and chest work could go if it was
+overkill. So Monday is about 65, with 2 minutes after the heavy sets and 90
+seconds elsewhere; Thursday is about 68, short jumps, a 35-minute chest and
+arms and the intervals, having lost its second press and its pullups; and
+Saturday is about 67, having lost its 20 minutes of Zone 2. The arm and
+shoulder work runs in pairs. The chest gets about 11 hard sets a week, down
+from 14, and Zone 2 starts at about 2 hours a week, so earlier paragraphs'
+"14" and "2 hours 20" are the old figures. In a short week the knees block
+moves to Sunday. Sunday's easy cardio still runs past 70 as its Zone 2 grows;
+he was asked whether the cap covers it. Don't stack a piece onto a gym day
+without adding up its minutes.
+
 **The house in BC has no headroom.** Said by the owner on December 15, 2026.
 No approach or depth jump is done there: `BC_WEEK`'s Thursday lost the short
 jumps, `JH` keeps the pogo hop as its only jump, and the gym day opens with
