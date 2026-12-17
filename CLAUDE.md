@@ -1,7 +1,7 @@
 # Working on this repo
 
 Two logs on one site: a daily calorie and protein tracker targeting **2,800 kcal**
-(**3,200** from November 11 to December 31, 2026) and **160–180 g protein**, and a lifting log run against a training program with a
+(**3,200** from November 11 to December 16, 2026) and **160–180 g protein**, and a lifting log run against a training program with a
 **December 31st, 2026** deadline.
 
 **You are the only thing that writes to the log.** The website is a read-only
@@ -84,8 +84,9 @@ Plenty of food names contain commas, so this matters.
 `data/goals.json` holds the targets. Edit it if asked; there's no UI for it.
 `calories` is the standing goal; `calorieSpans` holds dated exceptions, each a
 `start`, an `end` (both inclusive) and a `calories`, plus a `note` nothing reads.
-The first went in on November 11, 2026: 3,200 through December 31 for the
-deadlift, the extra 400 kcal meant as carbs, protein unchanged. Every day and
+The first went in on November 11, 2026: 3,200 for the deadlift, the extra 400 kcal meant as carbs, protein unchanged.
+It was to run through December 31; the owner ended it on December 16, the
+goal closed and recovered, so 2,800 grades from December 17. Every day and
 chart reads its own goal through `goalsOn()` in `src/lib/nutrition.ts`, and a
 week or a 7-day average the mean of its days' goals (`goalsOver()`), so a span
 grades its own dates and leaves the rest alone. Raise or lower the goal for a
