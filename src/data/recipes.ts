@@ -66,6 +66,15 @@ export const RECIPE_FOODS: Food[] = [
     tags: ["salad", "caesar", "chicken", "romaine", "croutons", "dressing", "meal prep", "dinner"],
   },
   {
+    id: "recipe-cacio-e-pepe",
+    name: "Cacio e Pepe",
+    source: "recipe",
+    per: "1 serving (1/2 recipe)",
+    macros: { calories: 880, protein: 31, carbs: 88, fat: 45, fiber: 4, sugar: 3, sodium: 1000 },
+    note: "Based on 2 servings: 225 g pipe rigate, 45 g olive oil, 20 g butter, 60 g pecorino and 37.5 g Parmesan. Calories and macros are the recipe's own estimate, which a check against the ingredients puts within 2%; the olive oil is the biggest lever. Fibre is the pasta and pepper. Sodium is estimated at 800-1,300 mg: the cheese gives about 800 and the salted pasta water the rest, depending on how much of it goes in.",
+    tags: ["pasta", "italian", "vegetarian", "dinner"],
+  },
+  {
     id: "recipe-chicken-curry",
     name: "Chicken Curry",
     variant: "curry only",
