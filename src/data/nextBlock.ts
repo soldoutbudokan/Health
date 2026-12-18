@@ -28,7 +28,8 @@
  * 8 to 12 reps on any tool, the fly and the curl came back, and a lateral
  * raise and forearm work went in, the forearms waiting on the right wrist.
  * He kept the cut, against the caution that a pound a week is about where
- * muscle gain is predicted to stop. The trunk routine, the earlier runs and
+ * muscle gain is predicted to stop, then eased it himself on December 18:
+ * 2,500 kcal, not 2,400, about three quarters of a pound a week. The trunk routine, the earlier runs and
  * the new jump drills proposed with it are not in here; they wait on his
  * call.
  *
@@ -1137,7 +1138,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "Block 2",
     start: "2027-03-01",
     end: "2027-04-04",
-    blurb: "The intervals stay at 4 × 4 minutes and go up in level, and Sunday's Zone 2 goes to 75. The run climbs from 30 minutes to 40. The cut should end about when this block does: 175–178 on the scale or the abs showing, then back to 2,800.",
+    blurb: "The intervals stay at 4 × 4 minutes and go up in level, and Sunday's Zone 2 goes to 75. The run climbs from 30 minutes to 40. The cut runs through this block and should end early in the next: 175–178 on the scale or the abs showing, then back to 2,800.",
     sunday: 75,
   },
   { id: "deload-2", label: "Deload", start: "2027-04-05", end: "2027-04-11", blurb: DELOAD_PHASE, deload: true },
@@ -1146,7 +1147,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "Block 3",
     start: "2027-04-12",
     end: "2027-05-16",
-    blurb: "Sunday's Zone 2 goes to 90 minutes, and the run climbs from 45 minutes to 55. Fed at 2,800 if the cut ended on time, which is when the press and the chest should move most.",
+    blurb: "Sunday's Zone 2 goes to 90 minutes, and the run climbs from 45 minutes to 55. The cut should end about mid-April, early in this block. Fed at 2,800 after that, which is when the press and the chest should move most.",
     sunday: 90,
   },
   { id: "deload-3", label: "Deload", start: "2027-05-17", end: "2027-05-23", blurb: DELOAD_PHASE, deload: true },
@@ -1338,7 +1339,7 @@ export const MILESTONES: Record<string, { what: string; note?: string }> = {
   "2027-01-04": { what: "The next block starts, in BC" },
   "2027-01-18": {
     what: "The full week and the cut start",
-    note: "2,400 kcal with protein at 180, about a pound a week, until the scale reads 175–178.",
+    note: "2,500 kcal with protein at 180, about three quarters of a pound a week, until the scale reads 175–178.",
   },
   "2027-02-07": { what: "The first run" },
   "2027-02-27": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
@@ -1412,7 +1413,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Abs",
     target: "visible",
-    plan: "A cut: 2,400 kcal from Jan 18, protein at 180, about a pound a week, which reaches 175–178 around early April; the end of May is the limit. The scale figure is a guess, so the mirror and the waist tape decide. Then back to 2,800.",
+    plan: "A cut: 2,500 kcal from Jan 18, protein at 180, about three quarters of a pound a week, which reaches 175–178 around mid-April; the end of May is the limit. The scale figure is a guess, so the mirror and the waist tape decide. Then back to 2,800.",
     state: "new",
   },
   {
@@ -1471,7 +1472,7 @@ export const KEY_DATES: { when: string; what: string; detail: string; travel?: b
   {
     when: "Mon Jan 18",
     what: "The full week, and the cut",
-    detail: "Home. The four fixed sessions and the floating one, and 2,400 kcal with protein at 180, which works out to about a pound a week.",
+    detail: "Home. The four fixed sessions and the floating one, and 2,500 kcal with protein at 180, which works out to about three quarters of a pound a week.",
   },
   {
     when: "Sun Feb 7",
@@ -1484,7 +1485,7 @@ export const KEY_DATES: { when: string; what: string; detail: string; travel?: b
     detail: "The deload weeks start Feb 22, Apr 5, May 17 and Jun 21. The Saturday of each, Feb 27, Apr 10, May 22 and Jun 26, takes three standing jumps on slow-motion film, for air time, and a max set of pullups, on rested legs. The jump gets tested at a hoop whenever one is near.",
   },
   {
-    when: "About early April",
+    when: "About mid-April",
     what: "The cut ends",
     detail: "Back to 2,800 when the scale reaches 175–178 or the abs show. A stalled press doesn't end it. Jun 1 is the limit.",
   },

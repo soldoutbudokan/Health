@@ -417,10 +417,12 @@ arms day is Thursday, the weekend is jumps and cardio with a paused press and
 arms after Saturday's jumps, and one Zone 2 session floats to whichever weekday
 is free; in a week the weekdays can't carry the chest and arms day it takes the
 paused press's place on Saturday, never Sunday.
-Audited again on November 9, 2026: a cut at 2,400 kcal runs from January
-18 until the scale reaches 175–178, about early April at the pound a week it
-works out to and the end of May at the latest (a calorie span in
-`data/goals.json`, which grades only its own dates), and a stalled bench no
+Audited again on November 9, 2026: a cut runs from January 18 until the
+scale reaches 175–178, at 2,500 kcal since December 18, 2026, when the owner
+eased it from 2,400 for a slower cut under the added cardio. That is about
+three quarters of a pound a week and about mid-April, with the end of May at
+the latest (a calorie span in `data/goals.json`, which grades only its own
+dates and goes in on January 18), and a stalled bench no
 longer ends it; the Bulgarian split squat climbs; one run-walk a week
 from February builds toward an October 2027 half marathon; and the approach
 jumps have no wall target, since the gym won't allow one. The trunk
@@ -494,7 +496,8 @@ Bayesian curl came back, a lateral raise went in, and the raise, pushdown and
 curl run two sets on Thursday and on Saturday. He put forearm work in against
 the advice to wait for the physio: a reverse curl and a wrist curl that start
 once the right wrist isn't sore. He kept the cut against the caution that a
-pound a week is about where muscle gain is predicted to stop. Both are his
+pound a week is about where muscle gain is predicted to stop, and eased it
+to 2,500 kcal himself on December 18. Both are his
 calls. 225 × 5 was a far marker for a day; he set it aside on December 15
 (above).
 
