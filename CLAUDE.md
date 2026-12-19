@@ -589,6 +589,29 @@ moves to Sunday. Sunday's easy cardio still runs past 70 as its Zone 2 grows;
 he was asked whether the cap covers it. Don't stack a piece onto a gym day
 without adding up its minutes.
 
+**BC's rides run about four hours a week, and he is home on January 9.**
+The owner's word on December 19, 2026: any amount and any style on the bike
+between December 25 and January 9, and home on January 9 "for now". The
+plan had been about 2 hours 40 a week with one short hard ride. It is now a
+long ride on Sunday (60, then 75 minutes), intervals on Thursday (4 × 3
+minutes), a steady-hard ride on the second Saturday (2 × 10 minutes), easy
+rides of 40 to 45 between, a very easy 30 the day after the gym day and
+nothing hard the day before it. He was told more than that, from almost no
+cardio, mostly buys a sore saddle and tired legs on the gym day. `BC_ENDS`
+and the `data/breaks.csv` row moved to January 9, so the week of January 11
+is the normal week at home, inside the first phase; Block 1 and the cut
+still start January 18, which he hasn't been asked to move. Earlier
+paragraphs' "about January 15", 20- and 30-minute rides and 4 × 2 are the
+old figures.
+
+**A day with no `program.ts` entry is written out in
+`src/data/lastStretchDays.ts`.** Asked for on December 19, 2026, when the
+owner found the 2026 page's last two weeks empty: a `full-body`,
+`conditioning` or `other` row had only its note. `DAY_PLANS` holds, by
+date, the cell's two lines and the card's list for December 21 to January
+3, and `dayView()` and `summaryOf()` read it. Change a day there in the
+same commit as its row, and keep the row's note to what the list can't say.
+
 **The house in BC has no headroom.** Said by the owner on December 15, 2026.
 No approach or depth jump is done there: `BC_WEEK`'s Thursday lost the short
 jumps, `JH` keeps the pogo hop as its only jump, and the gym day opens with

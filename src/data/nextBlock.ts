@@ -37,7 +37,10 @@
  * starts there, where this file had two or three short goes. Later that day
  * he offered longer rides, which took it to about three easy hours a week,
  * and said the house has no headroom, which took the high jumps off its days
- * and put calf raises on the stairs in. The days to January 3 are in
+ * and put calf raises on the stairs in. On December 19 he offered any amount
+ * on the bike there and asked whether the plan made the most of it: the rides
+ * went to about four hours a week, with a second hard ride on the second
+ * Saturday, and the flight home to January 9. The days to January 3 are in
  * `data/last-stretch.csv`.
  *
  * He also saw no progression in the calendar. A lift's weight still isn't
@@ -1094,8 +1097,12 @@ export const SHORT_WEEKS: ShortWeek[] = [
 export const BLOCK_START = "2027-01-04";
 export const BLOCK_END = "2027-06-27";
 
-/** The flight home, about: the end of the BC row in `data/breaks.csv`. Move the two together. */
-export const BC_ENDS = "2027-01-15";
+/**
+ * The flight home: the end of the BC row in `data/breaks.csv`. Move the two
+ * together. January 9 is the owner's working assumption, given on December
+ * 19, 2026; it was "about January 15" before.
+ */
+export const BC_ENDS = "2027-01-09";
 
 export interface BlockPhase {
   id: string;
@@ -1120,10 +1127,10 @@ const DELOAD_PHASE = `${DELOAD_BLURB} Sunday's Zone 2 is 60 minutes and the run 
 export const BLOCK_PHASES: BlockPhase[] = [
   {
     id: "bc",
-    label: "In BC",
+    label: "BC, then the first week home",
     start: "2027-01-04",
     end: "2027-01-17",
-    blurb: "One gym day a week, with the bike and one 25 lb dumbbell at the house. Easy rides are 30 minutes, Sunday Jan 10 is 60, and the intervals are 4 × 3 minutes. The flight home is about Jan 15, and the weekend after it is the first normal one.",
+    blurb: "To Jan 9, one gym day with the bike and one 25 lb dumbbell at the house: easy rides of 45 minutes, a very easy 30 the day after the gym, and intervals of 4 × 3 minutes on Thursday. The flight home is Jan 9, for now. The week of Jan 11 is the normal week at home, as a first week back before Block 1 and the cut start on Jan 18.",
   },
   {
     id: "block-1",
@@ -1190,29 +1197,29 @@ export const BC_WEEK: WeekDay[] = [
   },
   {
     day: "Tue",
-    slots: [{ id: "Z", minutes: 20 }],
+    slots: [{ id: "Z", minutes: 30 }],
     detail: "At the house, the day after the heavy day. A very easy ride, or a walk if the back or the legs ask for one.",
   },
   {
     day: "Wed",
-    slots: [{ id: "Z", minutes: 30 }],
-    detail: "At the house. An easy ride, or 20 minutes if the saddle or a knee complains.",
+    slots: [{ id: "Z", minutes: 45 }],
+    detail: "At the house. An easy ride, or 30 minutes if the saddle or a knee complains.",
   },
   {
     day: "Thu",
     slots: [{ id: "home" }, { id: "I" }],
     detail: "At the house. The intervals are the week's one hard ride, a few hours after the pushups and calf raises if the day allows.",
   },
-  { day: "Fri", slots: [{ id: "Z", minutes: 30 }], detail: "At the house. An easy ride." },
+  { day: "Fri", slots: [{ id: "Z", minutes: 45 }], detail: "At the house. An easy ride." },
   {
     day: "Sat",
-    slots: [{ id: "JH" }, { id: "home" }, { id: "Z", minutes: 30 }],
+    slots: [{ id: "JH" }, { id: "home" }, { id: "Z", minutes: 45 }],
     lead: "JH",
-    detail: "At the house. Hops first, then the pushups, rows, curls and calf raises. The ride is easy, a few hours later if the day allows.",
+    detail: "At the house. Hops first, then the pushups, rows, curls and calf raises. The ride comes a few hours later if the day allows: 10 minutes easy, 2 × 10 minutes steady-hard with 5 easy between, and 10 easy to finish.",
   },
   {
     day: "Sun",
-    slots: [{ id: "Z", minutes: 60 }],
+    slots: [{ id: "Z", minutes: 75 }],
     detail: "At the house. The week's long ride, slow enough to talk in full sentences.",
   },
 ];
@@ -1221,7 +1228,7 @@ export const BC_WEEK: WeekDay[] = [
 export const DAY_OVERRIDES: Record<string, { slots?: Slot[]; note?: string }> = {
   [BC_ENDS]: {
     slots: [],
-    note: "The flight home, about. If the trip runs longer, the BC week carries on until it ends.",
+    note: "The flight home, for now. If the trip runs longer, the BC week carries on until it ends.",
   },
 };
 
@@ -1459,15 +1466,15 @@ export const KEY_DATES: { when: string; what: string; detail: string; travel?: b
     detail: "The new heavy day, at home: the leg press goes in, and the trap bar goes last at 240. The press is on an incline from here, and Dec 21, Dec 23 and Dec 29 find where each tool starts.",
   },
   {
-    when: "Dec 24 – about Jan 15",
+    when: "Dec 24 – Jan 9",
     what: "BC, one gym day a week",
-    detail: "The heavy day at a gym there, on Dec 29 and then weekly. At home, a bike and one 25 lb dumbbell: jumps, pushups, rows and curls on Thursday and Saturday, and the bike every day but the gym day, easy on all but Thursday. The week off and these weeks stand in for January's deload.",
+    detail: "The heavy day at a gym there, on Dec 29 and then weekly. At home, a bike and one 25 lb dumbbell: jumps, pushups, rows and curls on Thursday and Saturday, and the bike every day but the gym day, about four hours a week: a long ride on Sunday, intervals on Thursday, a steady-hard ride on the second Saturday and easy rides between. The week off and these weeks stand in for January's deload.",
     travel: true,
   },
   {
     when: "Mon Jan 4",
     what: "The next block starts, in BC",
-    detail: "Two more weeks on the BC shape. The gym day takes two more sets of incline press and lateral raises with the heavy day. Food as now.",
+    detail: "One more week on the BC shape, with the flight home on Jan 9, for now. The gym day takes two more sets of incline press and lateral raises with the heavy day. The week of Jan 11 is the normal week at home. Food as now.",
   },
   {
     when: "Mon Jan 18",
@@ -1524,7 +1531,7 @@ export const HYPERMOBILITY: string[] = [
 export const BEFORE: string[] = [
   "Film three standing jumps from the side at 240 frames a second, for a first air time. Frames in the air ÷ 240 is the time in seconds, and 48.3 × that time squared is the height in inches.",
   "Resting heart rate on waking, a full 60-second count at the wrist, when you can. None has been logged since Sep 5.",
-  "Zone 2 starts in BC in December, on the bike there: 20 easy minutes at first, 30 from Dec 28, and a longer ride on Sunday.",
+  "Zone 2 starts in BC in December, on the bike there: easy rides of 40 to 45 minutes and a long ride on Sunday, 60 and then 75.",
   "Weigh in on at least four mornings a week, and tape the waist at the navel once a week. Tape the chest at the nipple line once a month.",
   "Find where each tool starts on the incline press: one tool on each of Dec 21, Dec 23 and Dec 29, the Life Fitness press on a home day, at the weight where 8 leaves two reps.",
   "Ask the physio about the right wrist: pressing, gripping, and when forearm work can start.",

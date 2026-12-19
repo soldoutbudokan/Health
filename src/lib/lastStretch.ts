@@ -1,4 +1,5 @@
 import { PROGRAM, exerciseOn } from "@/data/program";
+import { DAY_PLANS } from "@/data/lastStretchDays";
 import { addDays } from "./nutrition";
 import { formatDay } from "./labels";
 import {
@@ -156,7 +157,7 @@ export const PHASES: Record<string, { label: string; blurb: string }> = {
   contingency: {
     label: "Contingency",
     blurb:
-      "Buffer after the goals, to Jan 3. Both lifts closed, so the rest of the week of Dec 14 is off and the triples at 300 came out: the trap bar stays at 240 or under from here. Dec 21 and Dec 29 try the next block's heavy day, the second at a gym in BC. BC runs from Dec 24 on one gym day a week, with the bike on every other day and pushups, rows, curls and calf raises at the house twice a week; the ceiling there is too low for jumps. The daily routine came off the calendar on Dec 15. The next block starts Jan 4.",
+      "Buffer after the goals, to Jan 3. Both lifts closed, so the rest of the week of Dec 14 is off and the triples at 300 came out: the trap bar stays at 240 or under from here. Dec 21 and Dec 29 try the next block's heavy day, the second at a gym in BC. BC runs from Dec 24 on one gym day a week, with the bike on every other day, about four hours a week with two hard rides, and pushups, rows, curls and calf raises at the house twice a week; the ceiling there is too low for jumps. The daily routine came off the calendar on Dec 15. The next block starts Jan 4.",
   },
 };
 
@@ -487,6 +488,9 @@ function benchMaxReps(plan: PlanDay): boolean {
 }
 
 function summaryOf(plan: PlanDay): string[] {
+  // A day written out in `lastStretchDays.ts` names its own two lines.
+  const written = DAY_PLANS[plan.date];
+  if (written) return written.summary;
   const lines: string[] = [];
   if (plan.trapBar !== undefined || plan.squat !== undefined) {
     const trap = plan.trapBarReps !== undefined ? `${plan.trapBar} ×${plan.trapBarReps}` : `${plan.trapBar ?? "–"}`;
@@ -566,6 +570,14 @@ export function dayView(
       setup: sameExercise(e.name, "Trap bar deadlift") ? trapBarSetup(plan, sets) : undefined,
     };
   });
+
+  // A session with no program entry lists what `lastStretchDays.ts` wrote out for it.
+  const written = DAY_PLANS[plan.date];
+  if (!program && written) {
+    for (const item of written.items) {
+      lifts.push({ exercise: item.name, prescription: item.how ?? "", planned: item.dose });
+    }
+  }
 
   const view: DayView = { plan, status, summary: summaryOf(plan), lifts };
 
