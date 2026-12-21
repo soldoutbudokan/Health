@@ -5,8 +5,7 @@ import {
   comparePlan,
   dailyDaysIn,
   gymSessionsIn,
-  heavyTopSets,
-  sessionsIn,
+  trainingDaysIn,
   planFor,
   sessionsOn,
   sessionSets,
@@ -14,17 +13,16 @@ import {
   weeksSinceDeload,
 } from "@/lib/training";
 import {
-  GOAL_COLOURS,
   type Checkin,
   type Session,
   type TrainingBreak,
-  type TrainingGoals,
   type WorkoutSet,
 } from "@/lib/trainingTypes";
 import { SessionCard } from "@/components/SessionCard";
 import { PlanCheck } from "@/components/PlanCheck";
 import { WeekStrip } from "@/components/WeekStrip";
-import { GoalLiftsChart, type GoalLift } from "@/components/GoalLiftsChart";
+import { GoalTrendsChart } from "@/components/GoalTrendsChart";
+import type { GoalTrend } from "@/lib/goalTrends";
 
 /**
  * The training half of the dashboard, pinned to the dashboard's selected day:
@@ -32,10 +30,10 @@ import { GoalLiftsChart, type GoalLift } from "@/components/GoalLiftsChart";
  * yesterday's heavy upper; today shows blank until something is logged. The
  * site never schedules — an empty day is an honest empty, not a plan.
  *
- * The week strip and the goal-lifts chart sit below as standing context; they
- * are historical and don't change with the selected day. The goal lifts
- * replaced a lbs-moved chart, and the day's lbs-moved card went with it, on
- * October 22, 2026: tonnage informed no decision. The bodyweight chart
+ * The week strip and the goals chart sit below as standing context; they
+ * are historical and don't change with the selected day. The chart carried
+ * the trap bar, squat and bench until December 21, 2026, and lbs moved before
+ * that: tonnage informed no decision. The bodyweight chart
  * used to sit here too, and moved to the food column on August 9, 2026 —
  * bodyweight follows diet more than it follows any single session.
  */
@@ -109,6 +107,16 @@ function CheckinCard({ checkin, today }: { checkin: Checkin; today: string }) {
             bpm resting
           </span>
         )}
+        {checkin.waistIn !== undefined && (
+          <span className="tnum">
+            <span className="text-base font-semibold text-ink">{round(checkin.waistIn, 2)}</span> in waist
+          </span>
+        )}
+        {checkin.chestIn !== undefined && (
+          <span className="tnum">
+            <span className="text-base font-semibold text-ink">{round(checkin.chestIn, 2)}</span> in chest
+          </span>
+        )}
       </div>
       {checkin.note && (
         <p className="mt-1 text-xs leading-snug text-muted">{checkin.note}</p>
@@ -122,7 +130,8 @@ export function TrainingDay({
   sessions,
   breaks,
   checkins,
-  trainingGoals,
+  trends,
+  trendsFrom,
   date,
   today,
 }: {
@@ -130,7 +139,9 @@ export function TrainingDay({
   sessions: Session[];
   breaks: TrainingBreak[];
   checkins: Checkin[];
-  trainingGoals: TrainingGoals;
+  trends: GoalTrend[];
+  /** The first day the goals chart shows. */
+  trendsFrom: string;
   /** The day the dashboard is looking at — this column follows it. */
   date: string;
   today: string;
@@ -147,24 +158,9 @@ export function TrainingDay({
 
   const week = weekStrip(sessions, breaks, today);
   const gymThisWeek = gymSessionsIn(sessions, addDays(today, -6), today);
-  const sessionsThisWeek = sessionsIn(sessions, addDays(today, -6), today);
+  const daysThisWeek = trainingDaysIn(sessions, addDays(today, -6), today);
   const dailyThisWeek = dailyDaysIn(sessions, addDays(today, -6), today);
-  const sinceDeload = weeksSinceDeload(sessions, today);
-
-  // The weight goals, from the day their baselines were taken. Pullups and
-  // dips are rep goals with no top set to draw; `/training` tracks them.
-  const liftsFrom = trainingGoals.baselineOn || addDays(today, -90);
-  const goalLifts: GoalLift[] = trainingGoals.goals
-    .filter((g) => g.metric === "weight")
-    .map((g) => ({
-      id: g.id,
-      name: g.name,
-      unit: g.unit,
-      target: g.target,
-      reps: g.reps ?? 5,
-      colour: GOAL_COLOURS[g.id] ?? "var(--series-protein)",
-      points: heavyTopSets(sets, g.exercise, g.reps ?? 5, liftsFrom),
-    }));
+  const sinceDeload = weeksSinceDeload(sessions, breaks, today);
 
   return (
     <div className="space-y-6">
@@ -197,13 +193,13 @@ export function TrainingDay({
       <WeekStrip
         week={week}
         gymThisWeek={gymThisWeek}
-        sessionsThisWeek={sessionsThisWeek}
+        daysThisWeek={daysThisWeek}
         dailyThisWeek={dailyThisWeek}
         sinceDeload={sinceDeload}
         today={today}
       />
 
-      <GoalLiftsChart lifts={goalLifts} windowStart={liftsFrom} today={today} />
+      <GoalTrendsChart trends={trends} windowStart={trendsFrom} today={today} />
     </div>
   );
 }

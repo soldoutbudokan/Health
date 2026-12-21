@@ -34,6 +34,13 @@
  * day: naming a deviation is not the same as sanctioning it, and if these
  * start recurring the answer is to revise `docs/training-plan.md`, not to
  * quietly add a PROGRAM entry so they stop reading as deviations.
+ *
+ * `chest-arms` to `run` are the 2027 block's sessions, added December 21,
+ * 2026; its heavy day keeps `full-body`. A visit that holds several is one row
+ * for each: Thursday is `chest-arms`, `jumps` and `intervals`. A joint block
+ * goes in with the session it rides with, and the pushups and rows at the
+ * house in BC are `chest-arms`. None has a program entry, so none draws a plan
+ * comparison yet.
  */
 export type SessionType =
   | "heavy-lower"
@@ -45,6 +52,12 @@ export type SessionType =
   | "stretch"
   | "daily"
   | "full-body"
+  | "chest-arms"
+  | "paused-press"
+  | "jumps"
+  | "intervals"
+  | "zone-2"
+  | "run"
   | "basketball"
   | "conditioning"
   | "other";
@@ -59,6 +72,12 @@ export const SESSION_LABELS: Record<SessionType, string> = {
   stretch: "Stretch Under Tension",
   daily: "Daily — Brace and Hinge",
   "full-body": "Full Body",
+  "chest-arms": "Chest and Arms",
+  "paused-press": "Paused Press and Arms",
+  jumps: "Jumps",
+  intervals: "Intervals",
+  "zone-2": "Zone 2",
+  run: "Run",
   basketball: "Basketball",
   conditioning: "Conditioning",
   other: "Other",
@@ -75,6 +94,12 @@ export const SESSION_SHORT: Record<SessionType, string> = {
   stretch: "Stretch",
   daily: "Daily",
   "full-body": "Full",
+  "chest-arms": "Chest",
+  "paused-press": "Press",
+  jumps: "Jumps",
+  intervals: "Intvls",
+  "zone-2": "Zone 2",
+  run: "Run",
   basketball: "Ball",
   conditioning: "Cardio",
   other: "Other",
@@ -106,7 +131,15 @@ export const GYM_SESSIONS: SessionType[] = [
   "heavy-upper",
   "light-upper",
   "full-body",
+  "chest-arms",
+  "paused-press",
 ];
+
+/** The cardio, whichever kind. A ride planned as `conditioning` is done by any of them. */
+export const CARDIO_SESSIONS: SessionType[] = ["conditioning", "intervals", "zone-2", "run"];
+
+/** Lifting days the plan asks for in a week: four through 2026, three in the 2027 block. */
+export const liftingTarget = (today: string): number => (today < "2027-01-04" ? 4 : 3);
 
 /**
  * What sort of work a set is. Drives how the session card groups things, so
@@ -121,6 +154,7 @@ export type SetKind =
   | "isolation"
   | "core"
   | "mobility"
+  | "cardio"
   | "finisher";
 
 export const KIND_LABELS: Record<SetKind, string> = {
@@ -130,6 +164,7 @@ export const KIND_LABELS: Record<SetKind, string> = {
   isolation: "Accessory",
   core: "Core",
   mobility: "Mobility",
+  cardio: "Cardio",
   finisher: "Finisher",
 };
 
@@ -141,6 +176,7 @@ export const KIND_ORDER: SetKind[] = [
   "compound",
   "isolation",
   "core",
+  "cardio",
   "finisher",
 ];
 
@@ -165,6 +201,9 @@ export interface WorkoutSet {
   /** Absent for bodyweight and time-based work. Blank ≠ zero. */
   weightLbs?: number;
   durationMin?: number;
+  /** Cardio only: a run's or a ride's distance, and the average heart rate over it. */
+  distanceKm?: number;
+  avgHrBpm?: number;
   /** 1–10 rate of perceived exertion, when recorded. */
   rpe?: number;
   note?: string;
@@ -226,6 +265,10 @@ export interface Checkin {
   diastolicMmHg?: number;
   /** Resting heart rate, beats per minute. */
   restingHrBpm?: number;
+  /** Tape at the navel, once a week through the cut. */
+  waistIn?: number;
+  /** Tape at the nipple line, once a month. */
+  chestIn?: number;
   note?: string;
 }
 
@@ -234,6 +277,8 @@ export interface TrainingBreak {
   end: string;
   kind: "travel" | "illness" | "deload" | "other";
   label: string;
+  /** The stretch stood in for a deload week. `kind` can't say so: a trip that was one is still `travel`. */
+  deload: boolean;
   note?: string;
 }
 

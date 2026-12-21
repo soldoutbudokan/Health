@@ -6,11 +6,11 @@ import type {
   Checkin,
   Session,
   TrainingBreak,
-  TrainingGoals,
   WorkoutSet,
 } from "@/lib/trainingTypes";
 import { loggedDates, type HitRate } from "@/lib/nutrition";
 import { bodyweightSeries } from "@/lib/training";
+import type { GoalTrend } from "@/lib/goalTrends";
 import { Dashboard } from "@/components/Dashboard";
 import { TrainingDay } from "@/components/TrainingDay";
 
@@ -32,7 +32,9 @@ export function TodayView({
   breaks,
   dietBreaks,
   checkins,
-  trainingGoals,
+  trends,
+  trendsFrom,
+  weightTarget,
 }: {
   entries: LogEntry[];
   goals: Goals;
@@ -48,7 +50,9 @@ export function TodayView({
      is by definition a training break. */
   dietBreaks: { start: string; end: string; label: string }[];
   checkins: Checkin[];
-  trainingGoals: TrainingGoals;
+  trends: GoalTrend[];
+  trendsFrom: string;
+  weightTarget: { min: number; max: number };
 }) {
   // Open on the newest day that has food in it. On a snapshot that is almost
   // always the build day, and when it isn't — a rebuild triggered by a code
@@ -76,6 +80,7 @@ export function TodayView({
           streak={streak}
           hits={hits}
           bodyweight={bodyweight}
+          weightTarget={weightTarget}
           breaks={dietBreaks}
           date={date}
           onDateChange={setDate}
@@ -87,7 +92,8 @@ export function TodayView({
           sessions={sessions}
           breaks={breaks}
           checkins={checkins}
-          trainingGoals={trainingGoals}
+          trends={trends}
+          trendsFrom={trendsFrom}
           date={date}
           today={builtOn}
         />

@@ -115,8 +115,8 @@ export function SessionCard({ session, sets, today }: Props) {
         <h2 className="text-base font-semibold">{SESSION_LABELS[session.type]}</h2>
         <span className="text-sm text-muted">{formatDay(session.date, today)}</span>
         <p className="tnum w-full text-xs text-muted">
-          {exerciseCount} exercise{exerciseCount === 1 ? "" : "s"} · {working.length} working
-          set{working.length === 1 ? "" : "s"}
+          {exerciseCount} exercise{exerciseCount === 1 ? "" : "s"}
+          {working.length > 0 && ` · ${working.length} working set${working.length === 1 ? "" : "s"}`}
           {session.durationMin !== undefined && ` · ${round(session.durationMin)} min`}
           {session.deload && " · deload week"}
         </p>

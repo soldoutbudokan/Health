@@ -41,6 +41,9 @@ function body(lines: string[], firstColumn: string): string[] {
   return first === firstColumn ? lines.slice(1) : lines;
 }
 
+/** "yes", "y" and "true" all read the same way. */
+const isYes = (field: string | undefined) => /^(y|yes|true|1)$/i.test(field?.trim() ?? "");
+
 export function parseWorkoutsCsv(csv: string): WorkoutSet[] {
   const rows = body(csvLines(csv), "id");
   const sets: WorkoutSet[] = [];
@@ -54,7 +57,7 @@ export function parseWorkoutsCsv(csv: string): WorkoutSet[] {
 
     const session = optional(c[2])?.toLowerCase() as SessionType | undefined;
     const kind = optional(c[4])?.toLowerCase() as SetKind | undefined;
-    const source = optional(c[11])?.toLowerCase() as TrainingSource | undefined;
+    const source = optional(c[13])?.toLowerCase() as TrainingSource | undefined;
 
     sets.push({
       id: optional(c[0]) ?? `${date}-${i}`,
@@ -67,7 +70,9 @@ export function parseWorkoutsCsv(csv: string): WorkoutSet[] {
       weightLbs: optionalNumber(c[7]),
       durationMin: optionalNumber(c[8]),
       rpe: optionalNumber(c[9]),
-      note: optional(c[10]),
+      distanceKm: optionalNumber(c[10]),
+      avgHrBpm: optionalNumber(c[11]),
+      note: optional(c[12]),
       source: source && SOURCES.includes(source) ? source : "logged",
       // File order is session order. Nothing else records the order the
       // exercises actually happened in, and the session card renders in it.
@@ -97,8 +102,7 @@ export function parseSessionsCsv(csv: string): Session[] {
       fatigue: optionalNumber(c[3]),
       sweat: sweat && SWEATS.includes(sweat) ? sweat : undefined,
       bodyweightLbs: optionalNumber(c[5]),
-      // Anything truthy counts; "yes", "y" and "true" all read the same way.
-      deload: /^(y|yes|true|1)$/i.test(c[6]?.trim() ?? ""),
+      deload: isYes(c[6]),
       flags: (optional(c[7]) ?? "")
         .split(";")
         .map((f) => f.trim())
@@ -129,7 +133,8 @@ export function parseBreaksCsv(csv: string): TrainingBreak[] {
           ? kind
           : "other",
       label: optional(c[3]) ?? "Break",
-      note: optional(c[4]),
+      deload: isYes(c[4]),
+      note: optional(c[5]),
     });
   }
 
@@ -162,7 +167,10 @@ export function parseCheckinsCsv(csv: string): Checkin[] {
       systolicMmHg: optionalNumber(c[4]),
       diastolicMmHg: optionalNumber(c[5]),
       restingHrBpm: optionalNumber(c[6]),
-      note: optional(c[7]),
+      // The tape measures went in the same way on December 21, 2026.
+      waistIn: optionalNumber(c[7]),
+      chestIn: optionalNumber(c[8]),
+      note: optional(c[9]),
     });
   }
 

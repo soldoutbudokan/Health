@@ -21,6 +21,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Every page's "today" is the build's own date. The runner's clock is UTC,
+    # so an evening push used to mark tomorrow as today.
+    env:
+      TZ: America/Toronto
     steps:
       - uses: actions/checkout@v5
 

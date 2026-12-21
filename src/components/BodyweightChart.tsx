@@ -3,15 +3,14 @@
 import { useId, useState } from "react";
 import { round, parseDateKey, addDays } from "@/lib/nutrition";
 import { formatDay } from "@/lib/labels";
-import type { BodyweightPoint } from "@/lib/training";
+import { weeklyAverage, type BodyweightPoint } from "@/lib/training";
 
 /**
  * Bodyweight over time. A sibling of `LiftChart` rather than a reuse of it:
- * there is no pace line, because bodyweight has no December target — it is
- * context (the bench goal note says food and sleep decide most of it), not a
- * goal being chased. Same mark for the same reason as the lifts: a continuous
- * quantity, so a line; and the same HTML-marker trick, because the stretched
- * SVG would squash circles into ellipses.
+ * the line is the 7-day average, the readings are faint dots behind it, and
+ * the band is where the 2027 cut stops, all since December 21, 2026. No pace
+ * line: the cut ends on the scale, not on a date. The same HTML-marker trick
+ * as the lifts, because the stretched SVG would squash circles into ellipses.
  *
  * On the dashboard it renders in the *food* column (since August 9, 2026),
  * because bodyweight follows diet more than it follows any single session;
@@ -24,6 +23,8 @@ import type { BodyweightPoint } from "@/lib/training";
 interface Props {
   points: BodyweightPoint[];
   today: string;
+  /** The band to shade: where the cut stops. */
+  target: { min: number; max: number };
   height?: number;
 }
 
@@ -32,7 +33,7 @@ const day = (key: string) => parseDateKey(key).getTime() / 86_400_000;
 /** At least eight weeks of window, stretched to include every reading. */
 const MIN_WINDOW_DAYS = 56;
 
-export function BodyweightChart({ points, today, height = 150 }: Props) {
+export function BodyweightChart({ points, today, target, height = 150 }: Props) {
   const [hover, setHover] = useState<number | null>(null);
   const clipId = useId();
 
@@ -48,12 +49,11 @@ export function BodyweightChart({ points, today, height = 150 }: Props) {
   const W = 100;
   const x = (key: string) => ((day(key) - t0) / span) * W;
 
-  // Pad the domain so a flat run doesn't hug the frame; ±2 lbs floor keeps a
-  // single reading from drawing at the very edge.
-  const values = points.map((p) => p.lbs);
+  // The target sits in the scale so the distance to it is always in frame.
+  const values = points.map((p) => p.lbs).concat(target.min, target.max);
   const lo = Math.min(...values);
   const hi = Math.max(...values);
-  const pad = Math.max((hi - lo) * 0.25, 2);
+  const pad = Math.max((hi - lo) * 0.1, 1);
   const yMin = lo - pad;
   const yMax = hi + pad;
   const y = (v: number) => height - ((v - yMin) / (yMax - yMin)) * height;
@@ -63,7 +63,8 @@ export function BodyweightChart({ points, today, height = 150 }: Props) {
   const ticks: number[] = [];
   for (let v = Math.ceil(yMin / step) * step; v <= yMax; v += step) ticks.push(round(v, 1));
 
-  const path = points
+  const averages = weeklyAverage(points);
+  const path = averages
     .map((p, i) => `${i === 0 ? "M" : "L"}${x(p.date).toFixed(2)},${y(p.lbs).toFixed(2)}`)
     .join(" ");
 
@@ -76,8 +77,8 @@ export function BodyweightChart({ points, today, height = 150 }: Props) {
         <h3 className="text-sm font-semibold">Bodyweight</h3>
         <span className="tnum text-xs text-muted">
           {active
-            ? `${formatDay(active.date, today)} · ${round(active.lbs, 1)} lbs`
-            : `latest ${round(latest.lbs, 1)} lbs · ${formatDay(latest.date, today)}`}
+            ? `${formatDay(active.date, today)} · ${round(active.lbs, 1)} lbs · 7-day ${round(averages[hover!].lbs, 1)}`
+            : `7-day average ${round(averages[averages.length - 1].lbs, 1)} · latest ${round(latest.lbs, 1)} lbs`}
         </span>
       </figcaption>
 
@@ -100,13 +101,22 @@ export function BodyweightChart({ points, today, height = 150 }: Props) {
           viewBox={`0 0 ${W} ${height}`}
           preserveAspectRatio="none"
           role="img"
-          aria-label={`Bodyweight: ${points.length} reading${points.length === 1 ? "" : "s"}, latest ${round(latest.lbs, 1)} lbs on ${latest.date}`}
+          aria-label={`Bodyweight: ${points.length} reading${points.length === 1 ? "" : "s"}, latest ${round(latest.lbs, 1)} lbs on ${latest.date}, 7-day average ${round(averages[averages.length - 1].lbs, 1)}, target ${target.min} to ${target.max}`}
         >
           <defs>
             <clipPath id={clipId}>
               <rect x="0" y="0" width={W} height={height} />
             </clipPath>
           </defs>
+
+          <rect
+            x="0"
+            width={W}
+            y={y(target.max)}
+            height={y(target.min) - y(target.max)}
+            fill="var(--series-fat)"
+            fillOpacity="0.18"
+          />
 
           {ticks.map((t) => (
             <line
@@ -162,10 +172,10 @@ export function BodyweightChart({ points, today, height = 150 }: Props) {
             <span
               className="block rounded-full transition-transform"
               style={{
-                width: hover === i ? 11 : 8,
-                height: hover === i ? 11 : 8,
+                width: hover === i ? 9 : 5,
+                height: hover === i ? 9 : 5,
                 background: "var(--series-protein)",
-                border: "2px solid var(--series-protein)",
+                opacity: hover === i ? 1 : 0.4,
               }}
             />
           </button>
@@ -177,6 +187,9 @@ export function BodyweightChart({ points, today, height = 150 }: Props) {
         <span>{formatDay(windowStart, today)}</span>
         <span>{formatDay(today, today)}</span>
       </div>
+      <p className="mt-1.5 text-[11px] leading-snug text-muted">
+        Line: the 7-day average. Dots: each morning. Band: {target.min}–{target.max}, where the cut stops.
+      </p>
     </figure>
   );
 }

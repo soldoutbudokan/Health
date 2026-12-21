@@ -193,8 +193,8 @@ export const LOADS: Record<LoadId, Load> = {
   splitSquat: {
     group: "Heavy full body",
     name: "Bulgarian split squat",
-    start: "65 a hand",
-    from: "50 a hand went 6 and 6 on Dec 14, after 45 on Dec 5 and 40 on Nov 7. Dec 21 takes 55 and Dec 29 takes 60, so 65 is next; if one of them stalls, start 5 over the last clean weight. About 60 a hand for 6 a leg is the Smith's 225 × 5, give or take 10.",
+    start: "60 a hand",
+    from: "50 a hand went 6 and 6 on Dec 14, after 45 on Dec 5 and 40 on Nov 7. Dec 21 was skipped for the wrist, so Dec 29 takes 55 and 60 is next; if 55 stalls, start there. About 60 a hand for 6 a leg is the Smith's 225 × 5, give or take 10.",
     then: "+5 a hand when both sets of 6 are clean on both legs",
     unit: " a hand",
     log: ["Bulgarian split squat"],
@@ -206,7 +206,7 @@ export const LOADS: Record<LoadId, Load> = {
     group: "Heavy full body",
     name: "Leg press",
     start: "230",
-    from: "Nothing logged on a leg press. A guess from the Smith's 225 × 5 on Dec 9 and 135 × 7 on the hack squat a year ago: one set of 8 at 180 to learn the machine, then 230. If it takes the rack's plates, that is the 45, the 35, the 25 and the 10 a side. Dec 21 and Dec 29 set the real number.",
+    from: "Nothing logged on a leg press. A guess from the Smith's 225 × 5 on Dec 9 and 135 × 7 on the hack squat a year ago: one set of 8 at 180 to learn the machine, then 230. If it takes the rack's plates, that is the 45, the 35, the 25 and the 10 a side. Dec 29 is the one trial, since Dec 21 was skipped for the wrist.",
     then: "More weight when both sets reach 8 with two reps left",
     guess: true,
     log: ["Leg press"],
@@ -422,7 +422,7 @@ export const LOADS: Record<LoadId, Load> = {
     start: "An easy jog",
     tail: ", slow enough to talk",
     from: "No running is in the log, so the pace is whatever leaves you able to talk in full sentences. Feb 7 is 20 minutes, unbroken if it comes easily, with a walk break if it doesn't.",
-    then: "By the Sunday ladder on the calendar: 30 min unbroken on Feb 21 and an hour by Jun 6. A Sunday that left a shin, Achilles or knee sore repeats, and the rest slide a week",
+    then: "By the Sunday ladder on the calendar: 30 min on Mar 21 and 50 by Jun 6, with a second short run on Wednesday from Mar 3. A Sunday that left a shin, Achilles or knee sore repeats, and the rest slide a week",
     log: ["Run", "Easy run", "Run-walk"],
   },
   backSled: {
@@ -575,15 +575,17 @@ export interface PressToolRow {
  */
 export const DUNK = { rimIn: 120, overRimIn: 6, reachIn: 102, bandIn: 2, asOf: "2026-12-15" };
 
-/** The standing vertical a dunk needs, in inches, on the estimated reach. */
+/** The vertical a dunk needs, in inches, on the estimated reach. */
 export const dunkVerticalIn = DUNK.rimIn + DUNK.overRimIn - DUNK.reachIn;
 
 /**
- * The filmed standing jumps, best of the three, one row a test day: the
- * frames in the air over the film's frame rate is `airTimeS`. Empty until the
- * first is filmed; the deload Saturdays are the planned ones.
+ * The filmed jumps, the best of three of each kind, one row a kind a test day:
+ * the frames in the air over the film's frame rate is `airTimeS`. The approach
+ * jump went in on December 21, 2026, since a dunk comes off a run-up. Empty
+ * until the first is filmed. Only the four deload Saturdays are filmed, by the
+ * owner's word.
  */
-export const JUMP_TESTS: { date: string; airTimeS: number }[] = [];
+export const JUMP_TESTS: { date: string; kind: "standing" | "approach"; airTimeS: number }[] = [];
 
 /** Height from air time: h = g t² / 8, with g at 386.09 in/s². Physics, not a population average. */
 export function verticalFromAirTime(airTimeS: number): number {
@@ -730,7 +732,7 @@ export const PIECES: Piece[] = [
         rule: pressRule("top", "The back-offs go up with Thursday's press on that tool."),
       },
       { name: "Bulgarian split squat", dose: "2 × 6 a leg, climbing", load: "splitSquat" },
-      { name: "Leg press, hips on the pad, knees short of lockout", dose: "2 × 8, with two or three reps left. On trial from Dec 21", load: "legPress" },
+      { name: "Leg press, hips on the pad, knees short of lockout", dose: "2 × 8, with two or three reps left. On trial from Dec 29", load: "legPress" },
       { name: "Pullups", dose: "2 × 5", load: "pullups" },
       { name: "Dips, straight after the first set of pullups", dose: "1 × 10", load: "dips" },
       { name: "Trap bar deadlift, no belt, last", dose: "150 × 5, then one easy set of 5 at 240", load: "trapBar" },
@@ -822,7 +824,7 @@ export const PIECES: Piece[] = [
       { name: "Weighted jumps", dose: "2 × 5", load: "weightedJump" },
       { name: "Lying leg curl", dose: "2 × 5", load: "legCurl" },
     ],
-    note: "The gym won't take a taped wall, so reach for the same spot on the wall every week, and pick a higher one once most of a session's jumps touch it. Stop the approach jumps when two in a row come up short of the day's best, and keep the one-foot jumps about even between the legs. A hoop, when there is one, is the real measure. Between hoops it's air time, from slow-motion film of three standing jumps on each deload week's Saturday.",
+    note: "The gym won't take a taped wall, so reach for the same spot on the wall every week, and pick a higher one once most of a session's jumps touch it. Stop the approach jumps when two in a row come up short of the day's best, and keep the one-foot jumps about even between the legs. A hoop, when there is one, is the real measure. Between hoops it's air time, from slow-motion film of three standing jumps and three approach jumps, on the four deload Saturdays only.",
   },
   {
     id: "J2",
@@ -866,10 +868,10 @@ export const PIECES: Piece[] = [
       { name: "Bike or elliptical", dose: "first choice", load: "zone2" },
       { name: "Treadmill", dose: "10 to 12% incline, as fast as still lets you talk: try 3.5 to 4 mph", anim: "treadmill" },
       { name: "Sled", dose: "when it's free", anim: "sled" },
-      { name: "Easy run, from Feb 7", dose: "one a week, first thing on Sunday", load: "runWalk" },
+      { name: "Easy run, from Feb 7", dose: "first thing on Sunday, and on Wednesday from March", load: "runWalk" },
     ],
     stepped: "runWalk",
-    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the other is Sunday's. Sunday's is the one that grows: 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3, which with the intervals makes about three hours a week. The jump is what pays first when cardio piles up, and a cut runs deeper, so Wednesday's holds. Saturday's 20 minutes came out on Dec 17, when every gym day was cut to fit 70 minutes. In BC the bike goes every day but the gym day, about three easy hours a week. The run counts toward Sunday's total and goes first.",
+    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the other is Sunday's. Sunday's is the one that grows: 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3, which with the intervals makes about three hours a week. The jump is what pays first when cardio piles up, and a cut runs deeper, so Wednesday's holds. Saturday's 20 minutes came out on Dec 17, when every gym day was cut to fit 70 minutes. In BC the bike goes every day but the gym day, about three easy hours a week. A run counts toward its day's total and goes first.",
   },
   {
     id: "knees",
@@ -1099,10 +1101,9 @@ export const BLOCK_END = "2027-06-27";
 
 /**
  * The flight home: the end of the BC row in `data/breaks.csv`. Move the two
- * together. January 9 is the owner's working assumption, given on December
- * 19, 2026; it was "about January 15" before.
+ * together. January 10 or so, the owner said on December 21, 2026.
  */
-export const BC_ENDS = "2027-01-09";
+export const BC_ENDS = "2027-01-10";
 
 export interface BlockPhase {
   id: string;
@@ -1130,14 +1131,14 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "BC, then the first week home",
     start: "2027-01-04",
     end: "2027-01-17",
-    blurb: "To Jan 9, one gym day with the bike and one 25 lb dumbbell at the house: easy rides of 45 minutes, a very easy 30 the day after the gym, and intervals of 4 × 3 minutes on Thursday. The flight home is Jan 9, for now. The week of Jan 11 is the normal week at home, as a first week back before Block 1 and the cut start on Jan 18.",
+    blurb: "To Jan 10, one gym day with the bike and one 25 lb dumbbell at the house: easy rides of 45 minutes, a very easy 30 the day after the gym, and intervals of 4 × 3 minutes on Thursday. The flight home is about Jan 10. The week of Jan 11 is the normal week at home, as a first week back before Block 1 and the cut start on Jan 18.",
   },
   {
     id: "block-1",
     label: "Block 1",
     start: "2027-01-18",
     end: "2027-02-21",
-    blurb: "The full week and the cut start together. Every lift opens at its suggested weight and climbs by its own rule. The intervals are 4 × 3 minutes in January and 4 × 4 from February, Sunday's Zone 2 is 60 minutes, and the run starts on Feb 7 at 20 minutes and reaches 30 unbroken on Feb 21.",
+    blurb: "The full week and the cut start together. Every lift opens at its suggested weight and climbs by its own rule. The intervals are 4 × 3 minutes in January and 4 × 4 from February, Sunday's Zone 2 is 60 minutes, and the run starts on Feb 7 at 20 minutes and is at 24 by Feb 21.",
   },
   { id: "deload-1", label: "Deload", start: "2027-02-22", end: "2027-02-28", blurb: DELOAD_PHASE, deload: true },
   {
@@ -1145,7 +1146,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "Block 2",
     start: "2027-03-01",
     end: "2027-04-04",
-    blurb: "The intervals stay at 4 × 4 minutes and go up in level, and Sunday's Zone 2 goes to 75. The run climbs from 30 minutes to 40. The cut runs through this block and should end early in the next: 175–178 on the scale or the abs showing, then back to 2,800.",
+    blurb: "The intervals stay at 4 × 4 minutes and go up in level, and Sunday's Zone 2 goes to 75. Sunday's run climbs from 26 minutes to 36, and Wednesday's Zone 2 opens with a second run, 15 minutes and then 20. The cut runs through this block and should end early in the next: 175–178 on the scale or the abs showing, then back to 2,800.",
     sunday: 75,
   },
   { id: "deload-2", label: "Deload", start: "2027-04-05", end: "2027-04-11", blurb: DELOAD_PHASE, deload: true },
@@ -1154,7 +1155,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "Block 3",
     start: "2027-04-12",
     end: "2027-05-16",
-    blurb: "Sunday's Zone 2 goes to 90 minutes, and the run climbs from 45 minutes to 55. The cut should end about mid-April, early in this block. Fed at 2,800 after that, which is when the press and the chest should move most.",
+    blurb: "Sunday's Zone 2 goes to 90 minutes, and its run climbs from 38 minutes to 48. The cut should end about mid-April, early in this block. Fed at 2,800 after that, which is when the press and the chest should move most.",
     sunday: 90,
   },
   { id: "deload-3", label: "Deload", start: "2027-05-17", end: "2027-05-23", blurb: DELOAD_PHASE, deload: true },
@@ -1163,7 +1164,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "Block 4",
     start: "2027-05-24",
     end: "2027-06-20",
-    blurb: "Four weeks. Sunday stays at 90 minutes, and the run reaches an hour on Jun 6 and holds it. Jun 1 is the cut's limit.",
+    blurb: "Four weeks. Sunday stays at 90 minutes, and its run reaches 50 minutes on Jun 6 and holds it. Jun 1 is the cut's limit.",
     sunday: 90,
   },
   {
@@ -1228,7 +1229,7 @@ export const BC_WEEK: WeekDay[] = [
 export const DAY_OVERRIDES: Record<string, { slots?: Slot[]; note?: string }> = {
   [BC_ENDS]: {
     slots: [],
-    note: "The flight home, for now. If the trip runs longer, the BC week carries on until it ends.",
+    note: "The flight home, about now. If the trip runs longer, the BC week carries on until it ends.",
   },
 };
 
@@ -1258,16 +1259,18 @@ export function intervalDose(date: string): string {
   return [...INTERVAL_STEPS].reverse().find((s) => s.from <= date)?.dose ?? INTERVAL_STEPS[0].dose;
 }
 
-/** One easy run-walk a week from here, inside Sunday's Zone 2. */
+/** An easy run every Sunday from here, inside that day's Zone 2. */
 export const RUN_WALK_FROM = "2027-02-07";
 
 /**
  * The Sunday run, one row a Sunday from `RUN_WALK_FROM`: the line where every
- * Sunday goes well. Redrawn December 16, 2026, when the owner called the first
- * ladder, a minute at a time to 30 unbroken on June 20, far too slow: he could
- * run 30 minutes now. So it opens at 20 minutes, reaches 30 unbroken on
- * February 21 and an hour on June 6, 5 minutes a step. `run` is the minutes
- * spent running. The fourth, tenth, sixteenth and last rows are deload
+ * Sunday goes well. Redrawn December 21, 2026, so that no run is more than 10%
+ * longer than the longest of the 30 days before it, the line past which a
+ * study of 5,205 runners found more injuries (Frandsen 2025). It opens at 20
+ * minutes, reaches 30 on March 21 and 50 on June 6, with a second short run
+ * midweek from March making up the volume. The December 16 ladder went 5
+ * minutes a step, to 30 on February 21 and an hour on June 6. `run` is the
+ * minutes spent running. The fourth, tenth, sixteenth and last rows are deload
  * Sundays and step back. He was told the lungs are ahead of the shins,
  * Achilles and knees, which twice-weekly jumps already load, so a sore joint
  * repeats the row and the rows after it slide a week. The name is from the
@@ -1275,27 +1278,44 @@ export const RUN_WALK_FROM = "2027-02-07";
  */
 export const RUN_WALK: { dose: string; run: number }[] = [
   { dose: "20 min running, easy, with a walk break if you need one", run: 20 },
-  { dose: "25 min running, unbroken", run: 25 },
+  { dose: "22 min running, unbroken", run: 22 },
+  { dose: "24 min running, unbroken", run: 24 },
+  { dose: "18 min running, easy", run: 18 },
+  { dose: "26 min running, unbroken", run: 26 },
+  { dose: "28 min running, unbroken", run: 28 },
   { dose: "30 min running, unbroken", run: 30 },
-  { dose: "20 min running, easy", run: 20 },
-  { dose: "30 min running, unbroken", run: 30 },
-  { dose: "35 min running, unbroken", run: 35 },
-  { dose: "35 min running, unbroken", run: 35 },
+  { dose: "33 min running, unbroken", run: 33 },
+  { dose: "36 min running, unbroken", run: 36 },
+  { dose: "24 min running, easy", run: 24 },
+  { dose: "38 min running, unbroken", run: 38 },
   { dose: "40 min running, unbroken", run: 40 },
-  { dose: "40 min running, unbroken", run: 40 },
-  { dose: "25 min running, easy", run: 25 },
+  { dose: "42 min running, unbroken", run: 42 },
   { dose: "45 min running, unbroken", run: 45 },
-  { dose: "45 min running, unbroken", run: 45 },
-  { dose: "50 min running, unbroken", run: 50 },
-  { dose: "50 min running, unbroken", run: 50 },
-  { dose: "55 min running, unbroken", run: 55 },
+  { dose: "48 min running, unbroken", run: 48 },
   { dose: "30 min running, easy", run: 30 },
-  { dose: "55 min running, unbroken", run: 55 },
-  { dose: "60 min running, unbroken", run: 60 },
-  { dose: "60 min running, unbroken", run: 60 },
-  { dose: "60 min running, unbroken", run: 60 },
-  { dose: "40 min running, easy", run: 40 },
+  { dose: "48 min running, unbroken", run: 48 },
+  { dose: "50 min running, unbroken", run: 50 },
+  { dose: "50 min running, unbroken", run: 50 },
+  { dose: "50 min running, unbroken", run: 50 },
+  { dose: "35 min running, easy", run: 35 },
 ];
+
+/** The longest run the ladder reaches. */
+export const RUN_TOP = Math.max(...RUN_WALK.map((r) => r.run));
+
+/**
+ * The week's second run, inside Wednesday's Zone 2, agreed on December 21,
+ * 2026: one run a week was a thin base for a sixteen-week half build. It
+ * starts after February's four Sundays, 15 minutes for two weeks and on a
+ * deload, 20 otherwise, and never grows past that in this block.
+ */
+export const MIDWEEK_RUN_FROM = "2027-03-03";
+
+export const midweekRun = (date: string, deload: boolean): number =>
+  deload || date < "2027-03-17" ? 15 : 20;
+
+export const midweekRunNote = (minutes: number) =>
+  `The week's second run goes first and counts toward the hour: ${minutes} min, easy. If this lands on the day after the heavy day, ride instead. It waits until February's Sundays have left no joint sore.`;
 
 /** The line a run-walk Sunday's card carries. */
 export const runWalkNote = (dose: string, minutes: number) =>
@@ -1317,11 +1337,11 @@ export const PROGRESSION: { what: string; rule: string }[] = [
   },
   {
     what: "Cardio",
-    rule: "This is what the calendar dates. The intervals are 4 × 3 minutes in January and 4 × 4 from February, with a level up when the fourth is comfortable. Sunday's Zone 2 is 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3. The run has a step for every Sunday from Feb 7: 30 minutes unbroken on Feb 21 and an hour by Jun 6.",
+    rule: "This is what the calendar dates. The intervals are 4 × 3 minutes in January and 4 × 4 from February, with a level up when the fourth is comfortable. Sunday's Zone 2 is 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3. The run has a step for every Sunday from Feb 7: 30 minutes on Mar 21 and 50 by Jun 6, never more than 10% over the longest of the past month. Wednesday adds a second run from Mar 3, 15 minutes and then 20.",
   },
   {
     what: "Jumps",
-    rule: "Nothing is loaded. Reach for a higher spot on the wall once most of a session's jumps touch the old one, and read the jump itself from air time on film each deload Saturday.",
+    rule: "Nothing is loaded. Reach for a higher spot on the wall once most of a session's jumps touch the old one, and read the jump itself from film on the four deload Saturdays, standing and off a run-up.",
   },
   {
     what: "What holds",
@@ -1337,9 +1357,12 @@ export const PROGRESSION: { what: string; rule: string }[] = [
   },
 ];
 
-const BLOCK_TEST = "Block test: three standing jumps on film, then a max set of pullups";
+const BLOCK_TEST = "Block test: standing and approach jumps on film, then a max set of pullups";
 const BLOCK_TEST_NOTE =
-  "Film the three standing jumps first, from the side in slow motion, before the pogo hops. The max set of pullups takes the place of the paused press session's 2 × 5.";
+  "Film three standing jumps and then three approach jumps first, from the side in slow motion, before the pogo hops. These four Saturdays are the only days that get filmed. The max set of pullups takes the place of the paused press session's 2 × 5.";
+
+const DUNK_DAY_NOTE =
+  "Warm up and take the dunk attempts first, while the legs are fresh, and film three of them: they are the day's approach jumps. Then three standing jumps on film, and the max set of pullups in place of the paused press session's 2 × 5.";
 
 /** The dates worth a star. */
 export const MILESTONES: Record<string, { what: string; note?: string }> = {
@@ -1349,11 +1372,18 @@ export const MILESTONES: Record<string, { what: string; note?: string }> = {
     note: "2,500 kcal with protein at 180, about three quarters of a pound a week, until the scale reads 175–178.",
   },
   "2027-02-07": { what: "The first run" },
+  "2027-03-03": { what: "The second weekly run starts" },
   "2027-02-27": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
   "2027-04-10": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
-  "2027-05-22": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
+  "2027-05-22": {
+    what: "First dunk attempt, at a hoop, and the block test",
+    note: DUNK_DAY_NOTE,
+  },
   "2027-06-01": { what: "The cut's limit", note: "Back to 2,800 from today if the cut is still running." },
-  "2027-06-26": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE },
+  "2027-06-26": {
+    what: "Second dunk attempt, at a hoop, and the block test",
+    note: `${DUNK_DAY_NOTE} It is the last rested Saturday before the half marathon build cuts the jumps to one session.`,
+  },
   "2027-06-27": {
     what: "The block ends",
     note: "The half marathon build starts tomorrow: sixteen weeks to Oct 17.",
@@ -1425,14 +1455,14 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   },
   {
     name: "Dunk",
-    target: "touch 6–8 in over the rim",
-    plan: "You're 6 ft 4, could nearly graze one in before August, and just about palm the ball. The approach jumps reach for a spot on the gym wall, air time on slow-motion film tracks the jump on each deload week's Saturday, and a hoop, when one is near, is the test. The cut and the jumps both move it.",
+    target: "Sat May 22",
+    plan: "You're 6 ft 4, could nearly graze one in before August, and just about palm the ball. A dunk needs a touch 6–8 in over the rim. The first attempt is Saturday May 22, about a month after the cut and on rested legs, and the second is June 26; both need a hoop. Until then the approach jumps reach for a spot on the gym wall, and standing and approach jumps go on film on the four deload Saturdays.",
     state: "new",
   },
   {
     name: "Half marathon",
     target: "October 2027",
-    plan: "The TCS Toronto Waterfront half, on Oct 17 if it keeps its Sunday. One easy run a week from February, inside the Zone 2 hours, to an hour by June. The 16-week build starts Jun 28, after this block, with the jumps down to one session.",
+    plan: "The TCS Toronto Waterfront half, on Oct 17 if it keeps its Sunday. An easy run every Sunday from February, to 50 minutes by June, and a second of 15 to 20 minutes on Wednesday from March, both inside the Zone 2 hours. The 16-week build starts Jun 28, after this block, with the jumps down to one session.",
     state: "new",
   },
 ];
@@ -1463,10 +1493,10 @@ export const KEY_DATES: { when: string; what: string; detail: string; travel?: b
   {
     when: "Mon Dec 21",
     what: "Trial heavy day",
-    detail: "The new heavy day, at home: the leg press goes in, and the trap bar goes last at 240. The press is on an incline from here, and Dec 21, Dec 23 and Dec 29 find where each tool starts.",
+    detail: "Skipped for the right wrist. Dec 29 is the first go at the new heavy day, and Dec 23 and Dec 29 find where the incline press starts, if the wrist allows.",
   },
   {
-    when: "Dec 24 – Jan 9",
+    when: "Dec 24 – Jan 10",
     what: "BC, one gym day a week",
     detail: "The heavy day at a gym there, on Dec 29 and then weekly. At home, a bike and one 25 lb dumbbell: jumps, pushups, rows and curls on Thursday and Saturday, and the bike every day but the gym day, about four hours a week: a long ride on Sunday, intervals on Thursday, a steady-hard ride on the second Saturday and easy rides between. The week off and these weeks stand in for January's deload.",
     travel: true,
@@ -1474,7 +1504,7 @@ export const KEY_DATES: { when: string; what: string; detail: string; travel?: b
   {
     when: "Mon Jan 4",
     what: "The next block starts, in BC",
-    detail: "One more week on the BC shape, with the flight home on Jan 9, for now. The gym day takes two more sets of incline press and lateral raises with the heavy day. The week of Jan 11 is the normal week at home. Food as now.",
+    detail: "One more week on the BC shape, with the flight home about Jan 10. The gym day takes two more sets of incline press and lateral raises with the heavy day. The week of Jan 11 is the normal week at home. Food as now.",
   },
   {
     when: "Mon Jan 18",
@@ -1484,12 +1514,22 @@ export const KEY_DATES: { when: string; what: string; detail: string; travel?: b
   {
     when: "Sun Feb 7",
     what: "The first run",
-    detail: "One a week, first thing on Sunday: 20 easy minutes. The calendar has every Sunday's step, to 30 minutes unbroken on Feb 21 and an hour by Jun 6.",
+    detail: "First thing on Sunday: 20 easy minutes. The calendar has every Sunday's step, to 30 minutes on Mar 21 and 50 by Jun 6.",
+  },
+  {
+    when: "Wed Mar 3",
+    what: "The second run",
+    detail: "15 easy minutes at the start of Wednesday's Zone 2, 20 from Mar 17, if February's Sundays left no joint sore.",
   },
   {
     when: "Jan 18 – Jun 27",
     what: "Four blocks, a deload after each",
-    detail: "The deload weeks start Feb 22, Apr 5, May 17 and Jun 21. The Saturday of each, Feb 27, Apr 10, May 22 and Jun 26, takes three standing jumps on slow-motion film, for air time, and a max set of pullups, on rested legs. The jump gets tested at a hoop whenever one is near.",
+    detail: "The deload weeks start Feb 22, Apr 5, May 17 and Jun 21. The Saturday of each, Feb 27, Apr 10, May 22 and Jun 26, takes three standing and three approach jumps on slow-motion film, for air time, and a max set of pullups, on rested legs.",
+  },
+  {
+    when: "Sat May 22",
+    what: "The first dunk attempt",
+    detail: "At a hoop, about a month after the cut ends. The second is Sat Jun 26. Find the hoop by the end of April, and use it on Feb 27 and Apr 10 too if you can.",
   },
   {
     when: "About mid-April",
@@ -1502,6 +1542,9 @@ export const KEY_DATES: { when: string; what: string; detail: string; travel?: b
     detail: "Sixteen weeks to the TCS Toronto Waterfront half, planned in June. Outside this block.",
   },
 ];
+
+/** Where the cut stops, on the 7-day average of the scale. */
+export const CUT_TARGET = { min: 175, max: 178 };
 
 export const CUT: { what: string; why: string }[] = [
   { what: "The stretch day and the two home off days", why: "None serves a goal directly. Pogos moved to the jump day and calf raises to the hips-and-calves block." },
@@ -1525,15 +1568,16 @@ export const HYPERMOBILITY: string[] = [
   "On the leg press the hips stay on the pad and the knees never lock.",
   "Heavy bag with wraps and gloves, punching through the bag, never into the air. The rower only while the back is quiet.",
   "A deload after each block, in the weeks of Feb 22, Apr 5, May 17 and Jun 21: same sessions, weights down 10–15%, intervals out.",
-  "The run adds 5 minutes at most in a week, and stops for a sore shin, Achilles or knee, not for hard breathing: the lungs are ahead of the tendons.",
+  "No run is more than 10% longer than the longest of the past month, and it stops for a sore shin, Achilles or knee, not for hard breathing: the lungs are ahead of the tendons.",
 ];
 
 export const BEFORE: string[] = [
-  "Film three standing jumps from the side at 240 frames a second, for a first air time. Frames in the air ÷ 240 is the time in seconds, and 48.3 × that time squared is the height in inches.",
+  "Film three standing jumps and three approach jumps from the side at 240 frames a second, once, for a first air time. After that it is the four deload Saturdays only. Frames in the air ÷ 240 is the time in seconds, and 48.3 × that time squared is the height in inches.",
   "Resting heart rate on waking, a full 60-second count at the wrist, when you can. None has been logged since Sep 5.",
   "Zone 2 starts in BC in December, on the bike there: easy rides of 40 to 45 minutes and a long ride on Sunday, 60 and then 75.",
   "Weigh in on at least four mornings a week, and tape the waist at the navel once a week. Tape the chest at the nipple line once a month.",
-  "Find where each tool starts on the incline press: one tool on each of Dec 21, Dec 23 and Dec 29, the Life Fitness press on a home day, at the weight where 8 leaves two reps.",
-  "Ask the physio about the right wrist: pressing, gripping, and when forearm work can start.",
-  "Find the leg press weight on the two trial heavy days, Dec 21 and Dec 29: one set of 8 at 180, then 230 if that left more than three.",
+  "Find where each tool starts on the incline press: the Life Fitness press on Dec 23 and one other tool on Dec 29, if the wrist allows, at the weight where 8 leaves two reps.",
+  "Get the right wrist cleared by the physio before the week of Jan 11, the first with three pressing days: pressing, gripping, and when forearm work can start.",
+  "Measure your standing reach against a wall, one hand up and flat feet. The dunk figure rests on an estimate until then.",
+  "Find the leg press weight on Dec 29: one set of 8 at 180, then 230 if that left more than three.",
 ];

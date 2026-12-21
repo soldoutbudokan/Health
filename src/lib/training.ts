@@ -296,51 +296,6 @@ export function liftSeries(
     }));
 }
 
-const HEAVY_SESSIONS: SessionType[] = ["heavy-lower", "heavy-upper"];
-
-export interface TopSetPoint {
-  date: string;
-  value: number;
-  reps?: number;
-  source: WorkoutSet["source"];
-  /** A top set short of the goal's rep count, e.g. Oct 8's 170 × 2. */
-  short: boolean;
-}
-
-/**
- * A goal lift's top set on each heavy day, oldest first: the progression line
- * on the dashboard. Light days are left out because they run the same lift
- * lighter on purpose, and mixed in they would draw every light lower as a
- * slump. The top set is the day's heaviest whatever its reps, since that is
- * the set the plan grades; one short of the goal's reps is flagged rather than
- * swapped for a lighter back-off that made them. Reference points outside any
- * session (the August handoff) are kept, so the line starts where the goal did.
- */
-export function heavyTopSets(
-  sets: WorkoutSet[],
-  exercise: string,
-  reps: number,
-  from: string,
-): TopSetPoint[] {
-  const best = new Map<string, WorkoutSet>();
-  for (const s of sets) {
-    if (!sameExercise(s.exercise, exercise)) continue;
-    if (s.weightLbs === undefined || s.date < from) continue;
-    if (s.session !== undefined && !HEAVY_SESSIONS.includes(s.session)) continue;
-    const cur = best.get(s.date);
-    if (!cur || s.weightLbs > cur.weightLbs!) best.set(s.date, s);
-  }
-  return [...best.values()]
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .map((s) => ({
-      date: s.date,
-      value: s.weightLbs!,
-      reps: s.reps,
-      source: s.source,
-      short: s.reps !== undefined && s.reps < reps,
-    }));
-}
-
 /* ------------------------------------------------------------------- pace */
 
 export interface GoalProgress {
@@ -491,17 +446,15 @@ export function gymSessionsIn(sessions: Session[], from: string, to: string): nu
 }
 
 /**
- * Every logged session in the window, whatever kind. Reported beside
- * `gymSessionsIn()` rather than instead of it, because the two answer
- * different questions and the strip was answering only one of them: a
- * conditioning day is training that happened, but it is not one of the four
- * lifting days the program prescribes, so folding it into that count would
- * read three lifts and a sled bout as a complete week.
+ * Days in the window with anything logged but the daily routine, which
+ * `dailyDaysIn()` reports. Reported beside `gymSessionsIn()` because a cardio
+ * day is training and isn't a lifting day. It counted sessions until December
+ * 21, 2026; a visit in the 2027 block is up to three of those.
  */
-export function sessionsIn(sessions: Session[], from: string, to: string): number {
-  // The daily routine is left out: it runs every day, so counting it would
-  // turn "sessions" into a count of days. `dailyDaysIn()` reports it instead.
-  return sessions.filter((s) => s.date >= from && s.date <= to && s.type !== "daily").length;
+export function trainingDaysIn(sessions: Session[], from: string, to: string): number {
+  return new Set(
+    sessions.filter((s) => s.date >= from && s.date <= to && s.type !== "daily").map((s) => s.date),
+  ).size;
 }
 
 /** Days in the range with the daily routine logged, added November 11, 2026. */
@@ -517,12 +470,25 @@ export function dailyDaysIn(sessions: Session[], from: string, to: string): numb
  * Undefined rather than "infinity" because a log that starts today has not
  * gone a long time without a deload — it has no opinion yet, and the page
  * should say so instead of raising a false alarm on day one.
+ *
+ * A deload is either a session flagged as one or a stretch in
+ * `data/breaks.csv` flagged as one, since a week off has no session to carry
+ * the flag. A stretch counts from its last day, or from today while it runs.
  */
-export function weeksSinceDeload(sessions: Session[], today: string): number | undefined {
-  const last = [...sessions].reverse().find((s) => s.deload);
+export function weeksSinceDeload(
+  sessions: Session[],
+  breaks: TrainingBreak[],
+  today: string,
+): number | undefined {
+  const dates = [
+    ...sessions.filter((s) => s.deload && s.date <= today).map((s) => s.date),
+    ...breaks
+      .filter((b) => b.deload && b.start <= today)
+      .map((b) => (b.end < today ? b.end : today)),
+  ].sort();
+  const last = dates.at(-1);
   if (!last) return undefined;
-  const days =
-    (parseDateKey(today).getTime() - parseDateKey(last.date).getTime()) / 86_400_000;
+  const days = (parseDateKey(today).getTime() - parseDateKey(last).getTime()) / 86_400_000;
   return Math.floor(days / 7);
 }
 
@@ -553,6 +519,19 @@ export function bodyweightSeries(
   return [...byDate.entries()]
     .map(([date, lbs]) => ({ date, lbs }))
     .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
+ * The mean of the readings in the seven days ending on each reading. One
+ * morning swings about a pound either way, which is more than a week of the
+ * cut, so this is the line to read. Averages what was weighed, never seven.
+ */
+export function weeklyAverage(points: BodyweightPoint[]): BodyweightPoint[] {
+  return points.map((p) => {
+    const from = addDays(p.date, -6);
+    const near = points.filter((q) => q.date >= from && q.date <= p.date);
+    return { date: p.date, lbs: near.reduce((sum, q) => sum + q.lbs, 0) / near.length };
+  });
 }
 
 /* ------------------------------------------------ comparison with the plan */
@@ -696,12 +675,20 @@ export function setLabel(s: WorkoutSet): string {
   if (s.weightLbs !== undefined && s.reps !== undefined) {
     return `${round(s.weightLbs, 1)} × ${s.reps}`;
   }
-  if (s.durationMin !== undefined) return `${round(s.durationMin, 1)} min`;
+  if (s.durationMin !== undefined || s.distanceKm !== undefined) {
+    return [
+      s.distanceKm !== undefined ? `${round(s.distanceKm, 2)} km` : undefined,
+      s.durationMin !== undefined ? `${round(s.durationMin, 1)} min` : undefined,
+      s.avgHrBpm !== undefined ? `${round(s.avgHrBpm)} bpm` : undefined,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
   if (s.reps !== undefined) return `${s.reps} rep${s.reps === 1 ? "" : "s"}`;
   if (s.weightLbs !== undefined) return `${round(s.weightLbs, 1)} lbs`;
   return "—";
 }
 
 export function workingSets(sets: WorkoutSet[]): WorkoutSet[] {
-  return sets.filter((s) => s.kind !== "warmup" && s.kind !== "finisher");
+  return sets.filter((s) => !["warmup", "cardio", "finisher"].includes(s.kind));
 }

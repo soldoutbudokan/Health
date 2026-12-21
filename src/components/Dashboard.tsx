@@ -41,6 +41,8 @@ interface Props {
   hits: Record<"home" | "all", { days: HitRate; weeks: HitRate }>;
   /** Bodyweight readings — training-file data that renders with the food. */
   bodyweight: BodyweightPoint[];
+  /** Where the cut stops, shaded on the bodyweight chart. */
+  weightTarget: { min: number; max: number };
   /** Shaded on the trend charts, so a week away doesn't read as a collapse. */
   breaks: TrendBreak[];
   /** The day being looked at. Owned by `TodayView`, shared with training. */
@@ -69,6 +71,7 @@ export function Dashboard({
   streak,
   hits,
   bodyweight,
+  weightTarget,
   breaks,
   date,
   onDateChange,
@@ -412,7 +415,7 @@ export function Dashboard({
       {/* Standing, unlike the trends above — bodyweight is the diet's slow
           output, so it charts here and ignores the selected day. */}
       {bodyweight.length > 0 && (
-        <BodyweightChart points={bodyweight} today={builtOn} height={130} />
+        <BodyweightChart points={bodyweight} target={weightTarget} today={builtOn} height={130} />
       )}
 
       <p className="pb-2 text-center text-xs leading-relaxed text-muted">

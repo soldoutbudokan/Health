@@ -1,6 +1,6 @@
 import { formatDay } from "@/lib/labels";
 import type { DaySlot } from "@/lib/training";
-import { GYM_SESSIONS, SESSION_SHORT } from "@/lib/trainingTypes";
+import { CARDIO_SESSIONS, GYM_SESSIONS, SESSION_SHORT, liftingTarget } from "@/lib/trainingTypes";
 
 /**
  * The last seven days as a strip — orienting, so it sits above the detail
@@ -10,16 +10,16 @@ import { GYM_SESSIONS, SESSION_SHORT } from "@/lib/trainingTypes";
 export function WeekStrip({
   week,
   gymThisWeek,
-  sessionsThisWeek,
+  daysThisWeek,
   dailyThisWeek,
   sinceDeload,
   today,
 }: {
   week: DaySlot[];
-  /** The four programmed lifting days only — the program's own target. */
+  /** Lifting days only, against `liftingTarget()`. */
   gymThisWeek: number;
-  /** Everything logged, lifting or not, except the daily routine. */
-  sessionsThisWeek: number;
+  /** Days with anything logged, lifting or not, except the daily routine. */
+  daysThisWeek: number;
   /** Days with the daily routine logged, out of the seven. */
   dailyThisWeek: number;
   sinceDeload: number | undefined;
@@ -33,19 +33,19 @@ export function WeekStrip({
           Two figures, because "3 of 4 gym sessions" was one number doing two
           jobs and getting one of them wrong: the sled bout happened at the gym,
           so a week with it read as a session short. The total counts what was
-          trained; the second counts only the four lifting days the program
+          trained; the second counts only the lifting days the program
           prescribes, which is the number progression actually depends on.
         */}
         <span className="tnum text-xs text-muted">
-          {sessionsThisWeek} session{sessionsThisWeek === 1 ? "" : "s"} ·{" "}
-          {gymThisWeek} of 4 lifting
+          {daysThisWeek} day{daysThisWeek === 1 ? "" : "s"} trained ·{" "}
+          {gymThisWeek} of {liftingTarget(today)} lifting
         </span>
       </div>
       <ol className="mt-2.5 grid grid-cols-7 gap-1.5">
         {week.map((d) => {
           // The four filled chip states, and the whole of that colour scale: a
-          // gym day in slot-1 blue, a conditioning day in magenta, a full-body
-          // day in purple, a stretch day in teal. Every other day is a neutral
+          // gym day in slot-1 blue, a cardio day in magenta, a full-body
+          // day in purple, a jump or stretch day in teal. Every other day is a neutral
           // surface, so nothing else competes and the four only ever separate
           // from each other — which they do all-pairs in both modes, see
           // globals.css and scripts/validate_palette.js.
@@ -66,12 +66,12 @@ export function WeekStrip({
             ? { background: "var(--series-fullbody)", color: "var(--on-fullbody)" }
             : isGym
               ? { background: "var(--series-protein)", color: "#ffffff" }
-              : d.session?.type === "conditioning"
+              : d.session && CARDIO_SESSIONS.includes(d.session.type)
                 ? {
                     background: "var(--series-conditioning)",
                     color: "var(--on-conditioning)",
                   }
-                : d.session?.type === "stretch" || d.session?.type === "daily"
+                : d.session && ["stretch", "daily", "jumps"].includes(d.session.type)
                   ? {
                       background: "var(--series-stretch)",
                       color: "var(--on-stretch)",
@@ -111,9 +111,9 @@ export function WeekStrip({
       </ol>
       <p className="mt-2 text-[11px] leading-snug text-muted">
         {sinceDeload === undefined
-          ? "No deload week recorded yet. The plan calls for one every 4–5 weeks — mark it in data/sessions.csv when it happens."
+          ? "No deload week recorded yet. The plan calls for one every 4–5 weeks — mark it in data/sessions.csv or data/breaks.csv when it happens."
           : `${sinceDeload} week${sinceDeload === 1 ? "" : "s"} since the last deload. The plan calls for one every 4–5 weeks.`}{" "}
-        Daily routine on {dailyThisWeek} of the 7 days.
+        {dailyThisWeek > 0 && `Daily routine on ${dailyThisWeek} of the 7 days.`}
       </p>
     </section>
   );

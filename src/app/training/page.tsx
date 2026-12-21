@@ -12,7 +12,7 @@ import {
   bodyweightSeries,
   comparePlan,
   gymSessionsIn,
-  sessionsIn,
+  trainingDaysIn,
   dailyDaysIn,
   goalProgress,
   latestSession,
@@ -32,6 +32,7 @@ import { LiftChart } from "@/components/LiftChart";
 import { RmChart } from "@/components/RmChart";
 import { WeekStrip } from "@/components/WeekStrip";
 import { BodyweightChart } from "@/components/BodyweightChart";
+import { CUT_TARGET } from "@/data/nextBlock";
 
 /**
  * Server component: reads the three training files at build time and renders
@@ -65,9 +66,9 @@ export default function TrainingPage() {
   const progress = goalProgress(goals, sets, today);
   const week = weekStrip(sessions, breaks, today);
   const gymThisWeek = gymSessionsIn(sessions, addDays(today, -6), today);
-  const sessionsThisWeek = sessionsIn(sessions, addDays(today, -6), today);
+  const daysThisWeek = trainingDaysIn(sessions, addDays(today, -6), today);
   const dailyThisWeek = dailyDaysIn(sessions, addDays(today, -6), today);
-  const sinceDeload = weeksSinceDeload(sessions, today);
+  const sinceDeload = weeksSinceDeload(sessions, breaks, today);
 
   const chartWindowStart = goals.baselineOn
     ? addDays(goals.baselineOn, -CHART_LOOKBACK_DAYS)
@@ -103,7 +104,7 @@ export default function TrainingPage() {
       <WeekStrip
         week={week}
         gymThisWeek={gymThisWeek}
-        sessionsThisWeek={sessionsThisWeek}
+        daysThisWeek={daysThisWeek}
         dailyThisWeek={dailyThisWeek}
         sinceDeload={sinceDeload}
         today={today}
@@ -153,7 +154,7 @@ export default function TrainingPage() {
             />
           ))}
           {bodyweight.length > 0 && (
-            <BodyweightChart points={bodyweight} today={today} />
+            <BodyweightChart points={bodyweight} target={CUT_TARGET} today={today} />
           )}
         </div>
       )}

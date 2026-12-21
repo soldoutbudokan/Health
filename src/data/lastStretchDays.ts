@@ -76,7 +76,7 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       {
         name: "Incline press, bar or dumbbells",
         dose: "Sets of 8, up a step each",
-        how: "Whichever Dec 21 didn't use. The same rule. Each number starts the next block on its tool.",
+        how: "If the wrist is fine after the machine. The same rule. Each number starts the next block on its tool.",
       },
     ],
   },
@@ -92,7 +92,7 @@ export const DAY_PLANS: Record<string, DayPlan> = {
     items: [
       { name: "Approach jumps", dose: "3 × 3", how: "Only if this gym has the headroom the house doesn't." },
       { ...pressTrial, how: "On the bar or dumbbells, whichever still needs a number. Stop climbing when a set leaves two reps, then 2 × 8 to 10 lighter." },
-      { name: "Bulgarian split squat", dose: "2 × 6 a leg, 60 a hand" },
+      { name: "Bulgarian split squat", dose: "2 × 6 a leg, 55 a hand" },
       { name: "Leg press", dose: "2 × 8", how: "Set by feel on a different machine, three reps left." },
       { name: "Pullups", dose: "2 × 5" },
       { name: "Incline press, second tool", dose: "2 × 8 to 12", how: "In place of the dips, which keeps the day near 70 minutes." },

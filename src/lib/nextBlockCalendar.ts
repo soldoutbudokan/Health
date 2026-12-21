@@ -11,7 +11,10 @@ import {
   PRESS_TOOLS,
   RUN_WALK,
   RUN_WALK_FROM,
+  MIDWEEK_RUN_FROM,
   intervalDose,
+  midweekRun,
+  midweekRunNote,
   runWalkNote,
   type BlockDay,
   type LatestKey,
@@ -28,8 +31,7 @@ import { SESSION_LABELS, type Session, type WorkoutSet } from "./trainingTypes";
  *
  * Two things here read the log. A day's tick: a day is done when
  * `data/sessions.csv` carries any session on it, since this block lets a
- * session move inside its week and none of its sessions has a type of its own
- * yet. And a lift's last logged sets, which a card prints beside the
+ * session move inside its week. And a lift's last logged sets, which a card prints beside the
  * suggested weight and leads with once the block is under way. Nothing is
  * clicked and nothing is saved.
  */
@@ -39,8 +41,8 @@ import { SESSION_LABELS, type Session, type WorkoutSet } from "./trainingTypes";
 /**
  * Every day of the block, from its week's template. The template gives the
  * sessions; the cardio's dated steps are written on here: the intervals'
- * length for the month, Sunday's Zone 2 for the block, and the run-walk's
- * rounds for that Sunday.
+ * length for the month, Sunday's Zone 2 for the block, that Sunday's run and,
+ * from March, the short one in Wednesday's Zone 2.
  */
 export function blockDays(): BlockDay[] {
   const out: BlockDay[] = [];
@@ -68,6 +70,11 @@ export function blockDays(): BlockDay[] {
         if (!run || minutes === undefined) return { ...s, minutes };
         runNote = runWalkNote(run.dose, minutes);
         return { ...s, minutes, dose: run.dose, tag: `run ${run.run} min` };
+      }
+      if (s.id === "Z" && !sunday && date >= MIDWEEK_RUN_FROM) {
+        const minutes = midweekRun(date, deload);
+        runNote = midweekRunNote(minutes);
+        return { ...s, dose: `${minutes} min running, easy`, tag: `run ${minutes} min` };
       }
       return s;
     });

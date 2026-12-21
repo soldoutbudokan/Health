@@ -127,8 +127,8 @@ export default function LastStretchPage() {
               on Dec 9, then the trap bar&rsquo;s 300 &times; 5 on Dec 14. After that it&rsquo;s buffer.
               I took the rest of that week off, and the trap bar stays at 240 or under from
               here: one easy set, last in the session. The Smith squat has given way to split
-              squats. Dec 21 at home and Dec 29 at a gym in BC, where I am from Dec 24, try
-              the next block&rsquo;s heavy day. BC is one gym day a week; the other days are
+              squats. I skipped Dec 21 for the wrist, so Dec 29, at a gym in BC, is the first try
+              at the next block&rsquo;s heavy day. BC is one gym day a week; the other days are
               jumps, pushups, a 25 lb dumbbell and the bike at home. The next block starts Jan 4 whatever the
               bench is doing. The deadline is still Dec 31. There&rsquo;s no deload on the calendar before
               then; I took them off on Sep 30.

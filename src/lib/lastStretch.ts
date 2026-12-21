@@ -12,6 +12,7 @@ import {
   topSet,
 } from "./training";
 import {
+  CARDIO_SESSIONS,
   GYM_SESSIONS,
   SESSION_LABELS,
   type Session,
@@ -157,7 +158,7 @@ export const PHASES: Record<string, { label: string; blurb: string }> = {
   contingency: {
     label: "Contingency",
     blurb:
-      "Buffer after the goals, to Jan 3. Both lifts closed, so the rest of the week of Dec 14 is off and the triples at 300 came out: the trap bar stays at 240 or under from here. Dec 21 and Dec 29 try the next block's heavy day, the second at a gym in BC. BC runs from Dec 24 on one gym day a week, with the bike on every other day, about four hours a week with two hard rides, and pushups, rows, curls and calf raises at the house twice a week; the ceiling there is too low for jumps. The daily routine came off the calendar on Dec 15. The next block starts Jan 4.",
+      "Buffer after the goals, to Jan 3. Both lifts closed, so the rest of the week of Dec 14 is off and the triples at 300 came out: the trap bar stays at 240 or under from here. Dec 21 was skipped for the right wrist, so Dec 29, at a gym in BC, is the first try at the next block's heavy day. BC runs from Dec 24 on one gym day a week, with the bike on every other day, about four hours a week with two hard rides, and pushups, rows, curls and calf raises at the house twice a week; the ceiling there is too low for jumps. The daily routine came off the calendar on Dec 15. The next block starts Jan 4.",
   },
 };
 
@@ -511,6 +512,10 @@ function summaryOf(plan: PlanDay): string[] {
   return lines;
 }
 
+/** BC's rides are planned as `conditioning` and may be logged as Zone 2 or intervals. */
+const answers = (type: SessionType, slot: PlanSlot): boolean =>
+  type === slot || (slot === "conditioning" && CARDIO_SESSIONS.includes(type));
+
 /**
  * The session logged on a date. Two can share a day — Aug 22 carried a light
  * upper and a basketball row — so the planned type wins, then a lifting day,
@@ -519,7 +524,7 @@ function summaryOf(plan: PlanDay): string[] {
 function loggedOn(sessions: Session[], date: string, slot: PlanSlot): Session | undefined {
   const onDay = sessions.filter((s) => s.date === date);
   return (
-    onDay.find((s) => s.type === slot) ??
+    onDay.find((s) => answers(s.type, slot)) ??
     onDay.find((s) => GYM_SESSIONS.includes(s.type)) ??
     onDay[0]
   );
@@ -531,7 +536,7 @@ export function statusOf(
   today: string,
 ): DayStatus {
   if (logged) {
-    return logged.type === plan.slot || plan.slot === "rest" ? "done" : "swapped";
+    return answers(logged.type, plan.slot) || plan.slot === "rest" ? "done" : "swapped";
   }
   if (plan.slot === "rest") return "rest";
   if (plan.date >= today) return "upcoming";

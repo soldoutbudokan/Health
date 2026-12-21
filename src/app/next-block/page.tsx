@@ -330,7 +330,9 @@ export default function NextBlockPage() {
     .filter((c) => c.restingHrBpm !== undefined && c.date <= today)
     .sort((a, b) => a.date.localeCompare(b.date))
     .at(-1);
-  const jump = [...JUMP_TESTS].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const jumps = (["approach", "standing"] as const)
+    .map((kind) => JUMP_TESTS.filter((j) => j.kind === kind).sort((a, b) => a.date.localeCompare(b.date)).at(-1))
+    .filter((j) => j !== undefined);
   const presses = PRESS_TOOLS.map((tool) => ({
     id: tool.id,
     short: tool.short,
@@ -368,8 +370,8 @@ export default function NextBlockPage() {
             value={`~${dunkVerticalIn}`}
             unit="in vertical"
             under={
-              jump
-                ? `${verticalFromAirTime(jump.airTimeS).toFixed(1)} in on film, ${shortDay(jump.date)}`
+              jumps.length > 0
+                ? jumps.map((j) => `${verticalFromAirTime(j.airTimeS).toFixed(1)} in ${j.kind}, ${shortDay(j.date)}`).join(" · ")
                 : `Estimate, ${shortDay(DUNK.asOf)}. No jump filmed yet`
             }
           />
@@ -447,7 +449,7 @@ export default function NextBlockPage() {
           <p>
             Every press is on an incline, at about 30°, on the bar, the machine or dumbbells,
             whichever is free. Each keeps its own numbers, and the ones printed are first guesses
-            until Dec 21, Dec 23 and Dec 29 find the real ones.
+            until Dec 23 and Dec 29 find the real ones.
           </p>
         </div>
       </section>

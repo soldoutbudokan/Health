@@ -1,51 +1,37 @@
 "use client";
 
 import { useId, useState } from "react";
-import { round, parseDateKey } from "@/lib/nutrition";
+import { parseDateKey } from "@/lib/nutrition";
 import { formatDay } from "@/lib/labels";
-import type { TopSetPoint } from "@/lib/training";
+import type { GoalTrend } from "@/lib/goalTrends";
 
 /**
- * The goal lifts' heavy-day top sets over time, one small chart per lift in a
- * single card, each against its target. It replaced the lbs-moved chart on the
- * dashboard on October 22, 2026, by request: tonnage answered no question
- * anyone was asking, and whether the trap bar is closing on 300 is the one
- * this stretch is run for.
+ * The 2027 goals over time, one small chart each in a single card: resting
+ * heart rate, the longest run, the incline press on each tool and the approach
+ * jump. It charted the trap bar, squat and bench until December 21, 2026.
  *
- * Each lift gets its own y-scale, because 285 and 170 on one axis would flatten
- * both. The same HTML-marker trick as the other charts keeps the dots round
- * under the stretched SVG. The target is a dashed line rather than a pace line:
- * `/training` grades the pace, and the dashboard records.
+ * Each goal gets its own y-scale. The same HTML-marker trick as the other
+ * charts keeps the dots round under the stretched SVG. A goal with nothing
+ * logged is one line of text, not an empty plot.
  */
 
-export interface GoalLift {
-  id: string;
-  name: string;
-  unit: string;
-  target: number;
-  /** The rep count the goal is set at; a top set short of it draws hollow. */
-  reps: number;
-  colour: string;
-  points: TopSetPoint[];
-}
-
 interface Props {
-  lifts: GoalLift[];
+  trends: GoalTrend[];
   windowStart: string;
   today: string;
-  /** Height of each lift's plot. */
+  /** Height of each goal's plot. */
   height?: number;
 }
 
 const day = (key: string) => parseDateKey(key).getTime() / 86_400_000;
 
-function LiftRow({
-  lift,
+function TrendRow({
+  trend,
   windowStart,
   today,
   height,
 }: {
-  lift: GoalLift;
+  trend: GoalTrend;
   windowStart: string;
   today: string;
   height: number;
@@ -59,7 +45,8 @@ function LiftRow({
   const x = (key: string) => ((day(key) - t0) / span) * W;
 
   // The target sits in the scale so the gap to it is always in frame.
-  const values = [...lift.points.map((p) => p.value), lift.target];
+  const { target } = trend;
+  const values = trend.points.map((p) => p.value).concat(target ?? []);
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const pad = Math.max((hi - lo) * 0.15, 2);
@@ -67,17 +54,12 @@ function LiftRow({
   const yMax = hi + pad;
   const y = (v: number) => height - ((v - yMin) / (yMax - yMin)) * height;
 
-  // A short top set stays off the line: drawn through it, 170 × 2 would read
-  // as progress past the 165 × 5 before it.
-  const path = lift.points
-    .filter((p) => !p.short)
+  const path = trend.points
     .map((p, i) => `${i === 0 ? "M" : "L"}${x(p.date).toFixed(2)},${y(p.value).toFixed(2)}`)
     .join(" ");
 
-  const label = (p: TopSetPoint) =>
-    `${round(p.value, 1)}${p.reps !== undefined ? ` × ${p.reps}` : ` ${lift.unit}`}`;
-  const latest = lift.points[lift.points.length - 1];
-  const active = hover !== null ? lift.points[hover] : null;
+  const latest = trend.points[trend.points.length - 1];
+  const active = hover !== null ? trend.points[hover] : null;
 
   return (
     <div>
@@ -86,19 +68,18 @@ function LiftRow({
           <span
             aria-hidden
             className="inline-block h-2 w-2 shrink-0 rounded-full"
-            style={{ background: lift.colour }}
+            style={{ background: trend.colour }}
           />
-          <span className="truncate">{lift.name}</span>
+          <span className="truncate">{trend.name}</span>
         </span>
         <span className="tnum shrink-0 text-xs text-muted">
           {active
-            ? `${formatDay(active.date, today)} · ${label(active)}`
-            : latest
-              ? `${label(latest)} · target ${round(lift.target)}`
-              : `target ${round(lift.target)}`}
+            ? `${formatDay(active.date, today)} · ${active.label}`
+            : [latest ? latest.label : "none logged yet", trend.targetLabel].filter(Boolean).join(" · ")}
         </span>
       </div>
 
+      {trend.points.length > 0 && (
       <div className="relative" style={{ height }} onMouseLeave={() => setHover(null)}>
         <svg
           width="100%"
@@ -106,11 +87,13 @@ function LiftRow({
           viewBox={`0 0 ${W} ${height}`}
           preserveAspectRatio="none"
           role="img"
-          aria-label={`${lift.name}: ${lift.points.length} heavy-day top set${
-            lift.points.length === 1 ? "" : "s"
-          }${latest ? `, latest ${label(latest)} on ${latest.date}` : ""}, against a target of ${round(
-            lift.target,
-          )} ${lift.unit}`}
+          aria-label={[
+            `${trend.name}: ${trend.points.length} reading${trend.points.length === 1 ? "" : "s"}`,
+            latest && `latest ${latest.label} on ${latest.date}`,
+            trend.targetLabel,
+          ]
+            .filter(Boolean)
+            .join(", ")}
         >
           <defs>
             <clipPath id={clipId}>
@@ -119,21 +102,23 @@ function LiftRow({
           </defs>
 
           <g clipPath={`url(#${clipId})`}>
-            <line
-              x1="0"
-              x2={W}
-              y1={y(lift.target)}
-              y2={y(lift.target)}
-              stroke="var(--baseline)"
-              strokeWidth="1.5"
-              strokeDasharray="3 3"
-              vectorEffect="non-scaling-stroke"
-            />
+            {target !== undefined && (
+              <line
+                x1="0"
+                x2={W}
+                y1={y(target)}
+                y2={y(target)}
+                stroke="var(--baseline)"
+                strokeWidth="1.5"
+                strokeDasharray="3 3"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
             {path && (
               <path
                 d={path}
                 fill="none"
-                stroke={lift.colour}
+                stroke={trend.colour}
                 strokeWidth="2"
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -143,8 +128,7 @@ function LiftRow({
           </g>
         </svg>
 
-        {lift.points.map((p, i) => {
-          const hollow = p.short || p.source !== "logged";
+        {trend.points.map((p, i) => {
           return (
             <button
               key={p.date}
@@ -155,40 +139,37 @@ function LiftRow({
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
               onClick={() => setHover((h) => (h === i ? null : i))}
-              aria-label={`${lift.name}, ${formatDay(p.date, today)}: ${label(p)}${
-                p.source === "logged" ? "" : ` (${p.source} record)`
-              }`}
+              aria-label={`${trend.name}, ${formatDay(p.date, today)}: ${p.label}`}
             >
               <span
                 className="block rounded-full transition-transform"
                 style={{
                   width: hover === i ? 11 : 8,
                   height: hover === i ? 11 : 8,
-                  background: hollow ? "var(--page)" : lift.colour,
-                  border: `2px solid ${lift.colour}`,
+                  background: trend.colour,
+                  border: `2px solid ${trend.colour}`,
                 }}
               />
             </button>
           );
         })}
       </div>
+      )}
     </div>
   );
 }
 
-export function GoalLiftsChart({ lifts, windowStart, today, height = 56 }: Props) {
-  if (lifts.every((l) => l.points.length === 0)) return null;
-
+export function GoalTrendsChart({ trends, windowStart, today, height = 56 }: Props) {
   return (
     <figure className="card p-4">
       <figcaption className="mb-3 flex items-baseline justify-between gap-2">
-        <h3 className="shrink-0 text-sm font-semibold">Goal lifts</h3>
-        <span className="min-w-0 truncate text-xs text-muted">heavy-day top sets</span>
+        <h3 className="shrink-0 text-sm font-semibold">2027 goals</h3>
+        <span className="min-w-0 truncate text-xs text-muted">from the log</span>
       </figcaption>
 
       <div className="space-y-3">
-        {lifts.map((l) => (
-          <LiftRow key={l.id} lift={l} windowStart={windowStart} today={today} height={height} />
+        {trends.map((t) => (
+          <TrendRow key={t.id} trend={t} windowStart={windowStart} today={today} height={height} />
         ))}
       </div>
 
@@ -197,7 +178,7 @@ export function GoalLiftsChart({ lifts, windowStart, today, height = 56 }: Props
         <span>{formatDay(today, today)}</span>
       </div>
       <p className="mt-1.5 text-[11px] leading-snug text-muted">
-        Dashed: the target. Hollow: the August baseline, or a top set short of 5 reps.
+        Dashed: the target. The run is each week&rsquo;s longest. The jump is height from air time on film, against what a dunk needs.
       </p>
     </figure>
   );

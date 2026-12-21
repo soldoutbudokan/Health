@@ -4,12 +4,16 @@ import {
   readBreaks,
   readCheckins,
   readSessions,
-  readTrainingGoals,
   readWorkouts,
 } from "@/lib/trainingFile";
 import { hitRate, proteinStreak, toDateKey } from "@/lib/nutrition";
 import { dietBreaks } from "@/lib/training";
+import { goalTrends } from "@/lib/goalTrends";
+import { CUT_TARGET } from "@/data/nextBlock";
 import { TodayView } from "@/components/TodayView";
+
+/** The month the log starts, so the goals chart opens on the first readings. */
+const TRENDS_FROM = "2026-08-01";
 
 /**
  * Server component: reads the log off disk at build time and hands the parsed
@@ -29,6 +33,8 @@ export default function Page() {
   const goals = readGoals();
   const breaks = readBreaks();
   const diet = dietBreaks(breaks);
+  const sets = readWorkouts();
+  const checkins = readCheckins();
   const now = new Date();
   const today = toDateKey(now);
 
@@ -46,12 +52,14 @@ export default function Page() {
         home: hitRate(entries, goals, today, diet),
         all: hitRate(entries, goals, today, []),
       }}
-      sets={readWorkouts()}
+      sets={sets}
       sessions={readSessions()}
       breaks={breaks}
       dietBreaks={diet}
-      checkins={readCheckins()}
-      trainingGoals={readTrainingGoals()}
+      checkins={checkins}
+      trends={goalTrends(checkins, sets, TRENDS_FROM)}
+      trendsFrom={TRENDS_FROM}
+      weightTarget={CUT_TARGET}
     />
   );
 }
