@@ -242,6 +242,8 @@ paused press and arms, knees. Sunday Zone 2 with the run first, then hips.
 - No Smith squat. The split squat carries the legs, +5 a hand when both sets of 6
   are clean on both legs. A leg press is on trial.
 - Chest work is about 11 hard sets a week. Forearm work waits for the right wrist.
+- Thursday and Saturday go by station: the row, the cable stack, then the dumbbells. A
+  pair is two different muscles, so never the Y raise beside the lateral raise.
 - Pullups, dips, Y raise, leg curl and weighted jumps hold. Don't progress them.
 - Left out on purpose: the trunk block (turned down again on December 21), direct ab
   work, the Copenhagen plank, the overhead hold, pancakes in the warmup, drop jumps,
