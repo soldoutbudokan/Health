@@ -1307,7 +1307,11 @@ export const RUN_TOP = Math.max(...RUN_WALK.map((r) => r.run));
  * The week's second run, inside Wednesday's Zone 2, agreed on December 21,
  * 2026: one run a week was a thin base for a sixteen-week half build. It
  * starts after February's four Sundays, 15 minutes for two weeks and on a
- * deload, 20 otherwise, and never grows past that in this block.
+ * deload, 20 otherwise, and never grows past that in this block. It is on a
+ * treadmill, the owner said that evening, and the race is for about 2 hours:
+ * 5:41 a km, 10.6 km/h or 6.6 mph. A 1% incline costs about what the road does
+ * at that speed (Jones and Doust 1996). An easy run sits about a minute to a
+ * minute and a half a km slower.
  */
 export const MIDWEEK_RUN_FROM = "2027-03-03";
 
@@ -1315,7 +1319,7 @@ export const midweekRun = (date: string, deload: boolean): number =>
   deload || date < "2027-03-17" ? 15 : 20;
 
 export const midweekRunNote = (minutes: number) =>
-  `The week's second run goes first and counts toward the hour: ${minutes} min, easy. If this lands on the day after the heavy day, ride instead. It waits until February's Sundays have left no joint sore.`;
+  `The week's second run goes first and counts toward the hour: ${minutes} min on the treadmill at 1%, 5.2 to 5.6 mph, slower if you can't talk in full sentences. Race pace for a 2-hour half is 6.6 mph, and this run isn't for that. If this lands on the day after the heavy day, ride instead. It waits until February's Sundays have left no joint sore.`;
 
 /** The line a run-walk Sunday's card carries. */
 export const runWalkNote = (dose: string, minutes: number) =>
@@ -1461,8 +1465,8 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   },
   {
     name: "Half marathon",
-    target: "October 2027",
-    plan: "The TCS Toronto Waterfront half, on Oct 17 if it keeps its Sunday. An easy run every Sunday from February, to 50 minutes by June, and a second of 15 to 20 minutes on Wednesday from March, both inside the Zone 2 hours. The 16-week build starts Jun 28, after this block, with the jumps down to one session.",
+    target: "about 2 hours",
+    plan: "The TCS Toronto Waterfront half, on Oct 17 if it keeps its Sunday. Two hours is 5:41 a km, or 6.6 mph at 1% on a treadmill. An easy run every Sunday from February, to 50 minutes by June, and a second of 15 to 20 minutes on the treadmill on Wednesday from March, both inside the Zone 2 hours. The 16-week build starts Jun 28, after this block, with the jumps down to one session.",
     state: "new",
   },
 ];
@@ -1519,7 +1523,7 @@ export const KEY_DATES: { when: string; what: string; detail: string; travel?: b
   {
     when: "Wed Mar 3",
     what: "The second run",
-    detail: "15 easy minutes at the start of Wednesday's Zone 2, 20 from Mar 17, if February's Sundays left no joint sore.",
+    detail: "15 easy minutes on the treadmill, 5.2 to 5.6 mph at 1%, at the start of Wednesday's Zone 2, 20 from Mar 17, if February's Sundays left no joint sore.",
   },
   {
     when: "Jan 18 – Jun 27",

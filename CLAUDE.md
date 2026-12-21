@@ -255,7 +255,8 @@ paused press and arms, knees. Sunday Zone 2 with the run first, then hips.
   more than 10% past the longest of the past 30 days.** A sore shin, Achilles or knee
   repeats a row and slides the rest; hard breathing doesn't.
 - Wednesday adds a second run from March 3, 15 minutes and then 20, if February left
-  no joint sore. The race is the Toronto Waterfront half, October 17, 2027.
+  no joint sore. It is on a treadmill at 1%, 5.2 to 5.6 mph. The race is the Toronto
+  Waterfront half, October 17, 2027, in about 2 hours, which is 6.6 mph at 1%.
 
 **The dunk.** First attempt Saturday, May 22, second June 26, both at a hoop.
 Standing and approach jumps are filmed on the four deload Saturdays only; don't ask
