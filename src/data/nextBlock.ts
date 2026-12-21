@@ -404,8 +404,8 @@ export const LOADS: Record<LoadId, Load> = {
     start: "By feel",
     tail: ", no level logged yet",
     from: "No bike level, speed or heart rate is in the log. The first session finds the level where each interval's last minute allows only a few words.",
-    then: "4 × 3 min in January and 4 × 4 from February, then a level up whenever the fourth interval is comfortable",
-    log: ["Bike intervals", "Intervals"],
+    then: "4 × 3 min in January and 4 × 4 from February, then about 1% faster at the same level each time, and the next level at 5%",
+    log: ["Bike intervals", "House bike intervals", "Intervals"],
   },
   zone2: {
     group: "Joint blocks and cardio",
@@ -413,8 +413,8 @@ export const LOADS: Record<LoadId, Load> = {
     start: "By feel",
     tail: ", no level logged yet",
     from: "Nothing in the log gives a bike level or a treadmill speed. On the treadmill, 3.5 to 4 mph at 10 to 12% is a first try: speed it up until you can talk in full sentences and no more.",
-    then: "More resistance or speed as the same effort gets easier. Sunday's grows by the block: 60 min, then 75, then 90",
-    log: ["Zone 2", "Bike", "Elliptical", "Treadmill"],
+    then: "About 1% faster at the same level, only while you can still talk, and the next level at 5%. Sunday's grows by the block: 60 min, then 75, then 90",
+    log: ["Zone 2", "Bike", "House bike", "Elliptical", "Incline walk"],
   },
   runWalk: {
     group: "Joint blocks and cardio",
@@ -423,7 +423,7 @@ export const LOADS: Record<LoadId, Load> = {
     tail: ", slow enough to talk",
     from: "No running is in the log, so the pace is whatever leaves you able to talk in full sentences. Feb 7 is 20 minutes, unbroken if it comes easily, with a walk break if it doesn't.",
     then: "By the Sunday ladder on the calendar: 30 min on Mar 21 and 50 by Jun 6, with a second short run on Wednesday from Mar 3. A Sunday that left a shin, Achilles or knee sore repeats, and the rest slide a week",
-    log: ["Run", "Easy run", "Run-walk"],
+    log: ["Run", "Easy run", "Run-walk", "Treadmill run"],
   },
   backSled: {
     group: "Joint blocks and cardio",
@@ -951,6 +951,8 @@ export interface Slot {
   dose?: string;
   /** Its few words on a calendar cell: "4 × 3 min", "run 12 min". */
   tag?: string;
+  /** The day's pace to aim at, a line a machine. `src/lib/cardioChallenge.ts` writes it. */
+  challenge?: string[];
 }
 
 /** The piece that names a day's tile or calendar cell: the one asked for, else the top of the ranking. */
@@ -1319,7 +1321,20 @@ export const midweekRun = (date: string, deload: boolean): number =>
   deload || date < "2027-03-17" ? 15 : 20;
 
 export const midweekRunNote = (minutes: number) =>
-  `The week's second run goes first and counts toward the hour: ${minutes} min on the treadmill at 1%, 5.2 to 5.6 mph, slower if you can't talk in full sentences. Race pace for a 2-hour half is 6.6 mph, and this run isn't for that. If this lands on the day after the heavy day, ride instead. It waits until February's Sundays have left no joint sore.`;
+  `The week's second run goes first and counts toward the hour: ${minutes} min on the treadmill at 1%, slower than the speed below if you can't talk in full sentences. Race pace for a 2-hour half is 6.6 mph, and this run isn't for that. If this lands on the day after the heavy day, ride instead. It waits until February's Sundays have left no joint sore.`;
+
+/**
+ * The easy runs' speed, one small step a block, after the deload, while the
+ * length climbs by the week. Asked for on December
+ * 21, 2026, as part of a pace challenge for every cardio session. Claude drew
+ * it; 6.6 mph is race pace and stays out until the build.
+ */
+export const RUN_SPEED: { from: string; mph: number }[] = [
+  { from: RUN_WALK_FROM, mph: 5.2 },
+  { from: "2027-03-01", mph: 5.3 },
+  { from: "2027-04-12", mph: 5.5 },
+  { from: "2027-05-24", mph: 5.6 },
+];
 
 /** The line a run-walk Sunday's card carries. */
 export const runWalkNote = (dose: string, minutes: number) =>
@@ -1341,7 +1356,7 @@ export const PROGRESSION: { what: string; rule: string }[] = [
   },
   {
     what: "Cardio",
-    rule: "This is what the calendar dates. The intervals are 4 × 3 minutes in January and 4 × 4 from February, with a level up when the fourth is comfortable. Sunday's Zone 2 is 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3. The run has a step for every Sunday from Feb 7: 30 minutes on Mar 21 and 50 by Jun 6, never more than 10% over the longest of the past month. Wednesday adds a second run from Mar 3, 15 minutes and then 20.",
+    rule: "This is what the calendar dates. The intervals are 4 × 3 minutes in January and 4 × 4 from February, and each cardio card carries a pace challenge: on a machine, the same level about 1% faster than your best there, then the next level once you are 5% over your first go at this one. On easy days it only counts if you can still talk in full sentences. The runs step up with each block, 5.2 mph, 5.3, 5.5 and 5.6. Sunday's Zone 2 is 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3. The run has a step for every Sunday from Feb 7: 30 minutes on Mar 21 and 50 by Jun 6, never more than 10% over the longest of the past month. Wednesday adds a second run from Mar 3, 15 minutes and then 20.",
   },
   {
     what: "Jumps",

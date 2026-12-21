@@ -1,776 +1,776 @@
-id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,distance_km,avg_hr_bpm,note,source
-2025-02-28-01,2025-02-28,,Smith machine squat,compound,1,6,60,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
-2025-12-12-01,2025-12-12,,Pullups,compound,1,3,,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
-2026-01-03-01,2026-01-03,,Pullups,compound,1,4,,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
-2026-01-08-01,2026-01-08,,Bench press,compound,1,5,135,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
-2026-01-08-02,2026-01-08,,Dips,isolation,1,3,,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
-2026-01-17-01,2026-01-17,,Bench press,compound,1,5,145,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
-2026-01-18-01,2026-01-18,,Smith machine squat,compound,1,5,145,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
-2026-01-22-01,2026-01-22,,Trap bar deadlift,compound,1,5,195,,,,,"From the old spreadsheet, where it just says ""Deadlift"". Taken to be the trap bar.",sheet
-2026-08-01-01,2026-08-01,,Trap bar deadlift,compound,1,5,260,,,,,August baseline from the training plan. Dated the 1st because the plan only gives the month.,handoff
-2026-08-01-02,2026-08-01,,Smith machine squat,compound,1,5,185,,,,,August baseline from the training plan. Dated the 1st because the plan only gives the month.,handoff
-2026-08-01-03,2026-08-01,,Bench press,compound,1,5,165,,,,,August baseline from the training plan. Dated the 1st because the plan only gives the month.,handoff
-2026-08-01-04,2026-08-01,,Pullups,compound,1,7,,,,,,"August baseline from the training plan. The old sheet says 8, but the plan is newer.",handoff
-2026-08-01-05,2026-08-01,,Dips,isolation,1,10,,,,,,August baseline from the training plan. Dated the 1st because the plan only gives the month.,handoff
-2026-08-04-01,2026-08-04,heavy-upper,Sled push + pull,warmup,1,,,6,,,,,logged
-2026-08-04-02,2026-08-04,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-08-04-03,2026-08-04,heavy-upper,Pullups,compound,1,5,,,,,,,logged
-2026-08-04-04,2026-08-04,heavy-upper,Pullups,compound,2,5,,,,,,,logged
-2026-08-04-05,2026-08-04,heavy-upper,Bench press,compound,1,5,155,,,,,,logged
-2026-08-04-06,2026-08-04,heavy-upper,Bench press,compound,2,5,135,,,,,,logged
-2026-08-04-07,2026-08-04,heavy-upper,Incline bench press,compound,1,5,100,,,,,Not in the program. The plan dropped incline for more flat bench.,logged
-2026-08-04-08,2026-08-04,heavy-upper,Incline bench press,compound,2,5,90,,,,,,logged
-2026-08-04-09,2026-08-04,heavy-upper,Cable row,compound,1,5,130,,,,,,logged
-2026-08-04-10,2026-08-04,heavy-upper,Cable row,compound,2,5,130,,,,,,logged
-2026-08-04-11,2026-08-04,heavy-upper,Preacher curl,isolation,1,5,25,,,,,,logged
-2026-08-04-12,2026-08-04,heavy-upper,Preacher curl,isolation,2,5,25,,,,,,logged
-2026-08-04-13,2026-08-04,heavy-upper,Seated Y raise,isolation,1,4,20,,,,,,logged
-2026-08-04-14,2026-08-04,heavy-upper,Seated Y raise,isolation,2,4,20,,,,,,logged
-2026-08-04-15,2026-08-04,heavy-upper,Dips,isolation,1,7,,,,,,,logged
-2026-08-04-16,2026-08-04,heavy-upper,Sled,finisher,1,,,10,,,,,logged
-2026-08-05-01,2026-08-05,heavy-lower,Sled push + pull,warmup,1,,,6,,,,,logged
-2026-08-05-02,2026-08-05,heavy-lower,Seated pancakes,warmup,1,,,,,,,,logged
-2026-08-05-03,2026-08-05,heavy-lower,Max jumps,jump,1,4,,,,,,,logged
-2026-08-05-04,2026-08-05,heavy-lower,Max jumps,jump,2,4,,,,,,,logged
-2026-08-05-05,2026-08-05,heavy-lower,Trap bar deadlift,compound,1,5,260,,,,,,logged
-2026-08-05-06,2026-08-05,heavy-lower,Trap bar deadlift,compound,2,5,260,,,,,,logged
-2026-08-05-07,2026-08-05,heavy-lower,Smith machine squat,compound,1,5,175,,,,,,logged
-2026-08-05-08,2026-08-05,heavy-lower,Smith machine squat,compound,2,4,175,,,,,,logged
-2026-08-05-09,2026-08-05,heavy-lower,Lying hamstring curl,isolation,1,8,110,,,,,,logged
-2026-08-05-10,2026-08-05,heavy-lower,Lying hamstring curl,isolation,2,5,110,,,,,,logged
-2026-08-05-11,2026-08-05,heavy-lower,Sled,finisher,1,,,7,,,,,logged
-2026-08-08-01,2026-08-08,light-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-08-08-02,2026-08-08,light-upper,Pullups,compound,1,5,,,8.5,,,1-2 reps in reserve on all three sets. Did a third set to make up for cutting the cable row.,logged
-2026-08-08-03,2026-08-08,light-upper,Pullups,compound,2,5,,,8.5,,,,logged
-2026-08-08-04,2026-08-08,light-upper,Pullups,compound,3,5,,,8.5,,,,logged
-2026-08-08-05,2026-08-08,light-upper,Bench press,compound,1,8,135,,8,,,2 reps in reserve. Reps confirmed as 8 the next day.,logged
-2026-08-08-06,2026-08-08,light-upper,Bench press,compound,2,8,135,,8,,,,logged
-2026-08-08-07,2026-08-08,light-upper,Bench press,compound,3,8,135,,9,,,"Took ""2 in reserve on every set but the last"" to mean the last was the hard one. If it was the easy one, make this RPE 7.",logged
-2026-08-08-08,2026-08-08,light-upper,Standing curl,isolation,1,6,30,,,,,"Instead of the preacher curl, since the benches were taken. Didn't say barbell or dumbbells, so this 30 may not compare with the 25 preacher.",logged
-2026-08-08-09,2026-08-08,light-upper,Standing curl,isolation,2,6,30,,,,,,logged
-2026-08-08-10,2026-08-08,light-upper,Standing Y raise,isolation,1,10,15,,,,,Standing with 15s instead of seated with 20s. The benches and the 20s were taken.,logged
-2026-08-08-11,2026-08-08,light-upper,Standing Y raise,isolation,2,10,15,,,,,,logged
-2026-08-08-12,2026-08-08,light-upper,Dips,isolation,1,10,,,,,,"Felt easy, so did all 10. First time at 10; Aug 4 was 7.",logged
-2026-08-08-13,2026-08-08,light-upper,Lat pulldown,compound,1,8,110,,,,,"First lat pulldown logged, so this is the starting point.",logged
-2026-08-08-14,2026-08-08,light-upper,Lat pulldown,compound,2,8,110,,,,,,logged
-2026-08-08-15,2026-08-08,light-upper,Cable fly,isolation,1,6,35,,,,,Deliberately light.,logged
-2026-08-08-16,2026-08-08,light-upper,Cable fly,isolation,2,6,35,,,,,,logged
-2026-08-09-01,2026-08-09,conditioning,Sled,finisher,1,,,50,,,,"Torque M4 Tank at full resistance, all 50 minutes.",logged
-2026-08-13-01,2026-08-13,full-body,Sled push + pull,warmup,1,,,6,,,,,logged
-2026-08-13-02,2026-08-13,full-body,Seated pancakes,warmup,1,,,,,,,,logged
-2026-08-13-03,2026-08-13,full-body,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-08-13-04,2026-08-13,full-body,Jumps,jump,1,4,,,,,,"Bodyweight, as the program says.",logged
-2026-08-13-05,2026-08-13,full-body,Jumps,jump,2,4,,,,,,,logged
-2026-08-13-06,2026-08-13,full-body,Trap bar deadlift,compound,1,5,240,,,,,"Quite easy. The plan's re-entry weight, eight days after the back strain.",logged
-2026-08-13-07,2026-08-13,full-body,Trap bar deadlift,compound,2,5,240,,,,,,logged
-2026-08-13-08,2026-08-13,full-body,Bench press,compound,1,5,150,,,,,"150, not 155, because the plates for 155 weren't there.",logged
-2026-08-13-09,2026-08-13,full-body,Bench press,compound,2,5,140,,,,,,logged
-2026-08-13-10,2026-08-13,full-body,Bench press,compound,3,5,140,,,,,,logged
-2026-08-13-11,2026-08-13,full-body,Pullups,compound,1,5,,,,,,"Quite hard. Did them fifth, after the deadlifts and bench.",logged
-2026-08-13-12,2026-08-13,full-body,Pullups,compound,2,5,,,,,,,logged
-2026-08-13-13,2026-08-13,full-body,Smith machine squat,compound,1,5,160,,,,,"All ten reps. Lighter on purpose than Aug 5's 175, which went 5 then 4.",logged
-2026-08-13-14,2026-08-13,full-body,Smith machine squat,compound,2,5,160,,,,,,logged
-2026-08-13-15,2026-08-13,full-body,Dips,isolation,1,10,,,,,,"All ten again. Already at the goal, so this just keeps it.",logged
-2026-08-15-01,2026-08-15,stretch,Slow single-leg RDL,mobility,1,5,,,,,,"Bodyweight, 5 seconds down, free arm reaching forward, pause at the bottom. Stands in for the 35 lb bell version. Reps per side.",logged
-2026-08-15-02,2026-08-15,stretch,Slow single-leg RDL,mobility,2,5,,,,,,,logged
-2026-08-15-03,2026-08-15,stretch,Deep squat hold,mobility,1,,,0.75,,,,Doorway version: hold the frame and lean back into the bottom. The grip does what the 25 lb bell does in the goblet pry.,logged
-2026-08-15-04,2026-08-15,stretch,Deep squat hold,mobility,2,,,0.75,,,,,logged
-2026-08-15-05,2026-08-15,stretch,Deep pushup hold,mobility,1,,,0.3,,,,"Plan says 15-20 seconds; 0.3 min is the middle, not a timed hold.",logged
-2026-08-15-06,2026-08-15,stretch,Deep pushup hold,mobility,2,,,0.3,,,,,logged
-2026-08-15-07,2026-08-15,stretch,Active hang,mobility,1,,,0.42,,,,Plan says 20-30 seconds; 0.42 min is the middle. Didn't note bar hang or chair version.,logged
-2026-08-15-08,2026-08-15,stretch,Active hang,mobility,2,,,0.42,,,,,logged
-2026-08-15-09,2026-08-15,stretch,Pogo hops,jump,1,20,,,,,,"For tendon stiffness, before the calf raises.",logged
-2026-08-15-10,2026-08-15,stretch,Pogo hops,jump,2,20,,,,,,,logged
-2026-08-15-11,2026-08-15,stretch,Slow single-leg calf raise,mobility,1,10,,,,,,"Off a step, 3 seconds down, pause at the bottom, per side. Leaned onto the outside edge on these for the supinated version rather than doing separate sets.",logged
-2026-08-15-12,2026-08-15,stretch,Slow single-leg calf raise,mobility,2,10,,,,,,,logged
-2026-08-15-13,2026-08-15,stretch,Reverse Nordic,mobility,1,5,,,,,,"Cushion under the knees, hips straight, ribs down, 3-5 seconds down.",logged
-2026-08-15-14,2026-08-15,stretch,Reverse Nordic,mobility,2,5,,,,,,,logged
-2026-08-16-01,2026-08-16,stretch,Slow single-leg RDL,mobility,1,5,,,,,,Same as the 15th. Reps per side.,logged
-2026-08-16-02,2026-08-16,stretch,Slow single-leg RDL,mobility,2,5,,,,,,,logged
-2026-08-16-03,2026-08-16,stretch,Deep squat hold,mobility,1,,,0.75,,,,"Doorway version. 0.75 min is the planned 45 seconds, not a timed hold.",logged
-2026-08-16-04,2026-08-16,stretch,Deep squat hold,mobility,2,,,0.75,,,,,logged
-2026-08-16-05,2026-08-16,stretch,Deep pushup hold,mobility,1,,,0.3,,,,"Plan says 15-20 seconds; 0.3 min is the middle, not a timed hold.",logged
-2026-08-16-06,2026-08-16,stretch,Deep pushup hold,mobility,2,,,0.3,,,,,logged
-2026-08-16-07,2026-08-16,stretch,Active hang,mobility,1,,,0.42,,,,Plan says 20-30 seconds; 0.42 min is the middle. Didn't note bar hang or chair version.,logged
-2026-08-16-08,2026-08-16,stretch,Active hang,mobility,2,,,0.42,,,,,logged
-2026-08-16-09,2026-08-16,stretch,Pogo hops,jump,1,20,,,,,,,logged
-2026-08-16-10,2026-08-16,stretch,Pogo hops,jump,2,20,,,,,,,logged
-2026-08-16-11,2026-08-16,stretch,Slow single-leg calf raise,mobility,1,10,,,,,,"Off a step, 3 seconds down, per side. No outside-edge lean noted, so plain calf raises.",logged
-2026-08-16-12,2026-08-16,stretch,Slow single-leg calf raise,mobility,2,10,,,,,,,logged
-2026-08-16-13,2026-08-16,stretch,Reverse Nordic,mobility,1,5,,,,,,"Cushion under the knees, hips straight, ribs down, 3-5 seconds down.",logged
-2026-08-16-14,2026-08-16,stretch,Reverse Nordic,mobility,2,5,,,,,,,logged
-2026-08-18-01,2026-08-18,stretch,Slow single-leg RDL,mobility,1,5,,,,,,"Today's numbers are the plan's doses, not a report. Reps per side.",logged
-2026-08-18-02,2026-08-18,stretch,Slow single-leg RDL,mobility,2,5,,,,,,,logged
-2026-08-18-03,2026-08-18,stretch,Deep squat hold,mobility,1,,,0.75,,,,"Doorway version. 0.75 min is the planned 45 seconds, not a timed hold.",logged
-2026-08-18-04,2026-08-18,stretch,Deep squat hold,mobility,2,,,0.75,,,,,logged
-2026-08-18-05,2026-08-18,stretch,Deep pushup hold,mobility,1,,,0.3,,,,"Plan says 15-20 seconds; 0.3 min is the middle, not a timed hold.",logged
-2026-08-18-06,2026-08-18,stretch,Deep pushup hold,mobility,2,,,0.3,,,,,logged
-2026-08-18-07,2026-08-18,stretch,Active hang,mobility,1,,,0.42,,,,Plan says 20-30 seconds; 0.42 min is the middle. Didn't note bar hang or chair version.,logged
-2026-08-18-08,2026-08-18,stretch,Active hang,mobility,2,,,0.42,,,,,logged
-2026-08-18-09,2026-08-18,stretch,Pogo hops,jump,1,20,,,,,,,logged
-2026-08-18-10,2026-08-18,stretch,Pogo hops,jump,2,20,,,,,,,logged
-2026-08-18-11,2026-08-18,stretch,Slow single-leg calf raise,mobility,1,10,,,,,,"Off a step, 3 seconds down, per side. No outside-edge lean noted, so plain calf raises.",logged
-2026-08-18-12,2026-08-18,stretch,Slow single-leg calf raise,mobility,2,10,,,,,,,logged
-2026-08-18-13,2026-08-18,stretch,Reverse Nordic,mobility,1,5,,,,,,"Cushion under the knees, hips straight, ribs down, 3-5 seconds down.",logged
-2026-08-18-14,2026-08-18,stretch,Reverse Nordic,mobility,2,5,,,,,,,logged
-2026-08-19-01,2026-08-19,stretch,Slow single-leg RDL,mobility,1,5,,,,,,"Today's numbers are the plan's doses, not a report. Reps per side.",logged
-2026-08-19-02,2026-08-19,stretch,Slow single-leg RDL,mobility,2,5,,,,,,,logged
-2026-08-19-03,2026-08-19,stretch,Deep squat hold,mobility,1,,,0.75,,,,"Doorway version. 0.75 min is the planned 45 seconds, not a timed hold.",logged
-2026-08-19-04,2026-08-19,stretch,Deep squat hold,mobility,2,,,0.75,,,,,logged
-2026-08-19-05,2026-08-19,stretch,Deep pushup hold,mobility,1,,,0.3,,,,"Plan says 15-20 seconds; 0.3 min is the middle, not a timed hold.",logged
-2026-08-19-06,2026-08-19,stretch,Deep pushup hold,mobility,2,,,0.3,,,,,logged
-2026-08-19-07,2026-08-19,stretch,Active hang,mobility,1,,,0.42,,,,Plan says 20-30 seconds; 0.42 min is the middle. Didn't note bar hang or chair version.,logged
-2026-08-19-08,2026-08-19,stretch,Active hang,mobility,2,,,0.42,,,,,logged
-2026-08-19-09,2026-08-19,stretch,Pogo hops,jump,1,20,,,,,,,logged
-2026-08-19-10,2026-08-19,stretch,Pogo hops,jump,2,20,,,,,,,logged
-2026-08-19-11,2026-08-19,stretch,Slow single-leg calf raise,mobility,1,10,,,,,,"Off a step, 3 seconds down, per side. No outside-edge lean noted, so plain calf raises.",logged
-2026-08-19-12,2026-08-19,stretch,Slow single-leg calf raise,mobility,2,10,,,,,,,logged
-2026-08-19-13,2026-08-19,stretch,Reverse Nordic,mobility,1,5,,,,,,"Cushion under the knees, hips straight, ribs down, 3-5 seconds down.",logged
-2026-08-19-14,2026-08-19,stretch,Reverse Nordic,mobility,2,5,,,,,,,logged
-2026-08-20-01,2026-08-20,heavy-lower,Sled push + pull,warmup,1,,,8,,,,"Eight minutes. The sled was gone by the end, so no finisher.",logged
-2026-08-20-02,2026-08-20,heavy-lower,Jumps,jump,1,4,,,,,,"Bodyweight. Did them second, before the pancakes, while fresh.",logged
-2026-08-20-03,2026-08-20,heavy-lower,Jumps,jump,2,4,,,,,,,logged
-2026-08-20-04,2026-08-20,heavy-lower,Seated pancakes,warmup,1,,,,,,,"2 sets of 12-15. Exact reps not noted, so left blank.",logged
-2026-08-20-05,2026-08-20,heavy-lower,Seated pancakes,warmup,2,,,,,,,,logged
-2026-08-20-06,2026-08-20,heavy-lower,Trap bar deadlift,compound,1,5,260,,,,,"Clean 2x5, medium-hard with some left. Back to the Aug 5 weight 15 days later. Next heavy lower: 265.",logged
-2026-08-20-07,2026-08-20,heavy-lower,Trap bar deadlift,compound,2,5,260,,,,,,logged
-2026-08-20-08,2026-08-20,heavy-lower,Bulgarian split squat,compound,1,5,30,,,,,"Instead of the Smith squat, which was taken. Two 30 lb dumbbells; the weight is per dumbbell. 5 per leg.",logged
-2026-08-20-09,2026-08-20,heavy-lower,Bulgarian split squat,compound,2,5,30,,,,,,logged
-2026-08-22-01,2026-08-22,light-upper,Sled push + pull,warmup,1,,,6,,,,Six minutes.,logged
-2026-08-22-02,2026-08-22,light-upper,Shoulder warmup,warmup,1,,12,,,,,"12 lbs, up from 8. Didn't say what with.",logged
-2026-08-22-03,2026-08-22,light-upper,Pullups,compound,1,8,,,,,,"All-out test. 8 reps, up from 7 on Aug 1, a new best. Did it second while fresh. Took a lot out of me.",logged
-2026-08-22-04,2026-08-22,light-upper,Pullups,compound,2,3,,,,,,"Only 3 after the all-out set. That's the cost of testing, and why the plan only tests every few weeks.",logged
-2026-08-22-05,2026-08-22,light-upper,Bench press,compound,1,8,140,,,,,"140 x 8, 5 more than Aug 8. Cooked right after this set.",logged
-2026-08-22-06,2026-08-22,light-upper,Bench press,compound,2,7,140,,,,,,logged
-2026-08-22-07,2026-08-22,light-upper,Bench press,compound,3,3,130,,,,,Dropped 10 lbs and still only 3. 18 reps of the planned 24.,logged
-2026-08-22-08,2026-08-22,light-upper,Lat pulldown,compound,1,5,130,,,,,"130 for 2 x 5. Aug 8's 110 x 8 was too light, so this isn't really a 20 lb jump.",logged
-2026-08-22-09,2026-08-22,light-upper,Lat pulldown,compound,2,5,130,,,,,,logged
-2026-08-22-10,2026-08-22,light-upper,Cable row,compound,1,5,130,,,,,Back in after Aug 8 cut it for the back. Same 130 as Aug 4.,logged
-2026-08-22-11,2026-08-22,light-upper,Cable row,compound,2,5,130,,,,,,logged
-2026-08-22-12,2026-08-22,light-upper,Preacher curl,isolation,1,5,25,,,,,"Back to the proper preacher curl after Aug 8's standing curls. 25, same as Aug 4.",logged
-2026-08-22-13,2026-08-22,light-upper,Preacher curl,isolation,2,5,25,,,,,,logged
-2026-08-22-14,2026-08-22,light-upper,Seated Y raise,isolation,1,5,20,,,,,"Confirmed seated. First seated Y raise since Aug 4, when 20 only got 4 reps.",logged
-2026-08-22-15,2026-08-22,light-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-08-23-01,2026-08-23,light-lower,Seated pancakes,warmup,1,,,5,,,,"Five minutes. The whole warmup, since the sled was rained out.",logged
-2026-08-23-02,2026-08-23,light-lower,Trap bar deadlift,compound,1,5,210,,,,,"81% of Aug 20's 260, in the light-day range. Quite easy, which is the point on a speed day.",logged
-2026-08-23-03,2026-08-23,light-lower,Trap bar deadlift,compound,2,5,210,,,,,,logged
-2026-08-23-04,2026-08-23,light-lower,Smith machine squat,compound,1,5,150,,,,,"First Smith squat since Aug 13. Clean 2x5, quite easy.",logged
-2026-08-23-05,2026-08-23,light-lower,Smith machine squat,compound,2,5,150,,,,,,logged
-2026-08-23-06,2026-08-23,light-lower,Weighted jumps,jump,1,5,20,,,,,First weighted jumps. Two 20 lb dumbbells; the weight is per dumbbell. Did them after the lifts instead of first.,logged
-2026-08-23-07,2026-08-23,light-lower,Weighted jumps,jump,2,5,20,,,,,,logged
-2026-08-23-08,2026-08-23,light-lower,Depth jumps,jump,1,5,,,,,,"First depth jumps. One set of 5 instead of two, since it was the first try and the back was sore. Did them after the weighted jumps, which is backwards.",logged
-2026-08-23-09,2026-08-23,light-lower,Lying leg curl,isolation,1,5,110,,,,,"First lying leg curl logged, since the machine was broken on Aug 20. 110 for 2x5, quite easy.",logged
-2026-08-23-10,2026-08-23,light-lower,Lying leg curl,isolation,2,5,110,,,,,,logged
-2026-08-26-01,2026-08-26,heavy-upper,Sled,warmup,1,,,6,,,,Six minutes.,logged
-2026-08-26-02,2026-08-26,heavy-upper,Shoulder warmup,warmup,1,,,5,,,,Five minutes.,logged
-2026-08-26-03,2026-08-26,heavy-upper,Pullups,compound,1,5,,,,,,"2 x 5, top of the range. Felt quite hard four days after the test.",logged
-2026-08-26-04,2026-08-26,heavy-upper,Pullups,compound,2,5,,,,,,,logged
-2026-08-26-05,2026-08-26,heavy-upper,Bench press,compound,1,5,160,,,,,"160 x 5, up 5 from Aug 4 and my heaviest real bench. The 165 is the plan's stated baseline, not a set I've done. Felt not too bad.",logged
-2026-08-26-06,2026-08-26,heavy-upper,Bench press,compound,2,5,145,,,,,"145 for both back-offs, 10 more than Aug 4.",logged
-2026-08-26-07,2026-08-26,heavy-upper,Bench press,compound,3,5,145,,,,,,logged
-2026-08-26-08,2026-08-26,heavy-upper,Cable row,compound,1,5,130,,,,,"130, same as Aug 4 and Aug 22.",logged
-2026-08-26-09,2026-08-26,heavy-upper,Cable row,compound,2,5,130,,,,,,logged
-2026-08-26-10,2026-08-26,heavy-upper,Preacher curl,isolation,1,6,25,,,,,"6 then 4, ten reps either way. 25 since Aug 4.",logged
-2026-08-26-11,2026-08-26,heavy-upper,Preacher curl,isolation,2,4,25,,,,,,logged
-2026-08-26-12,2026-08-26,heavy-upper,Cable lateral raise,isolation,1,4,12.5,,,,,"Instead of the seated Y raise, because the 20 lb dumbbells were gone. 4 then 3 at 12.5, well short of 2 x 5.",logged
-2026-08-26-13,2026-08-26,heavy-upper,Cable lateral raise,isolation,2,3,12.5,,,,,,logged
-2026-08-26-14,2026-08-26,heavy-upper,Sled,finisher,1,,,,,,,Second sled bout. No time noted.,logged
-2026-08-26-15,2026-08-26,heavy-upper,Dips,isolation,1,10,,,,,,"Ten in one set, back to the goal after 7 on Aug 4 and none on Aug 22.",logged
-2026-08-28-1,2026-08-28,heavy-lower,Sled push + pull,warmup,1,,,5,,,,Five minutes.,logged
-2026-08-28-2,2026-08-28,heavy-lower,Jumps,jump,1,4,,,,,,"Bodyweight. Second, before the pancakes, same as Aug 20.",logged
-2026-08-28-3,2026-08-28,heavy-lower,Jumps,jump,2,4,,,,,,,logged
-2026-08-28-4,2026-08-28,heavy-lower,Seated pancakes,warmup,1,,,5,,,,Five minutes.,logged
-2026-08-28-5,2026-08-28,heavy-lower,Trap bar deadlift,compound,1,5,270,,,,,"Clean 2x5, up 10 from 260. Not horrendous but definitely tired. The plan says 2.5-5 lb steps, so this went up too fast. Felt a pinch during the sets at the bony back of the neck (first noted as traps).",logged
-2026-08-28-6,2026-08-28,heavy-lower,Trap bar deadlift,compound,2,5,270,,,,,,logged
-2026-08-28-7,2026-08-28,heavy-lower,Smith machine squat,compound,1,5,175,,,,,Clean 2x5 at the weight that went 5 then 4 on Aug 5. Next heavy lower: 180.,logged
-2026-08-28-8,2026-08-28,heavy-lower,Smith machine squat,compound,2,5,175,,,,,,logged
-2026-08-28-9,2026-08-28,heavy-lower,Lying leg curl,isolation,1,5,120,,,,,"120, up 10 from Aug 23.",logged
-2026-08-28-10,2026-08-28,heavy-lower,Lying leg curl,isolation,2,5,120,,,,,,logged
-2026-08-28-11,2026-08-28,heavy-lower,Sled,finisher,1,,,6,,,,Six minutes to finish. First time doing the finisher on a heavy lower.,logged
-2026-08-30-01,2026-08-30,light-upper,Elliptical,warmup,1,,,,,,,"A few minutes instead of the sled, which wasn't there.",logged
-2026-08-30-02,2026-08-30,light-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-08-30-03,2026-08-30,light-upper,Pullups,compound,1,5,,,,,,Clean 2 x 5. No test this time.,logged
-2026-08-30-04,2026-08-30,light-upper,Pullups,compound,2,5,,,,,,,logged
-2026-08-30-05,2026-08-30,light-upper,Bench press,compound,1,8,135,,,,,"135 for 8-8-8, the full 3 x 8 for the first time. First set easy, second hard, third close to failure. Go to 140 once all three sets leave a rep.",logged
-2026-08-30-06,2026-08-30,light-upper,Bench press,compound,2,8,135,,,,,,logged
-2026-08-30-07,2026-08-30,light-upper,Bench press,compound,3,8,135,,,,,Close to failure.,logged
-2026-08-30-08,2026-08-30,light-upper,Lat pulldown,compound,1,5,130,,,,,"130, same as Aug 22.",logged
-2026-08-30-09,2026-08-30,light-upper,Lat pulldown,compound,2,5,130,,,,,,logged
-2026-08-30-10,2026-08-30,light-upper,Cable row,compound,1,5,130,,,,,"130, same as always. Kept strict for the back.",logged
-2026-08-30-11,2026-08-30,light-upper,Cable row,compound,2,5,130,,,,,,logged
-2026-08-30-12,2026-08-30,light-upper,Preacher curl,isolation,1,6,25,,,,,"6 then 4 at 25, same as Aug 26.",logged
-2026-08-30-13,2026-08-30,light-upper,Preacher curl,isolation,2,4,25,,,,,,logged
-2026-08-30-14,2026-08-30,light-upper,Seated Y raise,isolation,1,5,20,,,,,20 lb dumbbells back on the rack.,logged
-2026-08-30-15,2026-08-30,light-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-09-14-01,2026-09-14,heavy-lower,Backwards treadmill walk,warmup,1,,,5,,,,Five minutes walking backwards instead of the sled.,logged
-2026-09-14-02,2026-09-14,heavy-lower,Seated pancakes,warmup,1,,,,,,,Didn't note time or reps.,logged
-2026-09-14-03,2026-09-14,heavy-lower,Trap bar deadlift,compound,1,5,270,,,,,"5, then stopped at 2 on purpose. Had more, but the back isn't 100% yet. Didn't note the belt or the warmup ramp.",logged
-2026-09-14-04,2026-09-14,heavy-lower,Trap bar deadlift,compound,2,2,270,,,,,,logged
-2026-09-14-05,2026-09-14,heavy-lower,Smith machine squat,compound,1,5,185,,,,,"Clean 2x5, up 10 from Aug 28. First time I've actually done the 185 the goals list as the baseline.",logged
-2026-09-14-06,2026-09-14,heavy-lower,Smith machine squat,compound,2,5,185,,,,,,logged
-2026-09-14-07,2026-09-14,heavy-lower,Lying leg curl,isolation,1,5,120,,,,,"Same as Aug 28, right after the layoff.",logged
-2026-09-14-08,2026-09-14,heavy-lower,Lying leg curl,isolation,2,5,120,,,,,,logged
-2026-09-17-01,2026-09-17,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-09-17-02,2026-09-17,heavy-upper,Pullups,compound,1,5,,,,,,Clean 2 x 5 after 18 days off. Next test is Oct 4.,logged
-2026-09-17-03,2026-09-17,heavy-upper,Pullups,compound,2,5,,,,,,,logged
-2026-09-17-04,2026-09-17,heavy-upper,Lying chest press (machine),compound,1,1,160,,,,,"Life Fitness lying chest press, because the bench was taken. Weight is what the stack says. An opener, not a max.",logged
-2026-09-17-05,2026-09-17,heavy-upper,Lying chest press (machine),compound,2,5,150,,,,,"The work set. Works out to an estimated max of about 173 on this machine, if I use it again. It doesn't convert to a bench: the machine's ratio isn't published, so this could be anywhere from about 112 to 150 on a barbell.",logged
-2026-09-17-06,2026-09-17,heavy-upper,Lying chest press (machine),compound,3,5,140,,,,,Back-off.,logged
-2026-09-17-07,2026-09-17,heavy-upper,Cable row,compound,1,5,130,,,,,"130, same as always.",logged
-2026-09-17-08,2026-09-17,heavy-upper,Cable row,compound,2,5,130,,,,,,logged
-2026-09-17-09,2026-09-17,heavy-upper,Preacher curl,isolation,1,5,25,,,,,"Said ""bicep curls at 25"", so logged as preacher. Fix this row if they were standing or dumbbell curls.",logged
-2026-09-17-10,2026-09-17,heavy-upper,Preacher curl,isolation,2,5,25,,,,,,logged
-2026-09-17-11,2026-09-17,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,"20, same as last time.",logged
-2026-09-17-12,2026-09-17,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-09-17-13,2026-09-17,heavy-upper,Dips,isolation,1,10,,,,,,Ten in one set.,logged
-2026-09-19-01,2026-09-19,light-lower,Backwards treadmill walk,warmup,1,,,5,,,,Five minutes walking backwards instead of the sled.,logged
-2026-09-19-02,2026-09-19,light-lower,Seated pancakes,warmup,1,,,,,,,No time noted.,logged
-2026-09-19-03,2026-09-19,light-lower,Clamshells,warmup,1,,,,,,,Added to the warmup with the pancakes. Not in the program. No reps or time noted.,logged
-2026-09-19-04,2026-09-19,light-lower,Depth jumps,jump,1,5,,,,,,"Full 2x5, first thing, as planned. First time doing the jumps at full dose and in the right order.",logged
-2026-09-19-05,2026-09-19,light-lower,Depth jumps,jump,2,5,,,,,,,logged
-2026-09-19-06,2026-09-19,light-lower,Weighted jumps,jump,1,5,20,,,,,"Two 20 lb dumbbells; the weight is per dumbbell. After the depth jumps and before the lifts, as planned.",logged
-2026-09-19-07,2026-09-19,light-lower,Weighted jumps,jump,2,5,20,,,,,,logged
-2026-09-19-08,2026-09-19,light-lower,Trap bar deadlift,compound,1,5,220,,,,,"Clean 2x5, as planned. First full 2x5 on the trap bar since the layoff. No belt noted.",logged
-2026-09-19-09,2026-09-19,light-lower,Trap bar deadlift,compound,2,5,220,,,,,,logged
-2026-09-19-10,2026-09-19,light-lower,Smith machine squat,compound,1,5,150,,,,,"Clean 2x5, as planned.",logged
-2026-09-19-11,2026-09-19,light-lower,Smith machine squat,compound,2,5,150,,,,,,logged
-2026-09-19-12,2026-09-19,light-lower,Lying leg curl,isolation,1,5,120,,,,,"Plan said 110 for both. Did the first at the heavy-day 120, then 110.",logged
-2026-09-19-13,2026-09-19,light-lower,Lying leg curl,isolation,2,5,110,,,,,,logged
-2026-09-20-01,2026-09-20,other,Bike riding,finisher,1,,,40,,,,"Learning to ride, 40 minutes. No distance or route.",logged
-2026-09-21-01,2026-09-21,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-09-21-02,2026-09-21,heavy-upper,Pullups,compound,1,5,,,,,,2 x 5. Next test is Oct 4.,logged
-2026-09-21-03,2026-09-21,heavy-upper,Pullups,compound,2,5,,,,,,,logged
-2026-09-21-04,2026-09-21,heavy-upper,Bench press,compound,1,5,165,,10,,,"165 x 5, my heaviest bench. Barely got it. First barbell bench in 26 days, and rushed because of a work emergency.",logged
-2026-09-21-05,2026-09-21,heavy-upper,Bench press,compound,2,5,150,,9,,,,logged
-2026-09-21-06,2026-09-21,heavy-upper,Bench press,compound,3,5,135,,9,,,"150 then 135 on the back-offs, both super hard. The 165 took everything.",logged
-2026-09-21-07,2026-09-21,heavy-upper,Preacher curl,isolation,1,7,25,,,,,"7 then 5, the most reps I've done at 25. Stays at 25 until the next block.",logged
-2026-09-21-08,2026-09-21,heavy-upper,Preacher curl,isolation,2,5,25,,,,,,logged
-2026-09-21-09,2026-09-21,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,"20, same as last time. Stays at 20 all stretch.",logged
-2026-09-21-10,2026-09-21,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-09-21-11,2026-09-21,heavy-upper,Cable row,compound,1,6,130,,,,,2 x 6 at 130 because the stack goes 130 to 140 and the plan said 135. Six at 130 is about the same work as five at 135. Same problem again on Oct 8.,logged
-2026-09-21-12,2026-09-21,heavy-upper,Cable row,compound,2,6,130,,,,,,logged
-2026-09-22-01,2026-09-22,heavy-lower,Sled push + pull,warmup,1,,,,,,,As the program says; time not noted.,logged
-2026-09-22-02,2026-09-22,heavy-lower,Seated pancakes,warmup,1,,,,,,,,logged
-2026-09-22-03,2026-09-22,heavy-lower,Jumps,jump,1,4,,,,,,"Bodyweight, as the program says.",logged
-2026-09-22-04,2026-09-22,heavy-lower,Jumps,jump,2,4,,,,,,,logged
-2026-09-22-05,2026-09-22,heavy-lower,Trap bar deadlift,compound,1,5,280,,9,,,"280 was hard but doable, maybe one more rep in me. Dropped to 260 for the second set; first four fine, lost form on the fifth and scared myself.",logged
-2026-09-22-06,2026-09-22,heavy-lower,Trap bar deadlift,compound,2,5,260,,10,,,,logged
-2026-09-22-07,2026-09-22,heavy-lower,Smith machine squat,compound,1,5,135,,,,,Cut to 135 after the deadlift scare. The plan said 195.,logged
-2026-09-22-08,2026-09-22,heavy-lower,Smith machine squat,compound,2,5,135,,,,,,logged
-2026-09-22-09,2026-09-22,heavy-lower,Lying leg curl,isolation,1,6,120,,,,,120 x 6 as planned; the stack has no 125.,logged
-2026-09-22-10,2026-09-22,heavy-lower,Lying leg curl,isolation,2,6,120,,,,,,logged
-2026-09-29-01,2026-09-29,heavy-lower,Sled,warmup,1,,,,,,,,logged
-2026-09-29-02,2026-09-29,heavy-lower,Seated good mornings,warmup,1,,,,,,,Not in the program. No reps noted.,logged
-2026-09-29-03,2026-09-29,heavy-lower,Hip abduction,warmup,1,,,,,,,Not in the program. No reps or weight noted.,logged
-2026-09-29-04,2026-09-29,heavy-lower,Glute bridge,warmup,1,,,,,,,Not in the program. No reps noted.,logged
-2026-09-29-05,2026-09-29,heavy-lower,Trap bar deadlift,compound,1,5,270,,,,,"5, then stopped the second set at 3. Could maybe have got 5 but was scared of straining again.",logged
-2026-09-29-06,2026-09-29,heavy-lower,Trap bar deadlift,compound,2,3,270,,,,,,logged
-2026-09-29-07,2026-09-29,heavy-lower,Smith machine squat,compound,1,5,195,,9,,,Maybe one more rep on the first set.,logged
-2026-09-29-08,2026-09-29,heavy-lower,Smith machine squat,compound,2,5,195,,,,,,logged
-2026-09-29-09,2026-09-29,heavy-lower,Lying leg curl,isolation,1,6,120,,,,,"Probably a bit more in me, not much.",logged
-2026-09-29-10,2026-09-29,heavy-lower,Lying leg curl,isolation,2,6,120,,,,,,logged
-2026-10-02-01,2026-10-02,heavy-upper,Elliptical,warmup,1,,,5,,,,Five minutes in place of the sled.,logged
-2026-10-02-02,2026-10-02,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-10-02-03,2026-10-02,heavy-upper,Pullups,compound,1,5,,,,,,"2 x 5, felt pretty easy.",logged
-2026-10-02-04,2026-10-02,heavy-upper,Pullups,compound,2,5,,,,,,,logged
-2026-10-02-05,2026-10-02,heavy-upper,Bench press,compound,1,5,165,,,,,"165 x 5 again. Reasonably hard, where on Sep 21 it took everything.",logged
-2026-10-02-06,2026-10-02,heavy-upper,Bench press,compound,2,5,150,,,,,Both back-offs at 150 felt pretty easy.,logged
-2026-10-02-07,2026-10-02,heavy-upper,Bench press,compound,3,5,150,,,,,,logged
-2026-10-02-08,2026-10-02,heavy-upper,Cable row,compound,1,6,130,,,,,"2 x 6 at 130, standing in for 135. Probably had more reps in the first set, maybe the second too.",logged
-2026-10-02-09,2026-10-02,heavy-upper,Cable row,compound,2,6,130,,,,,,logged
-2026-10-02-10,2026-10-02,heavy-upper,Preacher curl,isolation,1,4,30,,,,,"4 at 30, then down to 25 for 5. Felt bad on the joints.",logged
-2026-10-02-11,2026-10-02,heavy-upper,Preacher curl,isolation,2,5,25,,,,,,logged
-2026-10-02-12,2026-10-02,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,Could probably have done six on the first set.,logged
-2026-10-02-13,2026-10-02,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-10-02-14,2026-10-02,heavy-upper,Dips,isolation,1,10,,,,,,,logged
-2026-10-03-01,2026-10-03,light-lower,Backwards treadmill walk,warmup,1,,,5,,,,Five minutes walking backwards instead of the sled.,logged
-2026-10-03-02,2026-10-03,light-lower,Seated pancakes,warmup,1,,,,,,,No time noted.,logged
-2026-10-03-03,2026-10-03,light-lower,Trap bar deadlift,compound,1,5,225,,,,,"2 x 5, as planned. The lifts went first because the jump area wasn't open.",logged
-2026-10-03-04,2026-10-03,light-lower,Trap bar deadlift,compound,2,5,225,,,,,,logged
-2026-10-03-05,2026-10-03,light-lower,Smith machine squat,compound,1,5,165,,,,,"2 x 5 at 165, five over the planned 160.",logged
-2026-10-03-06,2026-10-03,light-lower,Smith machine squat,compound,2,5,165,,,,,,logged
-2026-10-03-07,2026-10-03,light-lower,Weighted jumps,jump,1,5,20,,,,,"Two 20 lb dumbbells. After the lifts instead of before, and clearly weaker for it.",logged
-2026-10-03-08,2026-10-03,light-lower,Weighted jumps,jump,2,5,20,,,,,,logged
-2026-10-03-09,2026-10-03,light-lower,Depth jumps,jump,1,5,,,,,,"After the weighted jumps this time, also weaker.",logged
-2026-10-03-10,2026-10-03,light-lower,Depth jumps,jump,2,5,,,,,,,logged
-2026-10-03-11,2026-10-03,light-lower,Lying leg curl,isolation,1,6,110,,,,,"110 x 6, as planned.",logged
-2026-10-03-12,2026-10-03,light-lower,Lying leg curl,isolation,2,6,110,,,,,,logged
-2026-10-04-01,2026-10-04,light-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-10-04-02,2026-10-04,light-upper,Pullups,compound,1,5,,,,,,,logged
-2026-10-04-03,2026-10-04,light-upper,Pullups,compound,2,5,,,,,,,logged
-2026-10-04-04,2026-10-04,light-upper,Bench press,compound,1,8,135,,,,,"8, 8, then 7 at 135. The weight wasn't heavy; I was still sore from a couple of days ago.",logged
-2026-10-04-05,2026-10-04,light-upper,Bench press,compound,2,8,135,,,,,,logged
-2026-10-04-06,2026-10-04,light-upper,Bench press,compound,3,7,135,,,,,,logged
-2026-10-04-07,2026-10-04,light-upper,Lat pulldown,compound,1,5,130,,,,,"2 x 5 at 130, a rep short of the planned 130 x 6.",logged
-2026-10-04-08,2026-10-04,light-upper,Lat pulldown,compound,2,5,130,,,,,,logged
-2026-10-04-09,2026-10-04,light-upper,Cable row,compound,1,6,130,,,,,"2 x 6 at 130 as planned, but the reps were trash.",logged
-2026-10-04-10,2026-10-04,light-upper,Cable row,compound,2,6,130,,,,,,logged
-2026-10-04-11,2026-10-04,light-upper,Bayesian cable curl,isolation,1,8,20.5,,,,,"First Bayesian curls, 20.5 a side: 8 then 5 each arm. More rested I could have done more.",logged
-2026-10-04-12,2026-10-04,light-upper,Bayesian cable curl,isolation,2,5,20.5,,,,,,logged
-2026-10-04-13,2026-10-04,light-upper,Seated Y raise,isolation,1,5,20,,,,,,logged
-2026-10-04-14,2026-10-04,light-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-10-07-01,2026-10-07,heavy-lower,Backwards treadmill walk,warmup,1,,,5,,,,Five minutes walking backwards instead of the sled.,logged
-2026-10-07-02,2026-10-07,heavy-lower,Hip abduction,warmup,1,,,,,,,Not in the program. No reps or weight noted.,logged
-2026-10-07-03,2026-10-07,heavy-lower,Glute bridge,warmup,1,,,,,,,Not in the program. No reps noted.,logged
-2026-10-07-04,2026-10-07,heavy-lower,Seated pancakes,warmup,1,,,,,,,As normal. No time noted.,logged
-2026-10-07-05,2026-10-07,heavy-lower,Trap bar deadlift,compound,1,5,280,,,,,"First three reps easy, the fourth medium-hard, the fifth hard.",logged
-2026-10-07-06,2026-10-07,heavy-lower,Trap bar deadlift,compound,2,5,250,,,,,"Back-off, and oddly harder than the top set.",logged
-2026-10-07-07,2026-10-07,heavy-lower,Smith machine squat,compound,1,5,200,,,,,Harder than the back-off.,logged
-2026-10-07-08,2026-10-07,heavy-lower,Smith machine squat,compound,2,5,180,,,,,,logged
-2026-10-07-09,2026-10-07,heavy-lower,Lying leg curl,isolation,1,5,130,,,,,,logged
-2026-10-07-10,2026-10-07,heavy-lower,Lying leg curl,isolation,2,5,130,,,,,,logged
-2026-10-08-01,2026-10-08,heavy-upper,Elliptical,warmup,1,,,5,,,,,logged
-2026-10-08-02,2026-10-08,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-10-08-03,2026-10-08,heavy-upper,Pullups,compound,1,5,,,,,,"2 x 5, pretty easy today.",logged
-2026-10-08-04,2026-10-08,heavy-upper,Pullups,compound,2,5,,,,,,,logged
-2026-10-08-05,2026-10-08,heavy-upper,Bench press,compound,1,2,170,,,,,Only 2 at 170. Didn't have it today.,logged
-2026-10-08-06,2026-10-08,heavy-upper,Bench press,compound,2,5,150,,,,,Back-offs at 150 weren't too hard.,logged
-2026-10-08-07,2026-10-08,heavy-upper,Bench press,compound,3,5,150,,,,,,logged
-2026-10-08-08,2026-10-08,heavy-upper,Cable row,compound,1,5,140,,,,,"2 x 5 at 140, no issue.",logged
-2026-10-08-09,2026-10-08,heavy-upper,Cable row,compound,2,5,140,,,,,,logged
-2026-10-08-10,2026-10-08,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,logged
-2026-10-08-11,2026-10-08,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-10-08-12,2026-10-08,heavy-upper,Bayesian cable curl,isolation,1,8,20.5,,,,,"2 x 8 at 20.5 a side. The stack can't do 20: it starts at 2.5, goes up in 5s, and has two 1.5 lb add-ons.",logged
-2026-10-08-13,2026-10-08,heavy-upper,Bayesian cable curl,isolation,2,8,20.5,,,,,,logged
-2026-10-08-14,2026-10-08,heavy-upper,Dips,isolation,1,10,,,,,,,logged
-2026-10-10-01,2026-10-10,light-lower,Sled push + pull,warmup,1,,,5,,,,,logged
-2026-10-10-02,2026-10-10,light-lower,Depth jumps,jump,1,5,,,,,,Jumps first this time.,logged
-2026-10-10-03,2026-10-10,light-lower,Depth jumps,jump,2,5,,,,,,,logged
-2026-10-10-04,2026-10-10,light-lower,Weighted jumps,jump,1,5,20,,,,,Two 20 lb dumbbells.,logged
-2026-10-10-05,2026-10-10,light-lower,Weighted jumps,jump,2,5,20,,,,,,logged
-2026-10-10-06,2026-10-10,light-lower,Seated pancakes,warmup,1,,,,,,,No time noted.,logged
-2026-10-10-07,2026-10-10,light-lower,Trap bar deadlift,compound,1,9,200,,,,,"200 instead of the planned 225, with nine reps to match it. Not even remotely hard.",logged
-2026-10-10-08,2026-10-10,light-lower,Trap bar deadlift,compound,2,9,200,,,,,,logged
-2026-10-10-09,2026-10-10,light-lower,Bulgarian split squat,compound,1,5,25,,,,,"Instead of the Smith squat, since the squat rack was taken. Weight is per dumbbell, 5 per leg. 25 was too easy.",logged
-2026-10-10-10,2026-10-10,light-lower,Bulgarian split squat,compound,2,5,30,,,,,"Up to 30, and still not close to failure.",logged
-2026-10-10-11,2026-10-10,light-lower,Lying leg curl,isolation,1,5,120,,,,,"120 x 5, as planned.",logged
-2026-10-10-12,2026-10-10,light-lower,Lying leg curl,isolation,2,5,120,,,,,,logged
-2026-10-11-01,2026-10-11,light-upper,Elliptical,warmup,1,,,,,,,In place of the sled. No time noted.,logged
-2026-10-11-02,2026-10-11,light-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-10-11-03,2026-10-11,light-upper,Pullups,compound,1,8,,,,,,"All-out test: 8, one short of the nine I was after.",logged
-2026-10-11-04,2026-10-11,light-upper,Pullups,compound,2,3,,,,,,,logged
-2026-10-11-05,2026-10-11,light-upper,Bench press,compound,1,8,140,,,,,"3 x 8 at 140. The first set was easy; the third went to failure.",logged
-2026-10-11-06,2026-10-11,light-upper,Bench press,compound,2,8,140,,,,,,logged
-2026-10-11-07,2026-10-11,light-upper,Bench press,compound,3,8,140,,,,,,logged
-2026-10-11-08,2026-10-11,light-upper,Lat pulldown,compound,1,6,130,,,,,"2 x 6 at 130, as planned.",logged
-2026-10-11-09,2026-10-11,light-upper,Lat pulldown,compound,2,6,130,,,,,,logged
-2026-10-11-10,2026-10-11,light-upper,Cable row,compound,1,5,140,,,,,"2 x 5 at 140, not the best reps.",logged
-2026-10-11-11,2026-10-11,light-upper,Cable row,compound,2,5,140,,,,,,logged
-2026-10-11-12,2026-10-11,light-upper,Bayesian cable curl,isolation,1,8,20.5,,,,,"8 at 20.5, then up to 22.5 for 7, which went to failure.",logged
-2026-10-11-13,2026-10-11,light-upper,Bayesian cable curl,isolation,2,7,22.5,,,,,,logged
-2026-10-13-01,2026-10-13,heavy-lower,Treadmill walk,warmup,1,,,,,,,"Warmup on the treadmill, in place of the sled. No time noted.",logged
-2026-10-13-02,2026-10-13,heavy-lower,Seated pancakes,warmup,1,,,,,,,No time noted.,logged
-2026-10-13-03,2026-10-13,heavy-lower,Glute bridge,warmup,1,,,,,,,Not in the program. No reps noted.,logged
-2026-10-13-04,2026-10-13,heavy-lower,Hip abduction,warmup,1,,,,,,,Not in the program. No reps or weight noted.,logged
-2026-10-13-05,2026-10-13,heavy-lower,Trap bar deadlift,compound,1,5,280,,,,,"First time on the Ottawa trap bar, which weighs about 60 lbs, counted. Not hard at all, where 280 at home made the fifth rep hard on Oct 7.",logged
-2026-10-13-06,2026-10-13,heavy-lower,Trap bar deadlift,compound,2,5,250,,,,,Back-off. Not hard at all either.,logged
-2026-10-13-07,2026-10-13,heavy-lower,Smith machine squat,compound,1,5,205,,,,,"205, since this Smith can't load 200. So easy that the bar probably weighs something different from the one at home.",logged
-2026-10-13-08,2026-10-13,heavy-lower,Smith machine squat,compound,2,5,185,,,,,"Back-off at 185, since 180 can't be loaded either.",logged
-2026-10-13-09,2026-10-13,heavy-lower,Leg curl,isolation,1,,,,,,,"To failure on a machine different enough from home that the weight wouldn't mean much, so none is logged. Sets not noted.",logged
-2026-10-14-01,2026-10-14,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-10-14-02,2026-10-14,heavy-upper,Pullups,compound,1,5,,,,,,"2 x 5. The order was all over the place, going by which machines were free.",logged
-2026-10-14-03,2026-10-14,heavy-upper,Pullups,compound,2,5,,,,,,,logged
-2026-10-14-04,2026-10-14,heavy-upper,Cable row,compound,1,6,140,,,,,"2 x 6 at 140 on a different machine from home, so the number is rough.",logged
-2026-10-14-05,2026-10-14,heavy-upper,Cable row,compound,2,6,140,,,,,,logged
-2026-10-14-06,2026-10-14,heavy-upper,Smith machine bench press,compound,1,5,155,,,,,"Smith instead of the barbell. Felt much, much heavier than the bench at home, so it doesn't compare.",logged
-2026-10-14-07,2026-10-14,heavy-upper,Smith machine bench press,compound,2,5,135,,,,,Back-offs at 135.,logged
-2026-10-14-08,2026-10-14,heavy-upper,Smith machine bench press,compound,3,5,135,,,,,,logged
-2026-10-14-09,2026-10-14,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,logged
-2026-10-14-10,2026-10-14,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-10-14-11,2026-10-14,heavy-upper,Bayesian cable curl,isolation,1,11,,,,,,"11, then 6 on a heavier pin. The stack read 80 and 100 a side, which can't be the real load, so no weight is logged.",logged
-2026-10-14-12,2026-10-14,heavy-upper,Bayesian cable curl,isolation,2,6,,,,,,,logged
-2026-10-17-01,2026-10-17,light-lower,Hip abduction,warmup,1,,,,,,,Not in the program. No reps or weight noted.,logged
-2026-10-17-02,2026-10-17,light-lower,Glute bridge,warmup,1,,,,,,,Not in the program. No reps noted.,logged
-2026-10-17-03,2026-10-17,light-lower,Seated pancakes,warmup,1,,,,,,,No time noted.,logged
-2026-10-17-04,2026-10-17,light-lower,Depth jumps,jump,1,5,,,,,,,logged
-2026-10-17-05,2026-10-17,light-lower,Depth jumps,jump,2,5,,,,,,,logged
-2026-10-17-06,2026-10-17,light-lower,Weighted jumps,jump,1,5,25,,,,,"Two 25 lb dumbbells, since the 20s weren't available. Easy.",logged
-2026-10-17-07,2026-10-17,light-lower,Weighted jumps,jump,2,5,25,,,,,,logged
-2026-10-17-08,2026-10-17,light-lower,Trap bar deadlift,compound,1,5,230,,,,,"Didn't feel heavy, but the back was talking a bit.",logged
-2026-10-17-09,2026-10-17,light-lower,Trap bar deadlift,compound,2,5,230,,,,,,logged
-2026-10-17-10,2026-10-17,light-lower,Smith machine squat,compound,1,5,165,,,,,Easy.,logged
-2026-10-17-11,2026-10-17,light-lower,Smith machine squat,compound,2,5,165,,,,,,logged
-2026-10-17-12,2026-10-17,light-lower,Lying leg curl,isolation,1,5,120,,,,,"120 x 5, as planned.",logged
-2026-10-17-13,2026-10-17,light-lower,Lying leg curl,isolation,2,5,120,,,,,,logged
-2026-10-18-01,2026-10-18,light-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-10-18-02,2026-10-18,light-upper,Pullups,compound,1,5,,,,,,"2 x 5, the last couple of reps hard.",logged
-2026-10-18-03,2026-10-18,light-upper,Pullups,compound,2,5,,,,,,,logged
-2026-10-18-04,2026-10-18,light-upper,Bench press,compound,1,5,140,,,,,"3 x 5 at 140. The first set was easy, the second fine, and the last couple of reps of the third hard.",logged
-2026-10-18-05,2026-10-18,light-upper,Bench press,compound,2,5,140,,,,,,logged
-2026-10-18-06,2026-10-18,light-upper,Bench press,compound,3,5,140,,,,,,logged
-2026-10-18-07,2026-10-18,light-upper,Lat pulldown,compound,1,5,140,,,,,"2 x 5 at 140, up from 130. The second set was a real push.",logged
-2026-10-18-08,2026-10-18,light-upper,Lat pulldown,compound,2,5,140,,,,,,logged
-2026-10-18-09,2026-10-18,light-upper,Cable row,compound,1,5,140,,,,,2 x 5 at 140. The second set was pretty hard.,logged
-2026-10-18-10,2026-10-18,light-upper,Cable row,compound,2,5,140,,,,,,logged
-2026-10-18-11,2026-10-18,light-upper,Seated Y raise,isolation,1,5,20,,,,,,logged
-2026-10-18-12,2026-10-18,light-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-10-18-13,2026-10-18,light-upper,Bayesian cable curl,isolation,1,8,22.5,,,,,2 x 8 at 22.5. The second set went to failure.,logged
-2026-10-18-14,2026-10-18,light-upper,Bayesian cable curl,isolation,2,8,22.5,,,,,,logged
-2026-10-18-15,2026-10-18,light-upper,Cable fly,isolation,1,5,45,,,,,"22.5 a hand, so 45 together against the planned 35.5. One set of 5, to failure.",logged
-2026-10-21-01,2026-10-21,heavy-lower,Treadmill walk,warmup,1,,,,,,,"Warmup on the treadmill, in place of the sled. No time noted.",logged
-2026-10-21-02,2026-10-21,heavy-lower,Hip thrust,warmup,1,,,,,,,Not in the program. No reps or weight noted.,logged
-2026-10-21-03,2026-10-21,heavy-lower,Hip abduction,warmup,1,,,,,,,Not in the program. No reps or weight noted.,logged
-2026-10-21-04,2026-10-21,heavy-lower,Back extension,warmup,1,,,,,,,"In place of the pancakes, since the cable wasn't available. No reps noted.",logged
-2026-10-21-05,2026-10-21,heavy-lower,Trap bar deadlift,compound,1,5,285,,,,,"285 on the Ottawa trap bar, counting the bar as on Oct 13. Felt fine.",logged
-2026-10-21-06,2026-10-21,heavy-lower,Trap bar deadlift,compound,2,5,255,,,,,Back-off. Felt fine too.,logged
-2026-10-21-07,2026-10-21,heavy-lower,V squat machine,compound,1,12,234,,,,,"The Smith wasn't available, and this gym's is different anyway. 2 x 12 at 234 on a leverage machine, so the number doesn't compare to the Smith.",logged
-2026-10-21-08,2026-10-21,heavy-lower,V squat machine,compound,2,12,234,,,,,,logged
-2026-10-21-09,2026-10-21,heavy-lower,Leg curl,isolation,1,,,,,,,"Two sets to failure on a machine different enough from home that the weight wouldn't mean much, so none is logged.",logged
-2026-10-21-10,2026-10-21,heavy-lower,Leg curl,isolation,2,,,,,,,,logged
-2026-10-22-01,2026-10-22,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-10-22-02,2026-10-22,heavy-upper,Pullups,compound,1,5,,,,,,2 x 5.,logged
-2026-10-22-03,2026-10-22,heavy-upper,Pullups,compound,2,5,,,,,,,logged
-2026-10-22-04,2026-10-22,heavy-upper,Chest press (machine),compound,1,,,,,,,"No barbell bench at this gym, so a chest press machine. Three sets to failure on a machine I didn't know, so no reps or weight logged.",logged
-2026-10-22-05,2026-10-22,heavy-upper,Chest press (machine),compound,2,,,,,,,,logged
-2026-10-22-06,2026-10-22,heavy-upper,Chest press (machine),compound,3,,,,,,,,logged
-2026-10-22-07,2026-10-22,heavy-upper,Cable row,compound,1,,,,,,,"Two sets to failure on a machine that doesn't match home, so no reps or weight logged.",logged
-2026-10-22-08,2026-10-22,heavy-upper,Cable row,compound,2,,,,,,,,logged
-2026-10-22-09,2026-10-22,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,logged
-2026-10-22-10,2026-10-22,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-10-22-11,2026-10-22,heavy-upper,Bayesian cable curl,isolation,1,,,,,,,Two sets to failure. The stack doesn't compare to home.,logged
-2026-10-22-12,2026-10-22,heavy-upper,Bayesian cable curl,isolation,2,,,,,,,,logged
-2026-10-22-13,2026-10-22,heavy-upper,Cable fly,isolation,1,,,,,,,One set to failure.,logged
-2026-10-25-01,2026-10-25,light-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-10-25-02,2026-10-25,light-upper,Pullups,compound,1,10,,,,,,"Test set: 10, the goal. Kept the second set easy to save something for the rest.",logged
-2026-10-25-03,2026-10-25,light-upper,Pullups,compound,2,2,,,,,,,logged
-2026-10-25-04,2026-10-25,light-upper,Bench press,compound,1,8,140,,,,,3 x 8 at 140. Only the last couple of reps of the third set were hard.,logged
-2026-10-25-05,2026-10-25,light-upper,Bench press,compound,2,8,140,,,,,,logged
-2026-10-25-06,2026-10-25,light-upper,Bench press,compound,3,8,140,,,,,,logged
-2026-10-25-07,2026-10-25,light-upper,Lat pulldown,compound,1,5,140,,,,,"2 x 5 at 140, pretty hard.",logged
-2026-10-25-08,2026-10-25,light-upper,Lat pulldown,compound,2,5,140,,,,,,logged
-2026-10-25-09,2026-10-25,light-upper,Cable row,compound,1,5,140,,,,,"2 x 5 at 140, not that hard.",logged
-2026-10-25-10,2026-10-25,light-upper,Cable row,compound,2,5,140,,,,,,logged
-2026-10-25-11,2026-10-25,light-upper,Seated Y raise,isolation,1,5,20,,,,,,logged
-2026-10-25-12,2026-10-25,light-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-10-25-13,2026-10-25,light-upper,Bayesian cable curl,isolation,1,8,22.5,,,,,2 x 8 at 22.5 a side.,logged
-2026-10-25-14,2026-10-25,light-upper,Bayesian cable curl,isolation,2,8,22.5,,,,,,logged
-2026-10-25-15,2026-10-25,light-upper,Cable fly,finisher,1,5,45,,,,,"22.5 a hand, so 45 together. Maybe a rep left.",logged
-2026-10-27-01,2026-10-27,heavy-lower,Warmups,warmup,1,,,,,,,"The usual warmups plus hip abductions and glute bridges, then the ramp sets. Ramp weights not noted.",logged
-2026-10-27-02,2026-10-27,heavy-lower,Trap bar deadlift,compound,1,1,290,,,,,"Lower back started talking on the first rep, so stopped there.",logged
-2026-10-27-03,2026-10-27,heavy-lower,Treadmill walk,finisher,1,,,,,,,Walked it off after stopping. No time noted.,logged
-2026-11-03-01,2026-11-03,heavy-lower,Warmups,warmup,1,,,,,,,"The usual warmups, then the ramp sets, with one more ramp set than normal. The trap bar ramps included 150 × 5, 200 × 5 and 270 × 4.",logged
-2026-11-03-03,2026-11-03,heavy-lower,Trap bar deadlift,compound,1,3,290,,,,,"Stopped at 3. The back still felt a bit scary after last week, though I think 5 was there. On the film the bar rolled forward an inch or two as the first rep started, and it started the third about three inches ahead of where I set it up.",logged
-2026-11-03-04,2026-11-03,heavy-lower,Smith machine squat,compound,1,5,210,,,,,,logged
-2026-11-03-05,2026-11-03,heavy-lower,Smith machine squat,compound,2,5,190,,,,,"Back-off, at the planned 190.",logged
-2026-11-03-06,2026-11-03,heavy-lower,Lying leg curl,isolation,1,6,130,,,,,,logged
-2026-11-03-07,2026-11-03,heavy-lower,Lying leg curl,isolation,2,6,130,,,,,,logged
-2026-11-05-01,2026-11-05,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-11-05-02,2026-11-05,heavy-upper,Pullups,compound,1,5,,,,,,,logged
-2026-11-05-03,2026-11-05,heavy-upper,Pullups,compound,2,5,,,,,,,logged
-2026-11-05-04,2026-11-05,heavy-upper,Bench press,compound,1,5,175,,,,,,logged
-2026-11-05-05,2026-11-05,heavy-upper,Bench press,compound,2,5,160,,,,,,logged
-2026-11-05-06,2026-11-05,heavy-upper,Bench press,compound,3,5,160,,,,,,logged
-2026-11-05-07,2026-11-05,heavy-upper,Cable row,compound,1,5,150,,,,,,logged
-2026-11-05-08,2026-11-05,heavy-upper,Cable row,compound,2,5,150,,,,,,logged
-2026-11-05-09,2026-11-05,heavy-upper,Bayesian cable curl,isolation,1,8,25.5,,,,,25.5 a side.,logged
-2026-11-05-10,2026-11-05,heavy-upper,Bayesian cable curl,isolation,2,6,25.5,,,,,,logged
-2026-11-05-11,2026-11-05,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,"First time these felt reasonably easy, maybe 1–2 reps left.",logged
-2026-11-05-12,2026-11-05,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-11-05-13,2026-11-05,heavy-upper,Dips,isolation,1,10,,,,,,,logged
-2026-11-07-01,2026-11-07,light-lower,Warmups,warmup,1,,,,,,,,logged
-2026-11-07-02,2026-11-07,light-lower,Depth jumps,jump,1,5,,,,,,,logged
-2026-11-07-03,2026-11-07,light-lower,Depth jumps,jump,2,5,,,,,,,logged
-2026-11-07-04,2026-11-07,light-lower,Weighted jumps,jump,1,5,20,,,,,,logged
-2026-11-07-05,2026-11-07,light-lower,Weighted jumps,jump,2,5,20,,,,,,logged
-2026-11-07-06,2026-11-07,light-lower,Trap bar deadlift,compound,1,5,240,,,,,"240, not the planned 235, which is awkward to load.",logged
-2026-11-07-07,2026-11-07,light-lower,Trap bar deadlift,compound,2,5,240,,,,,,logged
-2026-11-07-08,2026-11-07,light-lower,Bulgarian split squat,compound,1,6,40,,,,,"Instead of the Smith squat, which was taken. Weight is per dumbbell, 6 per leg.",logged
-2026-11-07-09,2026-11-07,light-lower,Bulgarian split squat,compound,2,6,40,,,,,,logged
-2026-11-08-01,2026-11-08,light-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-11-08-02,2026-11-08,light-upper,Pullups,compound,1,10,,,,,,,logged
-2026-11-08-03,2026-11-08,light-upper,Pullups,compound,2,2,,,,,,,logged
-2026-11-08-04,2026-11-08,light-upper,Bench press,compound,1,8,145,,,,,,logged
-2026-11-08-05,2026-11-08,light-upper,Bench press,compound,2,8,145,,,,,,logged
-2026-11-08-06,2026-11-08,light-upper,Bench press,compound,3,8,145,,,,,,logged
-2026-11-08-07,2026-11-08,light-upper,Seated Y raise,isolation,1,5,20,,,,,,logged
-2026-11-08-08,2026-11-08,light-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-11-08-09,2026-11-08,light-upper,Lat pulldown,compound,1,6,140,,,,,Very hard.,logged
-2026-11-08-10,2026-11-08,light-upper,Lat pulldown,compound,2,6,140,,,,,,logged
-2026-11-08-11,2026-11-08,light-upper,Cable row,compound,1,4,150,,,,,"Four on both sets, nothing left.",logged
-2026-11-08-12,2026-11-08,light-upper,Cable row,compound,2,4,150,,,,,,logged
-2026-11-08-13,2026-11-08,light-upper,Incline dumbbell curl,isolation,1,6,25,,,,,25 a hand.,logged
-2026-11-08-14,2026-11-08,light-upper,Incline dumbbell curl,isolation,2,6,25,,,,,,logged
-2026-11-10-01,2026-11-10,heavy-lower,Warmups,warmup,1,,,,,,,"The usual warmups, then the ramp sets. Ramp weights not noted.",logged
-2026-11-10-02,2026-11-10,heavy-lower,Trap bar deadlift,compound,1,2,290,,,,,Stopped at 2 when the form started slipping.,logged
-2026-11-10-03,2026-11-10,heavy-lower,Trap bar deadlift,compound,2,3,290,,,,,"Second set also at 290, where the plan had a 260 back-off. Stopped at 3.",logged
-2026-11-10-04,2026-11-10,heavy-lower,Smith machine squat,compound,1,5,215,,,,,,logged
-2026-11-10-05,2026-11-10,heavy-lower,Smith machine squat,compound,2,5,195,,,,,"Back-off, at the planned 195.",logged
-2026-11-10-06,2026-11-10,heavy-lower,Lying leg curl,isolation,1,4,140,,,,,,logged
-2026-11-10-07,2026-11-10,heavy-lower,Lying leg curl,isolation,2,4,140,,,,,,logged
-2026-11-11-01,2026-11-11,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-11-11-02,2026-11-11,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-11-11-03,2026-11-11,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-11-11-04,2026-11-11,daily,Bird dog,core,2,6,,,,,,,logged
-2026-11-11-05,2026-11-11,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-11-11-06,2026-11-11,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-11-11-07,2026-11-11,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-11-11-08,2026-11-11,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-11-11-09,2026-11-11,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-11-11-10,2026-11-11,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-11-11-11,2026-11-11,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-11-11-12,2026-11-11,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-11-11-13,2026-11-11,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-11-11-14,2026-11-11,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-11-12-01,2026-11-12,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-11-12-02,2026-11-12,heavy-upper,Pullups,compound,1,5,,,,,,2 x 5.,logged
-2026-11-12-03,2026-11-12,heavy-upper,Pullups,compound,2,5,,,,,,,logged
-2026-11-12-04,2026-11-12,heavy-upper,Lying chest press (machine),compound,1,6,150,,,,,"Life Fitness lying chest press, because the bench was taken. Three sets to failure; weight is what the stack says.",logged
-2026-11-12-05,2026-11-12,heavy-upper,Lying chest press (machine),compound,2,5,150,,,,,,logged
-2026-11-12-06,2026-11-12,heavy-upper,Lying chest press (machine),compound,3,5,140,,,,,,logged
-2026-11-12-07,2026-11-12,heavy-upper,Cable row,compound,1,4,150,,,,,"2 x 4, to failure.",logged
-2026-11-12-08,2026-11-12,heavy-upper,Cable row,compound,2,4,150,,,,,,logged
-2026-11-12-09,2026-11-12,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,Not as easy as it has been.,logged
-2026-11-12-10,2026-11-12,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-11-12-11,2026-11-12,heavy-upper,Bayesian cable curl,isolation,1,7,25.5,,,,,25.5 a side.,logged
-2026-11-12-12,2026-11-12,heavy-upper,Bayesian cable curl,isolation,2,5,25.5,,,,,,logged
-2026-11-12-13,2026-11-12,heavy-upper,Cable fly,finisher,1,5,45,,,,,"Said 22.2 a hand, which the stack can't set, so taken as 22.5 a hand, 45 together. One set of 5.",logged
-2026-11-13-01,2026-11-13,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-11-13-02,2026-11-13,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-11-13-03,2026-11-13,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-11-13-04,2026-11-13,daily,Bird dog,core,2,6,,,,,,,logged
-2026-11-13-05,2026-11-13,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-11-13-06,2026-11-13,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-11-13-07,2026-11-13,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-11-13-08,2026-11-13,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-11-13-09,2026-11-13,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-11-13-10,2026-11-13,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-11-13-11,2026-11-13,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-11-13-12,2026-11-13,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-11-13-13,2026-11-13,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-11-13-14,2026-11-13,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-11-14-01,2026-11-14,light-lower,Sled push + pull,warmup,1,,,,,,,No time noted.,logged
-2026-11-14-02,2026-11-14,light-lower,Warmups,warmup,1,,,,,,,,logged
-2026-11-14-03,2026-11-14,light-lower,Depth jumps,jump,1,5,,,,,,,logged
-2026-11-14-04,2026-11-14,light-lower,Depth jumps,jump,2,5,,,,,,,logged
-2026-11-14-05,2026-11-14,light-lower,Weighted jumps,jump,1,5,15,,,,,"15s a hand, since the 20s were taken.",logged
-2026-11-14-06,2026-11-14,light-lower,Weighted jumps,jump,2,5,15,,,,,,logged
-2026-11-14-07,2026-11-14,light-lower,Trap bar deadlift,compound,1,5,240,,,,,"Three sets at 240, as discussed. None of them hard; filmed the ramp and all three, belted, which the light day isn't meant to be.",logged
-2026-11-14-08,2026-11-14,light-lower,Trap bar deadlift,compound,2,5,240,,,,,,logged
-2026-11-14-09,2026-11-14,light-lower,Trap bar deadlift,compound,3,5,240,,,,,,logged
-2026-11-14-10,2026-11-14,light-lower,Bulgarian split squat,compound,1,5,40,,,,,"Instead of the Smith squat. 40 a hand, 5 a leg; could have gone heavier.",logged
-2026-11-14-11,2026-11-14,light-lower,Bulgarian split squat,compound,2,5,40,,,,,,logged
-2026-11-14-12,2026-11-14,light-lower,Lying leg curl,isolation,1,6,120,,,,,"120 x 6, as planned.",logged
-2026-11-14-13,2026-11-14,light-lower,Lying leg curl,isolation,2,6,120,,,,,,logged
-2026-11-15-01,2026-11-15,light-upper,Warmups,warmup,1,,,,,,,,logged
-2026-11-15-02,2026-11-15,light-upper,Pullups,compound,1,5,,,,,,,logged
-2026-11-15-03,2026-11-15,light-upper,Pullups,compound,2,5,,,,,,,logged
-2026-11-15-04,2026-11-15,light-upper,Bench press,compound,1,8,145,,,,,,logged
-2026-11-15-05,2026-11-15,light-upper,Bench press,compound,2,8,145,,,,,,logged
-2026-11-15-06,2026-11-15,light-upper,Bench press,compound,3,8,145,,,,,,logged
-2026-11-15-07,2026-11-15,light-upper,Lat pulldown,compound,1,4,150,,,,,Felt quite heavy.,logged
-2026-11-15-08,2026-11-15,light-upper,Lat pulldown,compound,2,4,150,,,,,,logged
-2026-11-15-09,2026-11-15,light-upper,Cable row,compound,1,6,130,,,,,"Down from the planned 150, quite cooked by this point.",logged
-2026-11-15-10,2026-11-15,light-upper,Cable row,compound,2,6,130,,,,,,logged
-2026-11-15-11,2026-11-15,light-upper,Seated Y raise,isolation,1,5,20,,,,,,logged
-2026-11-15-12,2026-11-15,light-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-11-15-13,2026-11-15,light-upper,Bayesian cable curl,isolation,1,8,25.5,,,,,"25.5 a side. Form broke down over the last few reps.",logged
-2026-11-15-14,2026-11-15,light-upper,Bayesian cable curl,isolation,2,7,25.5,,,,,,logged
-2026-11-15-15,2026-11-15,light-upper,Cable fly,finisher,1,7,45,,,,,"22.5 a hand, so 45 together.",logged
-2026-11-16-01,2026-11-16,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-11-16-02,2026-11-16,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-11-16-03,2026-11-16,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-11-16-04,2026-11-16,daily,Bird dog,core,2,6,,,,,,,logged
-2026-11-16-05,2026-11-16,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-11-16-06,2026-11-16,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-11-16-07,2026-11-16,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-11-16-08,2026-11-16,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-11-16-09,2026-11-16,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-11-16-10,2026-11-16,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-11-16-11,2026-11-16,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-11-16-12,2026-11-16,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-11-16-13,2026-11-16,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-11-16-14,2026-11-16,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-11-17-01,2026-11-17,heavy-lower,Warmups,warmup,1,,,,,,,"The usual warmups, then the written ramp: 150 × 5, 200 × 3, 240 × 2 and 270 × 1.",logged
-2026-11-17-02,2026-11-17,heavy-lower,Trap bar deadlift,compound,1,5,290,,,,,,logged
-2026-11-17-03,2026-11-17,heavy-lower,Trap bar deadlift,compound,2,3,270,,,,,"Back-off at 270 instead of the planned 260, since the plates there (45, 35, 25 and 10) couldn't make 260.",logged
-2026-11-17-04,2026-11-17,heavy-lower,Smith machine squat,compound,1,5,220,,,,,"After the ramp sets.",logged
-2026-11-17-05,2026-11-17,heavy-lower,Smith machine squat,compound,2,5,200,,,,,"Back-off, at the planned 200.",logged
-2026-11-17-06,2026-11-17,heavy-lower,Lying leg curl,isolation,1,5,140,,,,,,logged
-2026-11-17-07,2026-11-17,heavy-lower,Lying leg curl,isolation,2,5,140,,,,,,logged
-2026-11-18-01,2026-11-18,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-11-18-02,2026-11-18,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-11-18-03,2026-11-18,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-11-18-04,2026-11-18,daily,Bird dog,core,2,6,,,,,,,logged
-2026-11-18-05,2026-11-18,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-11-18-06,2026-11-18,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-11-18-07,2026-11-18,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-11-18-08,2026-11-18,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-11-18-09,2026-11-18,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-11-18-10,2026-11-18,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-11-18-11,2026-11-18,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-11-18-12,2026-11-18,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-11-18-13,2026-11-18,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-11-18-14,2026-11-18,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-11-19-01,2026-11-19,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,logged
-2026-11-19-02,2026-11-19,heavy-upper,Pullups,compound,1,5,,,,,,,logged
-2026-11-19-03,2026-11-19,heavy-upper,Pullups,compound,2,5,,,,,,,logged
-2026-11-19-04,2026-11-19,heavy-upper,Bench press,compound,1,1,180,,,,,Maybe could have eked out a second.,logged
-2026-11-19-05,2026-11-19,heavy-upper,Bench press,compound,2,3,160,,,,,,logged
-2026-11-19-06,2026-11-19,heavy-upper,Bench press,compound,3,5,135,,,,,,logged
-2026-11-19-07,2026-11-19,heavy-upper,Cable row,compound,1,5,150,,,,,Right at failure.,logged
-2026-11-19-08,2026-11-19,heavy-upper,Cable row,compound,2,5,150,,,,,,logged
-2026-11-19-09,2026-11-19,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,logged
-2026-11-19-10,2026-11-19,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,logged
-2026-11-19-11,2026-11-19,heavy-upper,Incline dumbbell curl,isolation,1,8,25,,,,,25 a hand.,logged
-2026-11-19-12,2026-11-19,heavy-upper,Incline dumbbell curl,isolation,2,8,25,,,,,,logged
-2026-11-21-01,2026-11-21,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-11-21-02,2026-11-21,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-11-21-03,2026-11-21,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-11-21-04,2026-11-21,daily,Bird dog,core,2,6,,,,,,,logged
-2026-11-21-05,2026-11-21,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-11-21-06,2026-11-21,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-11-21-07,2026-11-21,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-11-21-08,2026-11-21,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-11-21-09,2026-11-21,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-11-21-10,2026-11-21,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-11-21-11,2026-11-21,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-11-21-12,2026-11-21,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-11-21-13,2026-11-21,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-11-21-14,2026-11-21,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-11-22-01,2026-11-22,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-11-22-02,2026-11-22,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-11-22-03,2026-11-22,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-11-22-04,2026-11-22,daily,Bird dog,core,2,6,,,,,,,logged
-2026-11-22-05,2026-11-22,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-11-22-06,2026-11-22,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-11-22-07,2026-11-22,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-11-22-08,2026-11-22,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-11-22-09,2026-11-22,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-11-22-10,2026-11-22,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-11-22-11,2026-11-22,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-11-22-12,2026-11-22,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-11-22-13,2026-11-22,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-11-22-14,2026-11-22,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-11-23-01,2026-11-23,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-11-23-02,2026-11-23,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-11-23-03,2026-11-23,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-11-23-04,2026-11-23,daily,Bird dog,core,2,6,,,,,,,logged
-2026-11-23-05,2026-11-23,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-11-23-06,2026-11-23,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-11-23-07,2026-11-23,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-11-23-08,2026-11-23,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-11-23-09,2026-11-23,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-11-23-10,2026-11-23,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-11-23-11,2026-11-23,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-11-23-12,2026-11-23,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-11-23-13,2026-11-23,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-11-23-14,2026-11-23,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-11-24-01,2026-11-24,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-11-24-02,2026-11-24,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-11-24-03,2026-11-24,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-11-24-04,2026-11-24,daily,Bird dog,core,2,6,,,,,,,logged
-2026-11-24-05,2026-11-24,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-11-24-06,2026-11-24,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-11-24-07,2026-11-24,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-11-24-08,2026-11-24,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-11-24-09,2026-11-24,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-11-24-10,2026-11-24,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-11-24-11,2026-11-24,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-11-24-12,2026-11-24,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-11-24-13,2026-11-24,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-11-24-14,2026-11-24,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-11-25-01,2026-11-25,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-11-25-02,2026-11-25,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-11-25-03,2026-11-25,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-11-25-04,2026-11-25,daily,Bird dog,core,2,6,,,,,,,logged
-2026-11-25-05,2026-11-25,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-11-25-06,2026-11-25,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-11-25-07,2026-11-25,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-11-25-08,2026-11-25,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-11-25-09,2026-11-25,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-11-25-10,2026-11-25,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-11-25-11,2026-11-25,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-11-25-12,2026-11-25,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-11-25-13,2026-11-25,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-11-25-14,2026-11-25,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-11-26-01,2026-11-26,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-11-26-02,2026-11-26,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-11-26-03,2026-11-26,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-11-26-04,2026-11-26,daily,Bird dog,core,2,6,,,,,,,logged
-2026-11-26-05,2026-11-26,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-11-26-06,2026-11-26,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-11-26-07,2026-11-26,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-11-26-08,2026-11-26,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-11-26-09,2026-11-26,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-11-26-10,2026-11-26,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-11-26-11,2026-11-26,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-11-26-12,2026-11-26,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-11-26-13,2026-11-26,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-11-26-14,2026-11-26,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-11-27-01,2026-11-27,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-11-27-02,2026-11-27,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-11-27-03,2026-11-27,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-11-27-04,2026-11-27,daily,Bird dog,core,2,6,,,,,,,logged
-2026-11-27-05,2026-11-27,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-11-27-06,2026-11-27,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-11-27-07,2026-11-27,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-11-27-08,2026-11-27,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-11-27-09,2026-11-27,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-11-27-10,2026-11-27,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-11-27-11,2026-11-27,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-11-27-12,2026-11-27,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-11-27-13,2026-11-27,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-11-27-14,2026-11-27,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-11-30-01,2026-11-30,heavy-lower,Warmups,warmup,1,,,,,,,"The usual warmups, then the written ramp: 150 × 5, 200 × 3, 240 × 2 and 270 × 1.",logged
-2026-11-30-02,2026-11-30,heavy-lower,Trap bar deadlift,compound,1,5,290,,,,,,logged
-2026-11-30-03,2026-11-30,heavy-lower,Trap bar deadlift,compound,2,5,250,,,,,,logged
-2026-11-30-04,2026-11-30,heavy-lower,Smith machine squat,compound,1,5,220,,,,,,logged
-2026-11-30-05,2026-11-30,heavy-lower,Smith machine squat,compound,2,5,200,,,,,,logged
-2026-11-30-06,2026-11-30,heavy-lower,Lying leg curl,isolation,1,5,140,,,,,,logged
-2026-11-30-07,2026-11-30,heavy-lower,Lying leg curl,isolation,2,5,140,,,,,,logged
-2026-12-02-01,2026-12-02,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-12-02-02,2026-12-02,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-12-02-03,2026-12-02,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-12-02-04,2026-12-02,daily,Bird dog,core,2,6,,,,,,,logged
-2026-12-02-05,2026-12-02,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-12-02-06,2026-12-02,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-12-02-07,2026-12-02,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-12-02-08,2026-12-02,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-12-02-09,2026-12-02,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-12-02-10,2026-12-02,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-12-02-11,2026-12-02,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-12-02-12,2026-12-02,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-12-02-13,2026-12-02,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-12-02-14,2026-12-02,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-12-03-01,2026-12-03,daily,Dead bugs,core,1,8,,,,,,"Per side, slow.",logged
-2026-12-03-02,2026-12-03,daily,Dead bugs,core,2,8,,,,,,,logged
-2026-12-03-03,2026-12-03,daily,Bird dog,core,1,6,,,,,,"Per side, 5 sec hold.",logged
-2026-12-03-04,2026-12-03,daily,Bird dog,core,2,6,,,,,,,logged
-2026-12-03-05,2026-12-03,daily,Side plank,core,1,,,0.5,,,,Per side.,logged
-2026-12-03-06,2026-12-03,daily,Side plank,core,2,,,0.5,,,,,logged
-2026-12-03-07,2026-12-03,daily,Single-leg hip thrust,isolation,1,10,,,,,,"Per side, 2 sec squeeze.",logged
-2026-12-03-08,2026-12-03,daily,Single-leg hip thrust,isolation,2,10,,,,,,,logged
-2026-12-03-09,2026-12-03,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,logged
-2026-12-03-10,2026-12-03,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,logged
-2026-12-03-11,2026-12-03,daily,Slow single-leg RDL,mobility,1,6,,,,,,"Per side, 3 sec down.",logged
-2026-12-03-12,2026-12-03,daily,Slow single-leg RDL,mobility,2,6,,,,,,,logged
-2026-12-03-13,2026-12-03,daily,Hinge and brace hold,core,1,5,,,,,,5 sec hold.,logged
-2026-12-03-14,2026-12-03,daily,Hinge and brace hold,core,2,5,,,,,,,logged
-2026-12-05-01,2026-12-05,light-lower,Sled push + pull,warmup,1,,,,,,,No time noted.,logged
-2026-12-05-02,2026-12-05,light-lower,Seated pancakes,warmup,1,,,,,,,,logged
-2026-12-05-03,2026-12-05,light-lower,Depth jumps,jump,1,5,,,,,,,logged
-2026-12-05-04,2026-12-05,light-lower,Depth jumps,jump,2,5,,,,,,,logged
-2026-12-05-05,2026-12-05,light-lower,Weighted jumps,jump,1,5,20,,,,,,logged
-2026-12-05-06,2026-12-05,light-lower,Weighted jumps,jump,2,5,20,,,,,,logged
-2026-12-05-07,2026-12-05,light-lower,Trap bar deadlift,compound,1,5,240,,,,,,logged
-2026-12-05-08,2026-12-05,light-lower,Trap bar deadlift,compound,2,5,240,,,,,,logged
-2026-12-05-09,2026-12-05,light-lower,Bulgarian split squat,compound,1,6,45,,,,,"45 a hand, 6 a leg. The first light lower with split squats in the Smith's place.",logged
-2026-12-05-10,2026-12-05,light-lower,Bulgarian split squat,compound,2,6,45,,,,,,logged
-2026-12-05-11,2026-12-05,light-lower,Lying leg curl,isolation,1,6,120,,,,,"120 x 6, as planned.",logged
-2026-12-05-12,2026-12-05,light-lower,Lying leg curl,isolation,2,6,120,,,,,,logged
-2026-12-09-01,2026-12-09,heavy-lower,Warmups,warmup,1,,,,,,,"The usual warmups, then the written ramp: 150 × 5, 200 × 3, 245 × 2 and 275 × 1.",logged
-2026-12-09-02,2026-12-09,heavy-lower,Trap bar deadlift,compound,1,5,295,,,,,,logged
-2026-12-09-03,2026-12-09,heavy-lower,Trap bar deadlift,compound,2,5,250,,,,,,logged
-2026-12-09-04,2026-12-09,heavy-lower,Smith machine squat,compound,1,5,225,,,,,,logged
-2026-12-09-05,2026-12-09,heavy-lower,Smith machine squat,compound,2,5,205,,,,,,logged
-2026-12-09-06,2026-12-09,heavy-lower,Lying leg curl,isolation,1,5,140,,,,,,logged
-2026-12-09-07,2026-12-09,heavy-lower,Lying leg curl,isolation,2,5,140,,,,,,logged
-2026-12-14-01,2026-12-14,heavy-lower,Warmups,warmup,1,,,,,,,"The usual warmups, then the written ramp: 150 × 5, 210 × 3, 250 × 2 and 280 × 1.",logged
-2026-12-14-02,2026-12-14,heavy-lower,Jumps,jump,1,4,,,,,,,logged
-2026-12-14-03,2026-12-14,heavy-lower,Jumps,jump,2,4,,,,,,,logged
-2026-12-14-04,2026-12-14,heavy-lower,Trap bar deadlift,compound,1,5,300,,,,,The goal.,logged
-2026-12-14-05,2026-12-14,heavy-lower,Trap bar deadlift,compound,2,5,270,,,,,,logged
-2026-12-14-06,2026-12-14,heavy-lower,Bulgarian split squat,compound,1,6,50,,,,,,logged
-2026-12-14-07,2026-12-14,heavy-lower,Bulgarian split squat,compound,2,6,50,,,,,,logged
-2026-12-14-08,2026-12-14,heavy-lower,Lying leg curl,isolation,1,5,140,,,,,,logged
-2026-12-14-09,2026-12-14,heavy-lower,Lying leg curl,isolation,2,5,140,,,,,,logged
+id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,distance_km,avg_hr_bpm,level,note,source
+2025-02-28-01,2025-02-28,,Smith machine squat,compound,1,6,60,,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
+2025-12-12-01,2025-12-12,,Pullups,compound,1,3,,,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
+2026-01-03-01,2026-01-03,,Pullups,compound,1,4,,,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
+2026-01-08-01,2026-01-08,,Bench press,compound,1,5,135,,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
+2026-01-08-02,2026-01-08,,Dips,isolation,1,3,,,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
+2026-01-17-01,2026-01-17,,Bench press,compound,1,5,145,,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
+2026-01-18-01,2026-01-18,,Smith machine squat,compound,1,5,145,,,,,,From the old spreadsheet. The rest of that session wasn't recorded.,sheet
+2026-01-22-01,2026-01-22,,Trap bar deadlift,compound,1,5,195,,,,,,"From the old spreadsheet, where it just says ""Deadlift"". Taken to be the trap bar.",sheet
+2026-08-01-01,2026-08-01,,Trap bar deadlift,compound,1,5,260,,,,,,August baseline from the training plan. Dated the 1st because the plan only gives the month.,handoff
+2026-08-01-02,2026-08-01,,Smith machine squat,compound,1,5,185,,,,,,August baseline from the training plan. Dated the 1st because the plan only gives the month.,handoff
+2026-08-01-03,2026-08-01,,Bench press,compound,1,5,165,,,,,,August baseline from the training plan. Dated the 1st because the plan only gives the month.,handoff
+2026-08-01-04,2026-08-01,,Pullups,compound,1,7,,,,,,,"August baseline from the training plan. The old sheet says 8, but the plan is newer.",handoff
+2026-08-01-05,2026-08-01,,Dips,isolation,1,10,,,,,,,August baseline from the training plan. Dated the 1st because the plan only gives the month.,handoff
+2026-08-04-01,2026-08-04,heavy-upper,Sled push + pull,warmup,1,,,6,,,,,,logged
+2026-08-04-02,2026-08-04,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-08-04-03,2026-08-04,heavy-upper,Pullups,compound,1,5,,,,,,,,logged
+2026-08-04-04,2026-08-04,heavy-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-08-04-05,2026-08-04,heavy-upper,Bench press,compound,1,5,155,,,,,,,logged
+2026-08-04-06,2026-08-04,heavy-upper,Bench press,compound,2,5,135,,,,,,,logged
+2026-08-04-07,2026-08-04,heavy-upper,Incline bench press,compound,1,5,100,,,,,,Not in the program. The plan dropped incline for more flat bench.,logged
+2026-08-04-08,2026-08-04,heavy-upper,Incline bench press,compound,2,5,90,,,,,,,logged
+2026-08-04-09,2026-08-04,heavy-upper,Cable row,compound,1,5,130,,,,,,,logged
+2026-08-04-10,2026-08-04,heavy-upper,Cable row,compound,2,5,130,,,,,,,logged
+2026-08-04-11,2026-08-04,heavy-upper,Preacher curl,isolation,1,5,25,,,,,,,logged
+2026-08-04-12,2026-08-04,heavy-upper,Preacher curl,isolation,2,5,25,,,,,,,logged
+2026-08-04-13,2026-08-04,heavy-upper,Seated Y raise,isolation,1,4,20,,,,,,,logged
+2026-08-04-14,2026-08-04,heavy-upper,Seated Y raise,isolation,2,4,20,,,,,,,logged
+2026-08-04-15,2026-08-04,heavy-upper,Dips,isolation,1,7,,,,,,,,logged
+2026-08-04-16,2026-08-04,heavy-upper,Sled,finisher,1,,,10,,,,,,logged
+2026-08-05-01,2026-08-05,heavy-lower,Sled push + pull,warmup,1,,,6,,,,,,logged
+2026-08-05-02,2026-08-05,heavy-lower,Seated pancakes,warmup,1,,,,,,,,,logged
+2026-08-05-03,2026-08-05,heavy-lower,Max jumps,jump,1,4,,,,,,,,logged
+2026-08-05-04,2026-08-05,heavy-lower,Max jumps,jump,2,4,,,,,,,,logged
+2026-08-05-05,2026-08-05,heavy-lower,Trap bar deadlift,compound,1,5,260,,,,,,,logged
+2026-08-05-06,2026-08-05,heavy-lower,Trap bar deadlift,compound,2,5,260,,,,,,,logged
+2026-08-05-07,2026-08-05,heavy-lower,Smith machine squat,compound,1,5,175,,,,,,,logged
+2026-08-05-08,2026-08-05,heavy-lower,Smith machine squat,compound,2,4,175,,,,,,,logged
+2026-08-05-09,2026-08-05,heavy-lower,Lying hamstring curl,isolation,1,8,110,,,,,,,logged
+2026-08-05-10,2026-08-05,heavy-lower,Lying hamstring curl,isolation,2,5,110,,,,,,,logged
+2026-08-05-11,2026-08-05,heavy-lower,Sled,finisher,1,,,7,,,,,,logged
+2026-08-08-01,2026-08-08,light-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-08-08-02,2026-08-08,light-upper,Pullups,compound,1,5,,,8.5,,,,1-2 reps in reserve on all three sets. Did a third set to make up for cutting the cable row.,logged
+2026-08-08-03,2026-08-08,light-upper,Pullups,compound,2,5,,,8.5,,,,,logged
+2026-08-08-04,2026-08-08,light-upper,Pullups,compound,3,5,,,8.5,,,,,logged
+2026-08-08-05,2026-08-08,light-upper,Bench press,compound,1,8,135,,8,,,,2 reps in reserve. Reps confirmed as 8 the next day.,logged
+2026-08-08-06,2026-08-08,light-upper,Bench press,compound,2,8,135,,8,,,,,logged
+2026-08-08-07,2026-08-08,light-upper,Bench press,compound,3,8,135,,9,,,,"Took ""2 in reserve on every set but the last"" to mean the last was the hard one. If it was the easy one, make this RPE 7.",logged
+2026-08-08-08,2026-08-08,light-upper,Standing curl,isolation,1,6,30,,,,,,"Instead of the preacher curl, since the benches were taken. Didn't say barbell or dumbbells, so this 30 may not compare with the 25 preacher.",logged
+2026-08-08-09,2026-08-08,light-upper,Standing curl,isolation,2,6,30,,,,,,,logged
+2026-08-08-10,2026-08-08,light-upper,Standing Y raise,isolation,1,10,15,,,,,,Standing with 15s instead of seated with 20s. The benches and the 20s were taken.,logged
+2026-08-08-11,2026-08-08,light-upper,Standing Y raise,isolation,2,10,15,,,,,,,logged
+2026-08-08-12,2026-08-08,light-upper,Dips,isolation,1,10,,,,,,,"Felt easy, so did all 10. First time at 10; Aug 4 was 7.",logged
+2026-08-08-13,2026-08-08,light-upper,Lat pulldown,compound,1,8,110,,,,,,"First lat pulldown logged, so this is the starting point.",logged
+2026-08-08-14,2026-08-08,light-upper,Lat pulldown,compound,2,8,110,,,,,,,logged
+2026-08-08-15,2026-08-08,light-upper,Cable fly,isolation,1,6,35,,,,,,Deliberately light.,logged
+2026-08-08-16,2026-08-08,light-upper,Cable fly,isolation,2,6,35,,,,,,,logged
+2026-08-09-01,2026-08-09,conditioning,Sled,finisher,1,,,50,,,,,"Torque M4 Tank at full resistance, all 50 minutes.",logged
+2026-08-13-01,2026-08-13,full-body,Sled push + pull,warmup,1,,,6,,,,,,logged
+2026-08-13-02,2026-08-13,full-body,Seated pancakes,warmup,1,,,,,,,,,logged
+2026-08-13-03,2026-08-13,full-body,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-08-13-04,2026-08-13,full-body,Jumps,jump,1,4,,,,,,,"Bodyweight, as the program says.",logged
+2026-08-13-05,2026-08-13,full-body,Jumps,jump,2,4,,,,,,,,logged
+2026-08-13-06,2026-08-13,full-body,Trap bar deadlift,compound,1,5,240,,,,,,"Quite easy. The plan's re-entry weight, eight days after the back strain.",logged
+2026-08-13-07,2026-08-13,full-body,Trap bar deadlift,compound,2,5,240,,,,,,,logged
+2026-08-13-08,2026-08-13,full-body,Bench press,compound,1,5,150,,,,,,"150, not 155, because the plates for 155 weren't there.",logged
+2026-08-13-09,2026-08-13,full-body,Bench press,compound,2,5,140,,,,,,,logged
+2026-08-13-10,2026-08-13,full-body,Bench press,compound,3,5,140,,,,,,,logged
+2026-08-13-11,2026-08-13,full-body,Pullups,compound,1,5,,,,,,,"Quite hard. Did them fifth, after the deadlifts and bench.",logged
+2026-08-13-12,2026-08-13,full-body,Pullups,compound,2,5,,,,,,,,logged
+2026-08-13-13,2026-08-13,full-body,Smith machine squat,compound,1,5,160,,,,,,"All ten reps. Lighter on purpose than Aug 5's 175, which went 5 then 4.",logged
+2026-08-13-14,2026-08-13,full-body,Smith machine squat,compound,2,5,160,,,,,,,logged
+2026-08-13-15,2026-08-13,full-body,Dips,isolation,1,10,,,,,,,"All ten again. Already at the goal, so this just keeps it.",logged
+2026-08-15-01,2026-08-15,stretch,Slow single-leg RDL,mobility,1,5,,,,,,,"Bodyweight, 5 seconds down, free arm reaching forward, pause at the bottom. Stands in for the 35 lb bell version. Reps per side.",logged
+2026-08-15-02,2026-08-15,stretch,Slow single-leg RDL,mobility,2,5,,,,,,,,logged
+2026-08-15-03,2026-08-15,stretch,Deep squat hold,mobility,1,,,0.75,,,,,Doorway version: hold the frame and lean back into the bottom. The grip does what the 25 lb bell does in the goblet pry.,logged
+2026-08-15-04,2026-08-15,stretch,Deep squat hold,mobility,2,,,0.75,,,,,,logged
+2026-08-15-05,2026-08-15,stretch,Deep pushup hold,mobility,1,,,0.3,,,,,"Plan says 15-20 seconds; 0.3 min is the middle, not a timed hold.",logged
+2026-08-15-06,2026-08-15,stretch,Deep pushup hold,mobility,2,,,0.3,,,,,,logged
+2026-08-15-07,2026-08-15,stretch,Active hang,mobility,1,,,0.42,,,,,Plan says 20-30 seconds; 0.42 min is the middle. Didn't note bar hang or chair version.,logged
+2026-08-15-08,2026-08-15,stretch,Active hang,mobility,2,,,0.42,,,,,,logged
+2026-08-15-09,2026-08-15,stretch,Pogo hops,jump,1,20,,,,,,,"For tendon stiffness, before the calf raises.",logged
+2026-08-15-10,2026-08-15,stretch,Pogo hops,jump,2,20,,,,,,,,logged
+2026-08-15-11,2026-08-15,stretch,Slow single-leg calf raise,mobility,1,10,,,,,,,"Off a step, 3 seconds down, pause at the bottom, per side. Leaned onto the outside edge on these for the supinated version rather than doing separate sets.",logged
+2026-08-15-12,2026-08-15,stretch,Slow single-leg calf raise,mobility,2,10,,,,,,,,logged
+2026-08-15-13,2026-08-15,stretch,Reverse Nordic,mobility,1,5,,,,,,,"Cushion under the knees, hips straight, ribs down, 3-5 seconds down.",logged
+2026-08-15-14,2026-08-15,stretch,Reverse Nordic,mobility,2,5,,,,,,,,logged
+2026-08-16-01,2026-08-16,stretch,Slow single-leg RDL,mobility,1,5,,,,,,,Same as the 15th. Reps per side.,logged
+2026-08-16-02,2026-08-16,stretch,Slow single-leg RDL,mobility,2,5,,,,,,,,logged
+2026-08-16-03,2026-08-16,stretch,Deep squat hold,mobility,1,,,0.75,,,,,"Doorway version. 0.75 min is the planned 45 seconds, not a timed hold.",logged
+2026-08-16-04,2026-08-16,stretch,Deep squat hold,mobility,2,,,0.75,,,,,,logged
+2026-08-16-05,2026-08-16,stretch,Deep pushup hold,mobility,1,,,0.3,,,,,"Plan says 15-20 seconds; 0.3 min is the middle, not a timed hold.",logged
+2026-08-16-06,2026-08-16,stretch,Deep pushup hold,mobility,2,,,0.3,,,,,,logged
+2026-08-16-07,2026-08-16,stretch,Active hang,mobility,1,,,0.42,,,,,Plan says 20-30 seconds; 0.42 min is the middle. Didn't note bar hang or chair version.,logged
+2026-08-16-08,2026-08-16,stretch,Active hang,mobility,2,,,0.42,,,,,,logged
+2026-08-16-09,2026-08-16,stretch,Pogo hops,jump,1,20,,,,,,,,logged
+2026-08-16-10,2026-08-16,stretch,Pogo hops,jump,2,20,,,,,,,,logged
+2026-08-16-11,2026-08-16,stretch,Slow single-leg calf raise,mobility,1,10,,,,,,,"Off a step, 3 seconds down, per side. No outside-edge lean noted, so plain calf raises.",logged
+2026-08-16-12,2026-08-16,stretch,Slow single-leg calf raise,mobility,2,10,,,,,,,,logged
+2026-08-16-13,2026-08-16,stretch,Reverse Nordic,mobility,1,5,,,,,,,"Cushion under the knees, hips straight, ribs down, 3-5 seconds down.",logged
+2026-08-16-14,2026-08-16,stretch,Reverse Nordic,mobility,2,5,,,,,,,,logged
+2026-08-18-01,2026-08-18,stretch,Slow single-leg RDL,mobility,1,5,,,,,,,"Today's numbers are the plan's doses, not a report. Reps per side.",logged
+2026-08-18-02,2026-08-18,stretch,Slow single-leg RDL,mobility,2,5,,,,,,,,logged
+2026-08-18-03,2026-08-18,stretch,Deep squat hold,mobility,1,,,0.75,,,,,"Doorway version. 0.75 min is the planned 45 seconds, not a timed hold.",logged
+2026-08-18-04,2026-08-18,stretch,Deep squat hold,mobility,2,,,0.75,,,,,,logged
+2026-08-18-05,2026-08-18,stretch,Deep pushup hold,mobility,1,,,0.3,,,,,"Plan says 15-20 seconds; 0.3 min is the middle, not a timed hold.",logged
+2026-08-18-06,2026-08-18,stretch,Deep pushup hold,mobility,2,,,0.3,,,,,,logged
+2026-08-18-07,2026-08-18,stretch,Active hang,mobility,1,,,0.42,,,,,Plan says 20-30 seconds; 0.42 min is the middle. Didn't note bar hang or chair version.,logged
+2026-08-18-08,2026-08-18,stretch,Active hang,mobility,2,,,0.42,,,,,,logged
+2026-08-18-09,2026-08-18,stretch,Pogo hops,jump,1,20,,,,,,,,logged
+2026-08-18-10,2026-08-18,stretch,Pogo hops,jump,2,20,,,,,,,,logged
+2026-08-18-11,2026-08-18,stretch,Slow single-leg calf raise,mobility,1,10,,,,,,,"Off a step, 3 seconds down, per side. No outside-edge lean noted, so plain calf raises.",logged
+2026-08-18-12,2026-08-18,stretch,Slow single-leg calf raise,mobility,2,10,,,,,,,,logged
+2026-08-18-13,2026-08-18,stretch,Reverse Nordic,mobility,1,5,,,,,,,"Cushion under the knees, hips straight, ribs down, 3-5 seconds down.",logged
+2026-08-18-14,2026-08-18,stretch,Reverse Nordic,mobility,2,5,,,,,,,,logged
+2026-08-19-01,2026-08-19,stretch,Slow single-leg RDL,mobility,1,5,,,,,,,"Today's numbers are the plan's doses, not a report. Reps per side.",logged
+2026-08-19-02,2026-08-19,stretch,Slow single-leg RDL,mobility,2,5,,,,,,,,logged
+2026-08-19-03,2026-08-19,stretch,Deep squat hold,mobility,1,,,0.75,,,,,"Doorway version. 0.75 min is the planned 45 seconds, not a timed hold.",logged
+2026-08-19-04,2026-08-19,stretch,Deep squat hold,mobility,2,,,0.75,,,,,,logged
+2026-08-19-05,2026-08-19,stretch,Deep pushup hold,mobility,1,,,0.3,,,,,"Plan says 15-20 seconds; 0.3 min is the middle, not a timed hold.",logged
+2026-08-19-06,2026-08-19,stretch,Deep pushup hold,mobility,2,,,0.3,,,,,,logged
+2026-08-19-07,2026-08-19,stretch,Active hang,mobility,1,,,0.42,,,,,Plan says 20-30 seconds; 0.42 min is the middle. Didn't note bar hang or chair version.,logged
+2026-08-19-08,2026-08-19,stretch,Active hang,mobility,2,,,0.42,,,,,,logged
+2026-08-19-09,2026-08-19,stretch,Pogo hops,jump,1,20,,,,,,,,logged
+2026-08-19-10,2026-08-19,stretch,Pogo hops,jump,2,20,,,,,,,,logged
+2026-08-19-11,2026-08-19,stretch,Slow single-leg calf raise,mobility,1,10,,,,,,,"Off a step, 3 seconds down, per side. No outside-edge lean noted, so plain calf raises.",logged
+2026-08-19-12,2026-08-19,stretch,Slow single-leg calf raise,mobility,2,10,,,,,,,,logged
+2026-08-19-13,2026-08-19,stretch,Reverse Nordic,mobility,1,5,,,,,,,"Cushion under the knees, hips straight, ribs down, 3-5 seconds down.",logged
+2026-08-19-14,2026-08-19,stretch,Reverse Nordic,mobility,2,5,,,,,,,,logged
+2026-08-20-01,2026-08-20,heavy-lower,Sled push + pull,warmup,1,,,8,,,,,"Eight minutes. The sled was gone by the end, so no finisher.",logged
+2026-08-20-02,2026-08-20,heavy-lower,Jumps,jump,1,4,,,,,,,"Bodyweight. Did them second, before the pancakes, while fresh.",logged
+2026-08-20-03,2026-08-20,heavy-lower,Jumps,jump,2,4,,,,,,,,logged
+2026-08-20-04,2026-08-20,heavy-lower,Seated pancakes,warmup,1,,,,,,,,"2 sets of 12-15. Exact reps not noted, so left blank.",logged
+2026-08-20-05,2026-08-20,heavy-lower,Seated pancakes,warmup,2,,,,,,,,,logged
+2026-08-20-06,2026-08-20,heavy-lower,Trap bar deadlift,compound,1,5,260,,,,,,"Clean 2x5, medium-hard with some left. Back to the Aug 5 weight 15 days later. Next heavy lower: 265.",logged
+2026-08-20-07,2026-08-20,heavy-lower,Trap bar deadlift,compound,2,5,260,,,,,,,logged
+2026-08-20-08,2026-08-20,heavy-lower,Bulgarian split squat,compound,1,5,30,,,,,,"Instead of the Smith squat, which was taken. Two 30 lb dumbbells; the weight is per dumbbell. 5 per leg.",logged
+2026-08-20-09,2026-08-20,heavy-lower,Bulgarian split squat,compound,2,5,30,,,,,,,logged
+2026-08-22-01,2026-08-22,light-upper,Sled push + pull,warmup,1,,,6,,,,,Six minutes.,logged
+2026-08-22-02,2026-08-22,light-upper,Shoulder warmup,warmup,1,,12,,,,,,"12 lbs, up from 8. Didn't say what with.",logged
+2026-08-22-03,2026-08-22,light-upper,Pullups,compound,1,8,,,,,,,"All-out test. 8 reps, up from 7 on Aug 1, a new best. Did it second while fresh. Took a lot out of me.",logged
+2026-08-22-04,2026-08-22,light-upper,Pullups,compound,2,3,,,,,,,"Only 3 after the all-out set. That's the cost of testing, and why the plan only tests every few weeks.",logged
+2026-08-22-05,2026-08-22,light-upper,Bench press,compound,1,8,140,,,,,,"140 x 8, 5 more than Aug 8. Cooked right after this set.",logged
+2026-08-22-06,2026-08-22,light-upper,Bench press,compound,2,7,140,,,,,,,logged
+2026-08-22-07,2026-08-22,light-upper,Bench press,compound,3,3,130,,,,,,Dropped 10 lbs and still only 3. 18 reps of the planned 24.,logged
+2026-08-22-08,2026-08-22,light-upper,Lat pulldown,compound,1,5,130,,,,,,"130 for 2 x 5. Aug 8's 110 x 8 was too light, so this isn't really a 20 lb jump.",logged
+2026-08-22-09,2026-08-22,light-upper,Lat pulldown,compound,2,5,130,,,,,,,logged
+2026-08-22-10,2026-08-22,light-upper,Cable row,compound,1,5,130,,,,,,Back in after Aug 8 cut it for the back. Same 130 as Aug 4.,logged
+2026-08-22-11,2026-08-22,light-upper,Cable row,compound,2,5,130,,,,,,,logged
+2026-08-22-12,2026-08-22,light-upper,Preacher curl,isolation,1,5,25,,,,,,"Back to the proper preacher curl after Aug 8's standing curls. 25, same as Aug 4.",logged
+2026-08-22-13,2026-08-22,light-upper,Preacher curl,isolation,2,5,25,,,,,,,logged
+2026-08-22-14,2026-08-22,light-upper,Seated Y raise,isolation,1,5,20,,,,,,"Confirmed seated. First seated Y raise since Aug 4, when 20 only got 4 reps.",logged
+2026-08-22-15,2026-08-22,light-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-08-23-01,2026-08-23,light-lower,Seated pancakes,warmup,1,,,5,,,,,"Five minutes. The whole warmup, since the sled was rained out.",logged
+2026-08-23-02,2026-08-23,light-lower,Trap bar deadlift,compound,1,5,210,,,,,,"81% of Aug 20's 260, in the light-day range. Quite easy, which is the point on a speed day.",logged
+2026-08-23-03,2026-08-23,light-lower,Trap bar deadlift,compound,2,5,210,,,,,,,logged
+2026-08-23-04,2026-08-23,light-lower,Smith machine squat,compound,1,5,150,,,,,,"First Smith squat since Aug 13. Clean 2x5, quite easy.",logged
+2026-08-23-05,2026-08-23,light-lower,Smith machine squat,compound,2,5,150,,,,,,,logged
+2026-08-23-06,2026-08-23,light-lower,Weighted jumps,jump,1,5,20,,,,,,First weighted jumps. Two 20 lb dumbbells; the weight is per dumbbell. Did them after the lifts instead of first.,logged
+2026-08-23-07,2026-08-23,light-lower,Weighted jumps,jump,2,5,20,,,,,,,logged
+2026-08-23-08,2026-08-23,light-lower,Depth jumps,jump,1,5,,,,,,,"First depth jumps. One set of 5 instead of two, since it was the first try and the back was sore. Did them after the weighted jumps, which is backwards.",logged
+2026-08-23-09,2026-08-23,light-lower,Lying leg curl,isolation,1,5,110,,,,,,"First lying leg curl logged, since the machine was broken on Aug 20. 110 for 2x5, quite easy.",logged
+2026-08-23-10,2026-08-23,light-lower,Lying leg curl,isolation,2,5,110,,,,,,,logged
+2026-08-26-01,2026-08-26,heavy-upper,Sled,warmup,1,,,6,,,,,Six minutes.,logged
+2026-08-26-02,2026-08-26,heavy-upper,Shoulder warmup,warmup,1,,,5,,,,,Five minutes.,logged
+2026-08-26-03,2026-08-26,heavy-upper,Pullups,compound,1,5,,,,,,,"2 x 5, top of the range. Felt quite hard four days after the test.",logged
+2026-08-26-04,2026-08-26,heavy-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-08-26-05,2026-08-26,heavy-upper,Bench press,compound,1,5,160,,,,,,"160 x 5, up 5 from Aug 4 and my heaviest real bench. The 165 is the plan's stated baseline, not a set I've done. Felt not too bad.",logged
+2026-08-26-06,2026-08-26,heavy-upper,Bench press,compound,2,5,145,,,,,,"145 for both back-offs, 10 more than Aug 4.",logged
+2026-08-26-07,2026-08-26,heavy-upper,Bench press,compound,3,5,145,,,,,,,logged
+2026-08-26-08,2026-08-26,heavy-upper,Cable row,compound,1,5,130,,,,,,"130, same as Aug 4 and Aug 22.",logged
+2026-08-26-09,2026-08-26,heavy-upper,Cable row,compound,2,5,130,,,,,,,logged
+2026-08-26-10,2026-08-26,heavy-upper,Preacher curl,isolation,1,6,25,,,,,,"6 then 4, ten reps either way. 25 since Aug 4.",logged
+2026-08-26-11,2026-08-26,heavy-upper,Preacher curl,isolation,2,4,25,,,,,,,logged
+2026-08-26-12,2026-08-26,heavy-upper,Cable lateral raise,isolation,1,4,12.5,,,,,,"Instead of the seated Y raise, because the 20 lb dumbbells were gone. 4 then 3 at 12.5, well short of 2 x 5.",logged
+2026-08-26-13,2026-08-26,heavy-upper,Cable lateral raise,isolation,2,3,12.5,,,,,,,logged
+2026-08-26-14,2026-08-26,heavy-upper,Sled,finisher,1,,,,,,,,Second sled bout. No time noted.,logged
+2026-08-26-15,2026-08-26,heavy-upper,Dips,isolation,1,10,,,,,,,"Ten in one set, back to the goal after 7 on Aug 4 and none on Aug 22.",logged
+2026-08-28-1,2026-08-28,heavy-lower,Sled push + pull,warmup,1,,,5,,,,,Five minutes.,logged
+2026-08-28-2,2026-08-28,heavy-lower,Jumps,jump,1,4,,,,,,,"Bodyweight. Second, before the pancakes, same as Aug 20.",logged
+2026-08-28-3,2026-08-28,heavy-lower,Jumps,jump,2,4,,,,,,,,logged
+2026-08-28-4,2026-08-28,heavy-lower,Seated pancakes,warmup,1,,,5,,,,,Five minutes.,logged
+2026-08-28-5,2026-08-28,heavy-lower,Trap bar deadlift,compound,1,5,270,,,,,,"Clean 2x5, up 10 from 260. Not horrendous but definitely tired. The plan says 2.5-5 lb steps, so this went up too fast. Felt a pinch during the sets at the bony back of the neck (first noted as traps).",logged
+2026-08-28-6,2026-08-28,heavy-lower,Trap bar deadlift,compound,2,5,270,,,,,,,logged
+2026-08-28-7,2026-08-28,heavy-lower,Smith machine squat,compound,1,5,175,,,,,,Clean 2x5 at the weight that went 5 then 4 on Aug 5. Next heavy lower: 180.,logged
+2026-08-28-8,2026-08-28,heavy-lower,Smith machine squat,compound,2,5,175,,,,,,,logged
+2026-08-28-9,2026-08-28,heavy-lower,Lying leg curl,isolation,1,5,120,,,,,,"120, up 10 from Aug 23.",logged
+2026-08-28-10,2026-08-28,heavy-lower,Lying leg curl,isolation,2,5,120,,,,,,,logged
+2026-08-28-11,2026-08-28,heavy-lower,Sled,finisher,1,,,6,,,,,Six minutes to finish. First time doing the finisher on a heavy lower.,logged
+2026-08-30-01,2026-08-30,light-upper,Elliptical,warmup,1,,,,,,,,"A few minutes instead of the sled, which wasn't there.",logged
+2026-08-30-02,2026-08-30,light-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-08-30-03,2026-08-30,light-upper,Pullups,compound,1,5,,,,,,,Clean 2 x 5. No test this time.,logged
+2026-08-30-04,2026-08-30,light-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-08-30-05,2026-08-30,light-upper,Bench press,compound,1,8,135,,,,,,"135 for 8-8-8, the full 3 x 8 for the first time. First set easy, second hard, third close to failure. Go to 140 once all three sets leave a rep.",logged
+2026-08-30-06,2026-08-30,light-upper,Bench press,compound,2,8,135,,,,,,,logged
+2026-08-30-07,2026-08-30,light-upper,Bench press,compound,3,8,135,,,,,,Close to failure.,logged
+2026-08-30-08,2026-08-30,light-upper,Lat pulldown,compound,1,5,130,,,,,,"130, same as Aug 22.",logged
+2026-08-30-09,2026-08-30,light-upper,Lat pulldown,compound,2,5,130,,,,,,,logged
+2026-08-30-10,2026-08-30,light-upper,Cable row,compound,1,5,130,,,,,,"130, same as always. Kept strict for the back.",logged
+2026-08-30-11,2026-08-30,light-upper,Cable row,compound,2,5,130,,,,,,,logged
+2026-08-30-12,2026-08-30,light-upper,Preacher curl,isolation,1,6,25,,,,,,"6 then 4 at 25, same as Aug 26.",logged
+2026-08-30-13,2026-08-30,light-upper,Preacher curl,isolation,2,4,25,,,,,,,logged
+2026-08-30-14,2026-08-30,light-upper,Seated Y raise,isolation,1,5,20,,,,,,20 lb dumbbells back on the rack.,logged
+2026-08-30-15,2026-08-30,light-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-09-14-01,2026-09-14,heavy-lower,Backwards treadmill walk,warmup,1,,,5,,,,,Five minutes walking backwards instead of the sled.,logged
+2026-09-14-02,2026-09-14,heavy-lower,Seated pancakes,warmup,1,,,,,,,,Didn't note time or reps.,logged
+2026-09-14-03,2026-09-14,heavy-lower,Trap bar deadlift,compound,1,5,270,,,,,,"5, then stopped at 2 on purpose. Had more, but the back isn't 100% yet. Didn't note the belt or the warmup ramp.",logged
+2026-09-14-04,2026-09-14,heavy-lower,Trap bar deadlift,compound,2,2,270,,,,,,,logged
+2026-09-14-05,2026-09-14,heavy-lower,Smith machine squat,compound,1,5,185,,,,,,"Clean 2x5, up 10 from Aug 28. First time I've actually done the 185 the goals list as the baseline.",logged
+2026-09-14-06,2026-09-14,heavy-lower,Smith machine squat,compound,2,5,185,,,,,,,logged
+2026-09-14-07,2026-09-14,heavy-lower,Lying leg curl,isolation,1,5,120,,,,,,"Same as Aug 28, right after the layoff.",logged
+2026-09-14-08,2026-09-14,heavy-lower,Lying leg curl,isolation,2,5,120,,,,,,,logged
+2026-09-17-01,2026-09-17,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-09-17-02,2026-09-17,heavy-upper,Pullups,compound,1,5,,,,,,,Clean 2 x 5 after 18 days off. Next test is Oct 4.,logged
+2026-09-17-03,2026-09-17,heavy-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-09-17-04,2026-09-17,heavy-upper,Lying chest press (machine),compound,1,1,160,,,,,,"Life Fitness lying chest press, because the bench was taken. Weight is what the stack says. An opener, not a max.",logged
+2026-09-17-05,2026-09-17,heavy-upper,Lying chest press (machine),compound,2,5,150,,,,,,"The work set. Works out to an estimated max of about 173 on this machine, if I use it again. It doesn't convert to a bench: the machine's ratio isn't published, so this could be anywhere from about 112 to 150 on a barbell.",logged
+2026-09-17-06,2026-09-17,heavy-upper,Lying chest press (machine),compound,3,5,140,,,,,,Back-off.,logged
+2026-09-17-07,2026-09-17,heavy-upper,Cable row,compound,1,5,130,,,,,,"130, same as always.",logged
+2026-09-17-08,2026-09-17,heavy-upper,Cable row,compound,2,5,130,,,,,,,logged
+2026-09-17-09,2026-09-17,heavy-upper,Preacher curl,isolation,1,5,25,,,,,,"Said ""bicep curls at 25"", so logged as preacher. Fix this row if they were standing or dumbbell curls.",logged
+2026-09-17-10,2026-09-17,heavy-upper,Preacher curl,isolation,2,5,25,,,,,,,logged
+2026-09-17-11,2026-09-17,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,"20, same as last time.",logged
+2026-09-17-12,2026-09-17,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-09-17-13,2026-09-17,heavy-upper,Dips,isolation,1,10,,,,,,,Ten in one set.,logged
+2026-09-19-01,2026-09-19,light-lower,Backwards treadmill walk,warmup,1,,,5,,,,,Five minutes walking backwards instead of the sled.,logged
+2026-09-19-02,2026-09-19,light-lower,Seated pancakes,warmup,1,,,,,,,,No time noted.,logged
+2026-09-19-03,2026-09-19,light-lower,Clamshells,warmup,1,,,,,,,,Added to the warmup with the pancakes. Not in the program. No reps or time noted.,logged
+2026-09-19-04,2026-09-19,light-lower,Depth jumps,jump,1,5,,,,,,,"Full 2x5, first thing, as planned. First time doing the jumps at full dose and in the right order.",logged
+2026-09-19-05,2026-09-19,light-lower,Depth jumps,jump,2,5,,,,,,,,logged
+2026-09-19-06,2026-09-19,light-lower,Weighted jumps,jump,1,5,20,,,,,,"Two 20 lb dumbbells; the weight is per dumbbell. After the depth jumps and before the lifts, as planned.",logged
+2026-09-19-07,2026-09-19,light-lower,Weighted jumps,jump,2,5,20,,,,,,,logged
+2026-09-19-08,2026-09-19,light-lower,Trap bar deadlift,compound,1,5,220,,,,,,"Clean 2x5, as planned. First full 2x5 on the trap bar since the layoff. No belt noted.",logged
+2026-09-19-09,2026-09-19,light-lower,Trap bar deadlift,compound,2,5,220,,,,,,,logged
+2026-09-19-10,2026-09-19,light-lower,Smith machine squat,compound,1,5,150,,,,,,"Clean 2x5, as planned.",logged
+2026-09-19-11,2026-09-19,light-lower,Smith machine squat,compound,2,5,150,,,,,,,logged
+2026-09-19-12,2026-09-19,light-lower,Lying leg curl,isolation,1,5,120,,,,,,"Plan said 110 for both. Did the first at the heavy-day 120, then 110.",logged
+2026-09-19-13,2026-09-19,light-lower,Lying leg curl,isolation,2,5,110,,,,,,,logged
+2026-09-20-01,2026-09-20,other,Bike riding,finisher,1,,,40,,,,,"Learning to ride, 40 minutes. No distance or route.",logged
+2026-09-21-01,2026-09-21,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-09-21-02,2026-09-21,heavy-upper,Pullups,compound,1,5,,,,,,,2 x 5. Next test is Oct 4.,logged
+2026-09-21-03,2026-09-21,heavy-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-09-21-04,2026-09-21,heavy-upper,Bench press,compound,1,5,165,,10,,,,"165 x 5, my heaviest bench. Barely got it. First barbell bench in 26 days, and rushed because of a work emergency.",logged
+2026-09-21-05,2026-09-21,heavy-upper,Bench press,compound,2,5,150,,9,,,,,logged
+2026-09-21-06,2026-09-21,heavy-upper,Bench press,compound,3,5,135,,9,,,,"150 then 135 on the back-offs, both super hard. The 165 took everything.",logged
+2026-09-21-07,2026-09-21,heavy-upper,Preacher curl,isolation,1,7,25,,,,,,"7 then 5, the most reps I've done at 25. Stays at 25 until the next block.",logged
+2026-09-21-08,2026-09-21,heavy-upper,Preacher curl,isolation,2,5,25,,,,,,,logged
+2026-09-21-09,2026-09-21,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,"20, same as last time. Stays at 20 all stretch.",logged
+2026-09-21-10,2026-09-21,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-09-21-11,2026-09-21,heavy-upper,Cable row,compound,1,6,130,,,,,,2 x 6 at 130 because the stack goes 130 to 140 and the plan said 135. Six at 130 is about the same work as five at 135. Same problem again on Oct 8.,logged
+2026-09-21-12,2026-09-21,heavy-upper,Cable row,compound,2,6,130,,,,,,,logged
+2026-09-22-01,2026-09-22,heavy-lower,Sled push + pull,warmup,1,,,,,,,,As the program says; time not noted.,logged
+2026-09-22-02,2026-09-22,heavy-lower,Seated pancakes,warmup,1,,,,,,,,,logged
+2026-09-22-03,2026-09-22,heavy-lower,Jumps,jump,1,4,,,,,,,"Bodyweight, as the program says.",logged
+2026-09-22-04,2026-09-22,heavy-lower,Jumps,jump,2,4,,,,,,,,logged
+2026-09-22-05,2026-09-22,heavy-lower,Trap bar deadlift,compound,1,5,280,,9,,,,"280 was hard but doable, maybe one more rep in me. Dropped to 260 for the second set; first four fine, lost form on the fifth and scared myself.",logged
+2026-09-22-06,2026-09-22,heavy-lower,Trap bar deadlift,compound,2,5,260,,10,,,,,logged
+2026-09-22-07,2026-09-22,heavy-lower,Smith machine squat,compound,1,5,135,,,,,,Cut to 135 after the deadlift scare. The plan said 195.,logged
+2026-09-22-08,2026-09-22,heavy-lower,Smith machine squat,compound,2,5,135,,,,,,,logged
+2026-09-22-09,2026-09-22,heavy-lower,Lying leg curl,isolation,1,6,120,,,,,,120 x 6 as planned; the stack has no 125.,logged
+2026-09-22-10,2026-09-22,heavy-lower,Lying leg curl,isolation,2,6,120,,,,,,,logged
+2026-09-29-01,2026-09-29,heavy-lower,Sled,warmup,1,,,,,,,,,logged
+2026-09-29-02,2026-09-29,heavy-lower,Seated good mornings,warmup,1,,,,,,,,Not in the program. No reps noted.,logged
+2026-09-29-03,2026-09-29,heavy-lower,Hip abduction,warmup,1,,,,,,,,Not in the program. No reps or weight noted.,logged
+2026-09-29-04,2026-09-29,heavy-lower,Glute bridge,warmup,1,,,,,,,,Not in the program. No reps noted.,logged
+2026-09-29-05,2026-09-29,heavy-lower,Trap bar deadlift,compound,1,5,270,,,,,,"5, then stopped the second set at 3. Could maybe have got 5 but was scared of straining again.",logged
+2026-09-29-06,2026-09-29,heavy-lower,Trap bar deadlift,compound,2,3,270,,,,,,,logged
+2026-09-29-07,2026-09-29,heavy-lower,Smith machine squat,compound,1,5,195,,9,,,,Maybe one more rep on the first set.,logged
+2026-09-29-08,2026-09-29,heavy-lower,Smith machine squat,compound,2,5,195,,,,,,,logged
+2026-09-29-09,2026-09-29,heavy-lower,Lying leg curl,isolation,1,6,120,,,,,,"Probably a bit more in me, not much.",logged
+2026-09-29-10,2026-09-29,heavy-lower,Lying leg curl,isolation,2,6,120,,,,,,,logged
+2026-10-02-01,2026-10-02,heavy-upper,Elliptical,warmup,1,,,5,,,,,Five minutes in place of the sled.,logged
+2026-10-02-02,2026-10-02,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-10-02-03,2026-10-02,heavy-upper,Pullups,compound,1,5,,,,,,,"2 x 5, felt pretty easy.",logged
+2026-10-02-04,2026-10-02,heavy-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-10-02-05,2026-10-02,heavy-upper,Bench press,compound,1,5,165,,,,,,"165 x 5 again. Reasonably hard, where on Sep 21 it took everything.",logged
+2026-10-02-06,2026-10-02,heavy-upper,Bench press,compound,2,5,150,,,,,,Both back-offs at 150 felt pretty easy.,logged
+2026-10-02-07,2026-10-02,heavy-upper,Bench press,compound,3,5,150,,,,,,,logged
+2026-10-02-08,2026-10-02,heavy-upper,Cable row,compound,1,6,130,,,,,,"2 x 6 at 130, standing in for 135. Probably had more reps in the first set, maybe the second too.",logged
+2026-10-02-09,2026-10-02,heavy-upper,Cable row,compound,2,6,130,,,,,,,logged
+2026-10-02-10,2026-10-02,heavy-upper,Preacher curl,isolation,1,4,30,,,,,,"4 at 30, then down to 25 for 5. Felt bad on the joints.",logged
+2026-10-02-11,2026-10-02,heavy-upper,Preacher curl,isolation,2,5,25,,,,,,,logged
+2026-10-02-12,2026-10-02,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,Could probably have done six on the first set.,logged
+2026-10-02-13,2026-10-02,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-10-02-14,2026-10-02,heavy-upper,Dips,isolation,1,10,,,,,,,,logged
+2026-10-03-01,2026-10-03,light-lower,Backwards treadmill walk,warmup,1,,,5,,,,,Five minutes walking backwards instead of the sled.,logged
+2026-10-03-02,2026-10-03,light-lower,Seated pancakes,warmup,1,,,,,,,,No time noted.,logged
+2026-10-03-03,2026-10-03,light-lower,Trap bar deadlift,compound,1,5,225,,,,,,"2 x 5, as planned. The lifts went first because the jump area wasn't open.",logged
+2026-10-03-04,2026-10-03,light-lower,Trap bar deadlift,compound,2,5,225,,,,,,,logged
+2026-10-03-05,2026-10-03,light-lower,Smith machine squat,compound,1,5,165,,,,,,"2 x 5 at 165, five over the planned 160.",logged
+2026-10-03-06,2026-10-03,light-lower,Smith machine squat,compound,2,5,165,,,,,,,logged
+2026-10-03-07,2026-10-03,light-lower,Weighted jumps,jump,1,5,20,,,,,,"Two 20 lb dumbbells. After the lifts instead of before, and clearly weaker for it.",logged
+2026-10-03-08,2026-10-03,light-lower,Weighted jumps,jump,2,5,20,,,,,,,logged
+2026-10-03-09,2026-10-03,light-lower,Depth jumps,jump,1,5,,,,,,,"After the weighted jumps this time, also weaker.",logged
+2026-10-03-10,2026-10-03,light-lower,Depth jumps,jump,2,5,,,,,,,,logged
+2026-10-03-11,2026-10-03,light-lower,Lying leg curl,isolation,1,6,110,,,,,,"110 x 6, as planned.",logged
+2026-10-03-12,2026-10-03,light-lower,Lying leg curl,isolation,2,6,110,,,,,,,logged
+2026-10-04-01,2026-10-04,light-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-10-04-02,2026-10-04,light-upper,Pullups,compound,1,5,,,,,,,,logged
+2026-10-04-03,2026-10-04,light-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-10-04-04,2026-10-04,light-upper,Bench press,compound,1,8,135,,,,,,"8, 8, then 7 at 135. The weight wasn't heavy; I was still sore from a couple of days ago.",logged
+2026-10-04-05,2026-10-04,light-upper,Bench press,compound,2,8,135,,,,,,,logged
+2026-10-04-06,2026-10-04,light-upper,Bench press,compound,3,7,135,,,,,,,logged
+2026-10-04-07,2026-10-04,light-upper,Lat pulldown,compound,1,5,130,,,,,,"2 x 5 at 130, a rep short of the planned 130 x 6.",logged
+2026-10-04-08,2026-10-04,light-upper,Lat pulldown,compound,2,5,130,,,,,,,logged
+2026-10-04-09,2026-10-04,light-upper,Cable row,compound,1,6,130,,,,,,"2 x 6 at 130 as planned, but the reps were trash.",logged
+2026-10-04-10,2026-10-04,light-upper,Cable row,compound,2,6,130,,,,,,,logged
+2026-10-04-11,2026-10-04,light-upper,Bayesian cable curl,isolation,1,8,20.5,,,,,,"First Bayesian curls, 20.5 a side: 8 then 5 each arm. More rested I could have done more.",logged
+2026-10-04-12,2026-10-04,light-upper,Bayesian cable curl,isolation,2,5,20.5,,,,,,,logged
+2026-10-04-13,2026-10-04,light-upper,Seated Y raise,isolation,1,5,20,,,,,,,logged
+2026-10-04-14,2026-10-04,light-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-10-07-01,2026-10-07,heavy-lower,Backwards treadmill walk,warmup,1,,,5,,,,,Five minutes walking backwards instead of the sled.,logged
+2026-10-07-02,2026-10-07,heavy-lower,Hip abduction,warmup,1,,,,,,,,Not in the program. No reps or weight noted.,logged
+2026-10-07-03,2026-10-07,heavy-lower,Glute bridge,warmup,1,,,,,,,,Not in the program. No reps noted.,logged
+2026-10-07-04,2026-10-07,heavy-lower,Seated pancakes,warmup,1,,,,,,,,As normal. No time noted.,logged
+2026-10-07-05,2026-10-07,heavy-lower,Trap bar deadlift,compound,1,5,280,,,,,,"First three reps easy, the fourth medium-hard, the fifth hard.",logged
+2026-10-07-06,2026-10-07,heavy-lower,Trap bar deadlift,compound,2,5,250,,,,,,"Back-off, and oddly harder than the top set.",logged
+2026-10-07-07,2026-10-07,heavy-lower,Smith machine squat,compound,1,5,200,,,,,,Harder than the back-off.,logged
+2026-10-07-08,2026-10-07,heavy-lower,Smith machine squat,compound,2,5,180,,,,,,,logged
+2026-10-07-09,2026-10-07,heavy-lower,Lying leg curl,isolation,1,5,130,,,,,,,logged
+2026-10-07-10,2026-10-07,heavy-lower,Lying leg curl,isolation,2,5,130,,,,,,,logged
+2026-10-08-01,2026-10-08,heavy-upper,Elliptical,warmup,1,,,5,,,,,,logged
+2026-10-08-02,2026-10-08,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-10-08-03,2026-10-08,heavy-upper,Pullups,compound,1,5,,,,,,,"2 x 5, pretty easy today.",logged
+2026-10-08-04,2026-10-08,heavy-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-10-08-05,2026-10-08,heavy-upper,Bench press,compound,1,2,170,,,,,,Only 2 at 170. Didn't have it today.,logged
+2026-10-08-06,2026-10-08,heavy-upper,Bench press,compound,2,5,150,,,,,,Back-offs at 150 weren't too hard.,logged
+2026-10-08-07,2026-10-08,heavy-upper,Bench press,compound,3,5,150,,,,,,,logged
+2026-10-08-08,2026-10-08,heavy-upper,Cable row,compound,1,5,140,,,,,,"2 x 5 at 140, no issue.",logged
+2026-10-08-09,2026-10-08,heavy-upper,Cable row,compound,2,5,140,,,,,,,logged
+2026-10-08-10,2026-10-08,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,,logged
+2026-10-08-11,2026-10-08,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-10-08-12,2026-10-08,heavy-upper,Bayesian cable curl,isolation,1,8,20.5,,,,,,"2 x 8 at 20.5 a side. The stack can't do 20: it starts at 2.5, goes up in 5s, and has two 1.5 lb add-ons.",logged
+2026-10-08-13,2026-10-08,heavy-upper,Bayesian cable curl,isolation,2,8,20.5,,,,,,,logged
+2026-10-08-14,2026-10-08,heavy-upper,Dips,isolation,1,10,,,,,,,,logged
+2026-10-10-01,2026-10-10,light-lower,Sled push + pull,warmup,1,,,5,,,,,,logged
+2026-10-10-02,2026-10-10,light-lower,Depth jumps,jump,1,5,,,,,,,Jumps first this time.,logged
+2026-10-10-03,2026-10-10,light-lower,Depth jumps,jump,2,5,,,,,,,,logged
+2026-10-10-04,2026-10-10,light-lower,Weighted jumps,jump,1,5,20,,,,,,Two 20 lb dumbbells.,logged
+2026-10-10-05,2026-10-10,light-lower,Weighted jumps,jump,2,5,20,,,,,,,logged
+2026-10-10-06,2026-10-10,light-lower,Seated pancakes,warmup,1,,,,,,,,No time noted.,logged
+2026-10-10-07,2026-10-10,light-lower,Trap bar deadlift,compound,1,9,200,,,,,,"200 instead of the planned 225, with nine reps to match it. Not even remotely hard.",logged
+2026-10-10-08,2026-10-10,light-lower,Trap bar deadlift,compound,2,9,200,,,,,,,logged
+2026-10-10-09,2026-10-10,light-lower,Bulgarian split squat,compound,1,5,25,,,,,,"Instead of the Smith squat, since the squat rack was taken. Weight is per dumbbell, 5 per leg. 25 was too easy.",logged
+2026-10-10-10,2026-10-10,light-lower,Bulgarian split squat,compound,2,5,30,,,,,,"Up to 30, and still not close to failure.",logged
+2026-10-10-11,2026-10-10,light-lower,Lying leg curl,isolation,1,5,120,,,,,,"120 x 5, as planned.",logged
+2026-10-10-12,2026-10-10,light-lower,Lying leg curl,isolation,2,5,120,,,,,,,logged
+2026-10-11-01,2026-10-11,light-upper,Elliptical,warmup,1,,,,,,,,In place of the sled. No time noted.,logged
+2026-10-11-02,2026-10-11,light-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-10-11-03,2026-10-11,light-upper,Pullups,compound,1,8,,,,,,,"All-out test: 8, one short of the nine I was after.",logged
+2026-10-11-04,2026-10-11,light-upper,Pullups,compound,2,3,,,,,,,,logged
+2026-10-11-05,2026-10-11,light-upper,Bench press,compound,1,8,140,,,,,,"3 x 8 at 140. The first set was easy; the third went to failure.",logged
+2026-10-11-06,2026-10-11,light-upper,Bench press,compound,2,8,140,,,,,,,logged
+2026-10-11-07,2026-10-11,light-upper,Bench press,compound,3,8,140,,,,,,,logged
+2026-10-11-08,2026-10-11,light-upper,Lat pulldown,compound,1,6,130,,,,,,"2 x 6 at 130, as planned.",logged
+2026-10-11-09,2026-10-11,light-upper,Lat pulldown,compound,2,6,130,,,,,,,logged
+2026-10-11-10,2026-10-11,light-upper,Cable row,compound,1,5,140,,,,,,"2 x 5 at 140, not the best reps.",logged
+2026-10-11-11,2026-10-11,light-upper,Cable row,compound,2,5,140,,,,,,,logged
+2026-10-11-12,2026-10-11,light-upper,Bayesian cable curl,isolation,1,8,20.5,,,,,,"8 at 20.5, then up to 22.5 for 7, which went to failure.",logged
+2026-10-11-13,2026-10-11,light-upper,Bayesian cable curl,isolation,2,7,22.5,,,,,,,logged
+2026-10-13-01,2026-10-13,heavy-lower,Treadmill walk,warmup,1,,,,,,,,"Warmup on the treadmill, in place of the sled. No time noted.",logged
+2026-10-13-02,2026-10-13,heavy-lower,Seated pancakes,warmup,1,,,,,,,,No time noted.,logged
+2026-10-13-03,2026-10-13,heavy-lower,Glute bridge,warmup,1,,,,,,,,Not in the program. No reps noted.,logged
+2026-10-13-04,2026-10-13,heavy-lower,Hip abduction,warmup,1,,,,,,,,Not in the program. No reps or weight noted.,logged
+2026-10-13-05,2026-10-13,heavy-lower,Trap bar deadlift,compound,1,5,280,,,,,,"First time on the Ottawa trap bar, which weighs about 60 lbs, counted. Not hard at all, where 280 at home made the fifth rep hard on Oct 7.",logged
+2026-10-13-06,2026-10-13,heavy-lower,Trap bar deadlift,compound,2,5,250,,,,,,Back-off. Not hard at all either.,logged
+2026-10-13-07,2026-10-13,heavy-lower,Smith machine squat,compound,1,5,205,,,,,,"205, since this Smith can't load 200. So easy that the bar probably weighs something different from the one at home.",logged
+2026-10-13-08,2026-10-13,heavy-lower,Smith machine squat,compound,2,5,185,,,,,,"Back-off at 185, since 180 can't be loaded either.",logged
+2026-10-13-09,2026-10-13,heavy-lower,Leg curl,isolation,1,,,,,,,,"To failure on a machine different enough from home that the weight wouldn't mean much, so none is logged. Sets not noted.",logged
+2026-10-14-01,2026-10-14,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-10-14-02,2026-10-14,heavy-upper,Pullups,compound,1,5,,,,,,,"2 x 5. The order was all over the place, going by which machines were free.",logged
+2026-10-14-03,2026-10-14,heavy-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-10-14-04,2026-10-14,heavy-upper,Cable row,compound,1,6,140,,,,,,"2 x 6 at 140 on a different machine from home, so the number is rough.",logged
+2026-10-14-05,2026-10-14,heavy-upper,Cable row,compound,2,6,140,,,,,,,logged
+2026-10-14-06,2026-10-14,heavy-upper,Smith machine bench press,compound,1,5,155,,,,,,"Smith instead of the barbell. Felt much, much heavier than the bench at home, so it doesn't compare.",logged
+2026-10-14-07,2026-10-14,heavy-upper,Smith machine bench press,compound,2,5,135,,,,,,Back-offs at 135.,logged
+2026-10-14-08,2026-10-14,heavy-upper,Smith machine bench press,compound,3,5,135,,,,,,,logged
+2026-10-14-09,2026-10-14,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,,logged
+2026-10-14-10,2026-10-14,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-10-14-11,2026-10-14,heavy-upper,Bayesian cable curl,isolation,1,11,,,,,,,"11, then 6 on a heavier pin. The stack read 80 and 100 a side, which can't be the real load, so no weight is logged.",logged
+2026-10-14-12,2026-10-14,heavy-upper,Bayesian cable curl,isolation,2,6,,,,,,,,logged
+2026-10-17-01,2026-10-17,light-lower,Hip abduction,warmup,1,,,,,,,,Not in the program. No reps or weight noted.,logged
+2026-10-17-02,2026-10-17,light-lower,Glute bridge,warmup,1,,,,,,,,Not in the program. No reps noted.,logged
+2026-10-17-03,2026-10-17,light-lower,Seated pancakes,warmup,1,,,,,,,,No time noted.,logged
+2026-10-17-04,2026-10-17,light-lower,Depth jumps,jump,1,5,,,,,,,,logged
+2026-10-17-05,2026-10-17,light-lower,Depth jumps,jump,2,5,,,,,,,,logged
+2026-10-17-06,2026-10-17,light-lower,Weighted jumps,jump,1,5,25,,,,,,"Two 25 lb dumbbells, since the 20s weren't available. Easy.",logged
+2026-10-17-07,2026-10-17,light-lower,Weighted jumps,jump,2,5,25,,,,,,,logged
+2026-10-17-08,2026-10-17,light-lower,Trap bar deadlift,compound,1,5,230,,,,,,"Didn't feel heavy, but the back was talking a bit.",logged
+2026-10-17-09,2026-10-17,light-lower,Trap bar deadlift,compound,2,5,230,,,,,,,logged
+2026-10-17-10,2026-10-17,light-lower,Smith machine squat,compound,1,5,165,,,,,,Easy.,logged
+2026-10-17-11,2026-10-17,light-lower,Smith machine squat,compound,2,5,165,,,,,,,logged
+2026-10-17-12,2026-10-17,light-lower,Lying leg curl,isolation,1,5,120,,,,,,"120 x 5, as planned.",logged
+2026-10-17-13,2026-10-17,light-lower,Lying leg curl,isolation,2,5,120,,,,,,,logged
+2026-10-18-01,2026-10-18,light-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-10-18-02,2026-10-18,light-upper,Pullups,compound,1,5,,,,,,,"2 x 5, the last couple of reps hard.",logged
+2026-10-18-03,2026-10-18,light-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-10-18-04,2026-10-18,light-upper,Bench press,compound,1,5,140,,,,,,"3 x 5 at 140. The first set was easy, the second fine, and the last couple of reps of the third hard.",logged
+2026-10-18-05,2026-10-18,light-upper,Bench press,compound,2,5,140,,,,,,,logged
+2026-10-18-06,2026-10-18,light-upper,Bench press,compound,3,5,140,,,,,,,logged
+2026-10-18-07,2026-10-18,light-upper,Lat pulldown,compound,1,5,140,,,,,,"2 x 5 at 140, up from 130. The second set was a real push.",logged
+2026-10-18-08,2026-10-18,light-upper,Lat pulldown,compound,2,5,140,,,,,,,logged
+2026-10-18-09,2026-10-18,light-upper,Cable row,compound,1,5,140,,,,,,2 x 5 at 140. The second set was pretty hard.,logged
+2026-10-18-10,2026-10-18,light-upper,Cable row,compound,2,5,140,,,,,,,logged
+2026-10-18-11,2026-10-18,light-upper,Seated Y raise,isolation,1,5,20,,,,,,,logged
+2026-10-18-12,2026-10-18,light-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-10-18-13,2026-10-18,light-upper,Bayesian cable curl,isolation,1,8,22.5,,,,,,2 x 8 at 22.5. The second set went to failure.,logged
+2026-10-18-14,2026-10-18,light-upper,Bayesian cable curl,isolation,2,8,22.5,,,,,,,logged
+2026-10-18-15,2026-10-18,light-upper,Cable fly,isolation,1,5,45,,,,,,"22.5 a hand, so 45 together against the planned 35.5. One set of 5, to failure.",logged
+2026-10-21-01,2026-10-21,heavy-lower,Treadmill walk,warmup,1,,,,,,,,"Warmup on the treadmill, in place of the sled. No time noted.",logged
+2026-10-21-02,2026-10-21,heavy-lower,Hip thrust,warmup,1,,,,,,,,Not in the program. No reps or weight noted.,logged
+2026-10-21-03,2026-10-21,heavy-lower,Hip abduction,warmup,1,,,,,,,,Not in the program. No reps or weight noted.,logged
+2026-10-21-04,2026-10-21,heavy-lower,Back extension,warmup,1,,,,,,,,"In place of the pancakes, since the cable wasn't available. No reps noted.",logged
+2026-10-21-05,2026-10-21,heavy-lower,Trap bar deadlift,compound,1,5,285,,,,,,"285 on the Ottawa trap bar, counting the bar as on Oct 13. Felt fine.",logged
+2026-10-21-06,2026-10-21,heavy-lower,Trap bar deadlift,compound,2,5,255,,,,,,Back-off. Felt fine too.,logged
+2026-10-21-07,2026-10-21,heavy-lower,V squat machine,compound,1,12,234,,,,,,"The Smith wasn't available, and this gym's is different anyway. 2 x 12 at 234 on a leverage machine, so the number doesn't compare to the Smith.",logged
+2026-10-21-08,2026-10-21,heavy-lower,V squat machine,compound,2,12,234,,,,,,,logged
+2026-10-21-09,2026-10-21,heavy-lower,Leg curl,isolation,1,,,,,,,,"Two sets to failure on a machine different enough from home that the weight wouldn't mean much, so none is logged.",logged
+2026-10-21-10,2026-10-21,heavy-lower,Leg curl,isolation,2,,,,,,,,,logged
+2026-10-22-01,2026-10-22,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-10-22-02,2026-10-22,heavy-upper,Pullups,compound,1,5,,,,,,,2 x 5.,logged
+2026-10-22-03,2026-10-22,heavy-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-10-22-04,2026-10-22,heavy-upper,Chest press (machine),compound,1,,,,,,,,"No barbell bench at this gym, so a chest press machine. Three sets to failure on a machine I didn't know, so no reps or weight logged.",logged
+2026-10-22-05,2026-10-22,heavy-upper,Chest press (machine),compound,2,,,,,,,,,logged
+2026-10-22-06,2026-10-22,heavy-upper,Chest press (machine),compound,3,,,,,,,,,logged
+2026-10-22-07,2026-10-22,heavy-upper,Cable row,compound,1,,,,,,,,"Two sets to failure on a machine that doesn't match home, so no reps or weight logged.",logged
+2026-10-22-08,2026-10-22,heavy-upper,Cable row,compound,2,,,,,,,,,logged
+2026-10-22-09,2026-10-22,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,,logged
+2026-10-22-10,2026-10-22,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-10-22-11,2026-10-22,heavy-upper,Bayesian cable curl,isolation,1,,,,,,,,Two sets to failure. The stack doesn't compare to home.,logged
+2026-10-22-12,2026-10-22,heavy-upper,Bayesian cable curl,isolation,2,,,,,,,,,logged
+2026-10-22-13,2026-10-22,heavy-upper,Cable fly,isolation,1,,,,,,,,One set to failure.,logged
+2026-10-25-01,2026-10-25,light-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-10-25-02,2026-10-25,light-upper,Pullups,compound,1,10,,,,,,,"Test set: 10, the goal. Kept the second set easy to save something for the rest.",logged
+2026-10-25-03,2026-10-25,light-upper,Pullups,compound,2,2,,,,,,,,logged
+2026-10-25-04,2026-10-25,light-upper,Bench press,compound,1,8,140,,,,,,3 x 8 at 140. Only the last couple of reps of the third set were hard.,logged
+2026-10-25-05,2026-10-25,light-upper,Bench press,compound,2,8,140,,,,,,,logged
+2026-10-25-06,2026-10-25,light-upper,Bench press,compound,3,8,140,,,,,,,logged
+2026-10-25-07,2026-10-25,light-upper,Lat pulldown,compound,1,5,140,,,,,,"2 x 5 at 140, pretty hard.",logged
+2026-10-25-08,2026-10-25,light-upper,Lat pulldown,compound,2,5,140,,,,,,,logged
+2026-10-25-09,2026-10-25,light-upper,Cable row,compound,1,5,140,,,,,,"2 x 5 at 140, not that hard.",logged
+2026-10-25-10,2026-10-25,light-upper,Cable row,compound,2,5,140,,,,,,,logged
+2026-10-25-11,2026-10-25,light-upper,Seated Y raise,isolation,1,5,20,,,,,,,logged
+2026-10-25-12,2026-10-25,light-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-10-25-13,2026-10-25,light-upper,Bayesian cable curl,isolation,1,8,22.5,,,,,,2 x 8 at 22.5 a side.,logged
+2026-10-25-14,2026-10-25,light-upper,Bayesian cable curl,isolation,2,8,22.5,,,,,,,logged
+2026-10-25-15,2026-10-25,light-upper,Cable fly,finisher,1,5,45,,,,,,"22.5 a hand, so 45 together. Maybe a rep left.",logged
+2026-10-27-01,2026-10-27,heavy-lower,Warmups,warmup,1,,,,,,,,"The usual warmups plus hip abductions and glute bridges, then the ramp sets. Ramp weights not noted.",logged
+2026-10-27-02,2026-10-27,heavy-lower,Trap bar deadlift,compound,1,1,290,,,,,,"Lower back started talking on the first rep, so stopped there.",logged
+2026-10-27-03,2026-10-27,heavy-lower,Treadmill walk,finisher,1,,,,,,,,Walked it off after stopping. No time noted.,logged
+2026-11-03-01,2026-11-03,heavy-lower,Warmups,warmup,1,,,,,,,,"The usual warmups, then the ramp sets, with one more ramp set than normal. The trap bar ramps included 150 × 5, 200 × 5 and 270 × 4.",logged
+2026-11-03-03,2026-11-03,heavy-lower,Trap bar deadlift,compound,1,3,290,,,,,,"Stopped at 3. The back still felt a bit scary after last week, though I think 5 was there. On the film the bar rolled forward an inch or two as the first rep started, and it started the third about three inches ahead of where I set it up.",logged
+2026-11-03-04,2026-11-03,heavy-lower,Smith machine squat,compound,1,5,210,,,,,,,logged
+2026-11-03-05,2026-11-03,heavy-lower,Smith machine squat,compound,2,5,190,,,,,,"Back-off, at the planned 190.",logged
+2026-11-03-06,2026-11-03,heavy-lower,Lying leg curl,isolation,1,6,130,,,,,,,logged
+2026-11-03-07,2026-11-03,heavy-lower,Lying leg curl,isolation,2,6,130,,,,,,,logged
+2026-11-05-01,2026-11-05,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-11-05-02,2026-11-05,heavy-upper,Pullups,compound,1,5,,,,,,,,logged
+2026-11-05-03,2026-11-05,heavy-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-11-05-04,2026-11-05,heavy-upper,Bench press,compound,1,5,175,,,,,,,logged
+2026-11-05-05,2026-11-05,heavy-upper,Bench press,compound,2,5,160,,,,,,,logged
+2026-11-05-06,2026-11-05,heavy-upper,Bench press,compound,3,5,160,,,,,,,logged
+2026-11-05-07,2026-11-05,heavy-upper,Cable row,compound,1,5,150,,,,,,,logged
+2026-11-05-08,2026-11-05,heavy-upper,Cable row,compound,2,5,150,,,,,,,logged
+2026-11-05-09,2026-11-05,heavy-upper,Bayesian cable curl,isolation,1,8,25.5,,,,,,25.5 a side.,logged
+2026-11-05-10,2026-11-05,heavy-upper,Bayesian cable curl,isolation,2,6,25.5,,,,,,,logged
+2026-11-05-11,2026-11-05,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,"First time these felt reasonably easy, maybe 1–2 reps left.",logged
+2026-11-05-12,2026-11-05,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-11-05-13,2026-11-05,heavy-upper,Dips,isolation,1,10,,,,,,,,logged
+2026-11-07-01,2026-11-07,light-lower,Warmups,warmup,1,,,,,,,,,logged
+2026-11-07-02,2026-11-07,light-lower,Depth jumps,jump,1,5,,,,,,,,logged
+2026-11-07-03,2026-11-07,light-lower,Depth jumps,jump,2,5,,,,,,,,logged
+2026-11-07-04,2026-11-07,light-lower,Weighted jumps,jump,1,5,20,,,,,,,logged
+2026-11-07-05,2026-11-07,light-lower,Weighted jumps,jump,2,5,20,,,,,,,logged
+2026-11-07-06,2026-11-07,light-lower,Trap bar deadlift,compound,1,5,240,,,,,,"240, not the planned 235, which is awkward to load.",logged
+2026-11-07-07,2026-11-07,light-lower,Trap bar deadlift,compound,2,5,240,,,,,,,logged
+2026-11-07-08,2026-11-07,light-lower,Bulgarian split squat,compound,1,6,40,,,,,,"Instead of the Smith squat, which was taken. Weight is per dumbbell, 6 per leg.",logged
+2026-11-07-09,2026-11-07,light-lower,Bulgarian split squat,compound,2,6,40,,,,,,,logged
+2026-11-08-01,2026-11-08,light-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-11-08-02,2026-11-08,light-upper,Pullups,compound,1,10,,,,,,,,logged
+2026-11-08-03,2026-11-08,light-upper,Pullups,compound,2,2,,,,,,,,logged
+2026-11-08-04,2026-11-08,light-upper,Bench press,compound,1,8,145,,,,,,,logged
+2026-11-08-05,2026-11-08,light-upper,Bench press,compound,2,8,145,,,,,,,logged
+2026-11-08-06,2026-11-08,light-upper,Bench press,compound,3,8,145,,,,,,,logged
+2026-11-08-07,2026-11-08,light-upper,Seated Y raise,isolation,1,5,20,,,,,,,logged
+2026-11-08-08,2026-11-08,light-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-11-08-09,2026-11-08,light-upper,Lat pulldown,compound,1,6,140,,,,,,Very hard.,logged
+2026-11-08-10,2026-11-08,light-upper,Lat pulldown,compound,2,6,140,,,,,,,logged
+2026-11-08-11,2026-11-08,light-upper,Cable row,compound,1,4,150,,,,,,"Four on both sets, nothing left.",logged
+2026-11-08-12,2026-11-08,light-upper,Cable row,compound,2,4,150,,,,,,,logged
+2026-11-08-13,2026-11-08,light-upper,Incline dumbbell curl,isolation,1,6,25,,,,,,25 a hand.,logged
+2026-11-08-14,2026-11-08,light-upper,Incline dumbbell curl,isolation,2,6,25,,,,,,,logged
+2026-11-10-01,2026-11-10,heavy-lower,Warmups,warmup,1,,,,,,,,"The usual warmups, then the ramp sets. Ramp weights not noted.",logged
+2026-11-10-02,2026-11-10,heavy-lower,Trap bar deadlift,compound,1,2,290,,,,,,Stopped at 2 when the form started slipping.,logged
+2026-11-10-03,2026-11-10,heavy-lower,Trap bar deadlift,compound,2,3,290,,,,,,"Second set also at 290, where the plan had a 260 back-off. Stopped at 3.",logged
+2026-11-10-04,2026-11-10,heavy-lower,Smith machine squat,compound,1,5,215,,,,,,,logged
+2026-11-10-05,2026-11-10,heavy-lower,Smith machine squat,compound,2,5,195,,,,,,"Back-off, at the planned 195.",logged
+2026-11-10-06,2026-11-10,heavy-lower,Lying leg curl,isolation,1,4,140,,,,,,,logged
+2026-11-10-07,2026-11-10,heavy-lower,Lying leg curl,isolation,2,4,140,,,,,,,logged
+2026-11-11-01,2026-11-11,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-11-11-02,2026-11-11,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-11-11-03,2026-11-11,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-11-11-04,2026-11-11,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-11-11-05,2026-11-11,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-11-11-06,2026-11-11,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-11-11-07,2026-11-11,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-11-11-08,2026-11-11,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-11-11-09,2026-11-11,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-11-11-10,2026-11-11,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-11-11-11,2026-11-11,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-11-11-12,2026-11-11,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-11-11-13,2026-11-11,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-11-11-14,2026-11-11,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-11-12-01,2026-11-12,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-11-12-02,2026-11-12,heavy-upper,Pullups,compound,1,5,,,,,,,2 x 5.,logged
+2026-11-12-03,2026-11-12,heavy-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-11-12-04,2026-11-12,heavy-upper,Lying chest press (machine),compound,1,6,150,,,,,,"Life Fitness lying chest press, because the bench was taken. Three sets to failure; weight is what the stack says.",logged
+2026-11-12-05,2026-11-12,heavy-upper,Lying chest press (machine),compound,2,5,150,,,,,,,logged
+2026-11-12-06,2026-11-12,heavy-upper,Lying chest press (machine),compound,3,5,140,,,,,,,logged
+2026-11-12-07,2026-11-12,heavy-upper,Cable row,compound,1,4,150,,,,,,"2 x 4, to failure.",logged
+2026-11-12-08,2026-11-12,heavy-upper,Cable row,compound,2,4,150,,,,,,,logged
+2026-11-12-09,2026-11-12,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,Not as easy as it has been.,logged
+2026-11-12-10,2026-11-12,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-11-12-11,2026-11-12,heavy-upper,Bayesian cable curl,isolation,1,7,25.5,,,,,,25.5 a side.,logged
+2026-11-12-12,2026-11-12,heavy-upper,Bayesian cable curl,isolation,2,5,25.5,,,,,,,logged
+2026-11-12-13,2026-11-12,heavy-upper,Cable fly,finisher,1,5,45,,,,,,"Said 22.2 a hand, which the stack can't set, so taken as 22.5 a hand, 45 together. One set of 5.",logged
+2026-11-13-01,2026-11-13,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-11-13-02,2026-11-13,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-11-13-03,2026-11-13,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-11-13-04,2026-11-13,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-11-13-05,2026-11-13,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-11-13-06,2026-11-13,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-11-13-07,2026-11-13,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-11-13-08,2026-11-13,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-11-13-09,2026-11-13,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-11-13-10,2026-11-13,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-11-13-11,2026-11-13,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-11-13-12,2026-11-13,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-11-13-13,2026-11-13,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-11-13-14,2026-11-13,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-11-14-01,2026-11-14,light-lower,Sled push + pull,warmup,1,,,,,,,,No time noted.,logged
+2026-11-14-02,2026-11-14,light-lower,Warmups,warmup,1,,,,,,,,,logged
+2026-11-14-03,2026-11-14,light-lower,Depth jumps,jump,1,5,,,,,,,,logged
+2026-11-14-04,2026-11-14,light-lower,Depth jumps,jump,2,5,,,,,,,,logged
+2026-11-14-05,2026-11-14,light-lower,Weighted jumps,jump,1,5,15,,,,,,"15s a hand, since the 20s were taken.",logged
+2026-11-14-06,2026-11-14,light-lower,Weighted jumps,jump,2,5,15,,,,,,,logged
+2026-11-14-07,2026-11-14,light-lower,Trap bar deadlift,compound,1,5,240,,,,,,"Three sets at 240, as discussed. None of them hard; filmed the ramp and all three, belted, which the light day isn't meant to be.",logged
+2026-11-14-08,2026-11-14,light-lower,Trap bar deadlift,compound,2,5,240,,,,,,,logged
+2026-11-14-09,2026-11-14,light-lower,Trap bar deadlift,compound,3,5,240,,,,,,,logged
+2026-11-14-10,2026-11-14,light-lower,Bulgarian split squat,compound,1,5,40,,,,,,"Instead of the Smith squat. 40 a hand, 5 a leg; could have gone heavier.",logged
+2026-11-14-11,2026-11-14,light-lower,Bulgarian split squat,compound,2,5,40,,,,,,,logged
+2026-11-14-12,2026-11-14,light-lower,Lying leg curl,isolation,1,6,120,,,,,,"120 x 6, as planned.",logged
+2026-11-14-13,2026-11-14,light-lower,Lying leg curl,isolation,2,6,120,,,,,,,logged
+2026-11-15-01,2026-11-15,light-upper,Warmups,warmup,1,,,,,,,,,logged
+2026-11-15-02,2026-11-15,light-upper,Pullups,compound,1,5,,,,,,,,logged
+2026-11-15-03,2026-11-15,light-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-11-15-04,2026-11-15,light-upper,Bench press,compound,1,8,145,,,,,,,logged
+2026-11-15-05,2026-11-15,light-upper,Bench press,compound,2,8,145,,,,,,,logged
+2026-11-15-06,2026-11-15,light-upper,Bench press,compound,3,8,145,,,,,,,logged
+2026-11-15-07,2026-11-15,light-upper,Lat pulldown,compound,1,4,150,,,,,,Felt quite heavy.,logged
+2026-11-15-08,2026-11-15,light-upper,Lat pulldown,compound,2,4,150,,,,,,,logged
+2026-11-15-09,2026-11-15,light-upper,Cable row,compound,1,6,130,,,,,,"Down from the planned 150, quite cooked by this point.",logged
+2026-11-15-10,2026-11-15,light-upper,Cable row,compound,2,6,130,,,,,,,logged
+2026-11-15-11,2026-11-15,light-upper,Seated Y raise,isolation,1,5,20,,,,,,,logged
+2026-11-15-12,2026-11-15,light-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-11-15-13,2026-11-15,light-upper,Bayesian cable curl,isolation,1,8,25.5,,,,,,"25.5 a side. Form broke down over the last few reps.",logged
+2026-11-15-14,2026-11-15,light-upper,Bayesian cable curl,isolation,2,7,25.5,,,,,,,logged
+2026-11-15-15,2026-11-15,light-upper,Cable fly,finisher,1,7,45,,,,,,"22.5 a hand, so 45 together.",logged
+2026-11-16-01,2026-11-16,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-11-16-02,2026-11-16,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-11-16-03,2026-11-16,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-11-16-04,2026-11-16,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-11-16-05,2026-11-16,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-11-16-06,2026-11-16,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-11-16-07,2026-11-16,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-11-16-08,2026-11-16,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-11-16-09,2026-11-16,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-11-16-10,2026-11-16,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-11-16-11,2026-11-16,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-11-16-12,2026-11-16,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-11-16-13,2026-11-16,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-11-16-14,2026-11-16,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-11-17-01,2026-11-17,heavy-lower,Warmups,warmup,1,,,,,,,,"The usual warmups, then the written ramp: 150 × 5, 200 × 3, 240 × 2 and 270 × 1.",logged
+2026-11-17-02,2026-11-17,heavy-lower,Trap bar deadlift,compound,1,5,290,,,,,,,logged
+2026-11-17-03,2026-11-17,heavy-lower,Trap bar deadlift,compound,2,3,270,,,,,,"Back-off at 270 instead of the planned 260, since the plates there (45, 35, 25 and 10) couldn't make 260.",logged
+2026-11-17-04,2026-11-17,heavy-lower,Smith machine squat,compound,1,5,220,,,,,,"After the ramp sets.",logged
+2026-11-17-05,2026-11-17,heavy-lower,Smith machine squat,compound,2,5,200,,,,,,"Back-off, at the planned 200.",logged
+2026-11-17-06,2026-11-17,heavy-lower,Lying leg curl,isolation,1,5,140,,,,,,,logged
+2026-11-17-07,2026-11-17,heavy-lower,Lying leg curl,isolation,2,5,140,,,,,,,logged
+2026-11-18-01,2026-11-18,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-11-18-02,2026-11-18,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-11-18-03,2026-11-18,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-11-18-04,2026-11-18,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-11-18-05,2026-11-18,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-11-18-06,2026-11-18,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-11-18-07,2026-11-18,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-11-18-08,2026-11-18,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-11-18-09,2026-11-18,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-11-18-10,2026-11-18,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-11-18-11,2026-11-18,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-11-18-12,2026-11-18,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-11-18-13,2026-11-18,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-11-18-14,2026-11-18,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-11-19-01,2026-11-19,heavy-upper,Shoulder warmup,warmup,1,,,,,,,,,logged
+2026-11-19-02,2026-11-19,heavy-upper,Pullups,compound,1,5,,,,,,,,logged
+2026-11-19-03,2026-11-19,heavy-upper,Pullups,compound,2,5,,,,,,,,logged
+2026-11-19-04,2026-11-19,heavy-upper,Bench press,compound,1,1,180,,,,,,Maybe could have eked out a second.,logged
+2026-11-19-05,2026-11-19,heavy-upper,Bench press,compound,2,3,160,,,,,,,logged
+2026-11-19-06,2026-11-19,heavy-upper,Bench press,compound,3,5,135,,,,,,,logged
+2026-11-19-07,2026-11-19,heavy-upper,Cable row,compound,1,5,150,,,,,,Right at failure.,logged
+2026-11-19-08,2026-11-19,heavy-upper,Cable row,compound,2,5,150,,,,,,,logged
+2026-11-19-09,2026-11-19,heavy-upper,Seated Y raise,isolation,1,5,20,,,,,,,logged
+2026-11-19-10,2026-11-19,heavy-upper,Seated Y raise,isolation,2,5,20,,,,,,,logged
+2026-11-19-11,2026-11-19,heavy-upper,Incline dumbbell curl,isolation,1,8,25,,,,,,25 a hand.,logged
+2026-11-19-12,2026-11-19,heavy-upper,Incline dumbbell curl,isolation,2,8,25,,,,,,,logged
+2026-11-21-01,2026-11-21,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-11-21-02,2026-11-21,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-11-21-03,2026-11-21,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-11-21-04,2026-11-21,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-11-21-05,2026-11-21,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-11-21-06,2026-11-21,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-11-21-07,2026-11-21,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-11-21-08,2026-11-21,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-11-21-09,2026-11-21,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-11-21-10,2026-11-21,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-11-21-11,2026-11-21,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-11-21-12,2026-11-21,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-11-21-13,2026-11-21,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-11-21-14,2026-11-21,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-11-22-01,2026-11-22,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-11-22-02,2026-11-22,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-11-22-03,2026-11-22,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-11-22-04,2026-11-22,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-11-22-05,2026-11-22,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-11-22-06,2026-11-22,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-11-22-07,2026-11-22,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-11-22-08,2026-11-22,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-11-22-09,2026-11-22,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-11-22-10,2026-11-22,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-11-22-11,2026-11-22,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-11-22-12,2026-11-22,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-11-22-13,2026-11-22,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-11-22-14,2026-11-22,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-11-23-01,2026-11-23,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-11-23-02,2026-11-23,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-11-23-03,2026-11-23,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-11-23-04,2026-11-23,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-11-23-05,2026-11-23,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-11-23-06,2026-11-23,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-11-23-07,2026-11-23,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-11-23-08,2026-11-23,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-11-23-09,2026-11-23,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-11-23-10,2026-11-23,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-11-23-11,2026-11-23,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-11-23-12,2026-11-23,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-11-23-13,2026-11-23,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-11-23-14,2026-11-23,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-11-24-01,2026-11-24,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-11-24-02,2026-11-24,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-11-24-03,2026-11-24,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-11-24-04,2026-11-24,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-11-24-05,2026-11-24,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-11-24-06,2026-11-24,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-11-24-07,2026-11-24,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-11-24-08,2026-11-24,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-11-24-09,2026-11-24,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-11-24-10,2026-11-24,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-11-24-11,2026-11-24,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-11-24-12,2026-11-24,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-11-24-13,2026-11-24,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-11-24-14,2026-11-24,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-11-25-01,2026-11-25,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-11-25-02,2026-11-25,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-11-25-03,2026-11-25,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-11-25-04,2026-11-25,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-11-25-05,2026-11-25,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-11-25-06,2026-11-25,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-11-25-07,2026-11-25,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-11-25-08,2026-11-25,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-11-25-09,2026-11-25,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-11-25-10,2026-11-25,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-11-25-11,2026-11-25,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-11-25-12,2026-11-25,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-11-25-13,2026-11-25,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-11-25-14,2026-11-25,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-11-26-01,2026-11-26,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-11-26-02,2026-11-26,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-11-26-03,2026-11-26,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-11-26-04,2026-11-26,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-11-26-05,2026-11-26,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-11-26-06,2026-11-26,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-11-26-07,2026-11-26,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-11-26-08,2026-11-26,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-11-26-09,2026-11-26,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-11-26-10,2026-11-26,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-11-26-11,2026-11-26,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-11-26-12,2026-11-26,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-11-26-13,2026-11-26,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-11-26-14,2026-11-26,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-11-27-01,2026-11-27,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-11-27-02,2026-11-27,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-11-27-03,2026-11-27,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-11-27-04,2026-11-27,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-11-27-05,2026-11-27,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-11-27-06,2026-11-27,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-11-27-07,2026-11-27,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-11-27-08,2026-11-27,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-11-27-09,2026-11-27,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-11-27-10,2026-11-27,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-11-27-11,2026-11-27,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-11-27-12,2026-11-27,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-11-27-13,2026-11-27,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-11-27-14,2026-11-27,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-11-30-01,2026-11-30,heavy-lower,Warmups,warmup,1,,,,,,,,"The usual warmups, then the written ramp: 150 × 5, 200 × 3, 240 × 2 and 270 × 1.",logged
+2026-11-30-02,2026-11-30,heavy-lower,Trap bar deadlift,compound,1,5,290,,,,,,,logged
+2026-11-30-03,2026-11-30,heavy-lower,Trap bar deadlift,compound,2,5,250,,,,,,,logged
+2026-11-30-04,2026-11-30,heavy-lower,Smith machine squat,compound,1,5,220,,,,,,,logged
+2026-11-30-05,2026-11-30,heavy-lower,Smith machine squat,compound,2,5,200,,,,,,,logged
+2026-11-30-06,2026-11-30,heavy-lower,Lying leg curl,isolation,1,5,140,,,,,,,logged
+2026-11-30-07,2026-11-30,heavy-lower,Lying leg curl,isolation,2,5,140,,,,,,,logged
+2026-12-02-01,2026-12-02,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-12-02-02,2026-12-02,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-12-02-03,2026-12-02,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-12-02-04,2026-12-02,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-12-02-05,2026-12-02,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-12-02-06,2026-12-02,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-12-02-07,2026-12-02,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-12-02-08,2026-12-02,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-12-02-09,2026-12-02,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-12-02-10,2026-12-02,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-12-02-11,2026-12-02,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-12-02-12,2026-12-02,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-12-02-13,2026-12-02,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-12-02-14,2026-12-02,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-12-03-01,2026-12-03,daily,Dead bugs,core,1,8,,,,,,,"Per side, slow.",logged
+2026-12-03-02,2026-12-03,daily,Dead bugs,core,2,8,,,,,,,,logged
+2026-12-03-03,2026-12-03,daily,Bird dog,core,1,6,,,,,,,"Per side, 5 sec hold.",logged
+2026-12-03-04,2026-12-03,daily,Bird dog,core,2,6,,,,,,,,logged
+2026-12-03-05,2026-12-03,daily,Side plank,core,1,,,0.5,,,,,Per side.,logged
+2026-12-03-06,2026-12-03,daily,Side plank,core,2,,,0.5,,,,,,logged
+2026-12-03-07,2026-12-03,daily,Single-leg hip thrust,isolation,1,10,,,,,,,"Per side, 2 sec squeeze.",logged
+2026-12-03-08,2026-12-03,daily,Single-leg hip thrust,isolation,2,10,,,,,,,,logged
+2026-12-03-09,2026-12-03,daily,Hamstring bridge hold,isolation,1,,,0.5,,,,,,logged
+2026-12-03-10,2026-12-03,daily,Hamstring bridge hold,isolation,2,,,0.5,,,,,,logged
+2026-12-03-11,2026-12-03,daily,Slow single-leg RDL,mobility,1,6,,,,,,,"Per side, 3 sec down.",logged
+2026-12-03-12,2026-12-03,daily,Slow single-leg RDL,mobility,2,6,,,,,,,,logged
+2026-12-03-13,2026-12-03,daily,Hinge and brace hold,core,1,5,,,,,,,5 sec hold.,logged
+2026-12-03-14,2026-12-03,daily,Hinge and brace hold,core,2,5,,,,,,,,logged
+2026-12-05-01,2026-12-05,light-lower,Sled push + pull,warmup,1,,,,,,,,No time noted.,logged
+2026-12-05-02,2026-12-05,light-lower,Seated pancakes,warmup,1,,,,,,,,,logged
+2026-12-05-03,2026-12-05,light-lower,Depth jumps,jump,1,5,,,,,,,,logged
+2026-12-05-04,2026-12-05,light-lower,Depth jumps,jump,2,5,,,,,,,,logged
+2026-12-05-05,2026-12-05,light-lower,Weighted jumps,jump,1,5,20,,,,,,,logged
+2026-12-05-06,2026-12-05,light-lower,Weighted jumps,jump,2,5,20,,,,,,,logged
+2026-12-05-07,2026-12-05,light-lower,Trap bar deadlift,compound,1,5,240,,,,,,,logged
+2026-12-05-08,2026-12-05,light-lower,Trap bar deadlift,compound,2,5,240,,,,,,,logged
+2026-12-05-09,2026-12-05,light-lower,Bulgarian split squat,compound,1,6,45,,,,,,"45 a hand, 6 a leg. The first light lower with split squats in the Smith's place.",logged
+2026-12-05-10,2026-12-05,light-lower,Bulgarian split squat,compound,2,6,45,,,,,,,logged
+2026-12-05-11,2026-12-05,light-lower,Lying leg curl,isolation,1,6,120,,,,,,"120 x 6, as planned.",logged
+2026-12-05-12,2026-12-05,light-lower,Lying leg curl,isolation,2,6,120,,,,,,,logged
+2026-12-09-01,2026-12-09,heavy-lower,Warmups,warmup,1,,,,,,,,"The usual warmups, then the written ramp: 150 × 5, 200 × 3, 245 × 2 and 275 × 1.",logged
+2026-12-09-02,2026-12-09,heavy-lower,Trap bar deadlift,compound,1,5,295,,,,,,,logged
+2026-12-09-03,2026-12-09,heavy-lower,Trap bar deadlift,compound,2,5,250,,,,,,,logged
+2026-12-09-04,2026-12-09,heavy-lower,Smith machine squat,compound,1,5,225,,,,,,,logged
+2026-12-09-05,2026-12-09,heavy-lower,Smith machine squat,compound,2,5,205,,,,,,,logged
+2026-12-09-06,2026-12-09,heavy-lower,Lying leg curl,isolation,1,5,140,,,,,,,logged
+2026-12-09-07,2026-12-09,heavy-lower,Lying leg curl,isolation,2,5,140,,,,,,,logged
+2026-12-14-01,2026-12-14,heavy-lower,Warmups,warmup,1,,,,,,,,"The usual warmups, then the written ramp: 150 × 5, 210 × 3, 250 × 2 and 280 × 1.",logged
+2026-12-14-02,2026-12-14,heavy-lower,Jumps,jump,1,4,,,,,,,,logged
+2026-12-14-03,2026-12-14,heavy-lower,Jumps,jump,2,4,,,,,,,,logged
+2026-12-14-04,2026-12-14,heavy-lower,Trap bar deadlift,compound,1,5,300,,,,,,The goal.,logged
+2026-12-14-05,2026-12-14,heavy-lower,Trap bar deadlift,compound,2,5,270,,,,,,,logged
+2026-12-14-06,2026-12-14,heavy-lower,Bulgarian split squat,compound,1,6,50,,,,,,,logged
+2026-12-14-07,2026-12-14,heavy-lower,Bulgarian split squat,compound,2,6,50,,,,,,,logged
+2026-12-14-08,2026-12-14,heavy-lower,Lying leg curl,isolation,1,5,140,,,,,,,logged
+2026-12-14-09,2026-12-14,heavy-lower,Lying leg curl,isolation,2,5,140,,,,,,,logged

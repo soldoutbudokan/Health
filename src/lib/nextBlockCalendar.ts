@@ -21,6 +21,7 @@ import {
   type LoadId,
 } from "@/data/nextBlock";
 import { addDays, parseDateKey, round } from "./nutrition";
+import { challengeFor } from "./cardioChallenge";
 import { byExercise, sameExercise, sessionSets, sessionsOn, setLabel } from "./training";
 import { SESSION_LABELS, type Session, type WorkoutSet } from "./trainingTypes";
 
@@ -153,7 +154,11 @@ function dayView(day: BlockDay, sessions: Session[], sets: WorkoutSet[], today: 
         : day.slots.length > 0
           ? "open"
           : "rest";
-  return { ...day, status, logged };
+  const slots =
+    day.date < today
+      ? day.slots
+      : day.slots.map((s) => ({ ...s, challenge: challengeFor(s, day, sets, today) }));
+  return { ...day, slots, status, logged };
 }
 
 /** The block as phases of Monday-start weeks, each day checked against the log. */

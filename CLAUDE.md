@@ -123,7 +123,7 @@ Different grains, different files. Don't merge them.
 ### `data/workouts.csv`: one row per set
 
 ```
-id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,distance_km,avg_hr_bpm,note,source
+id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,distance_km,avg_hr_bpm,level,note,source
 ```
 
 | Column | Notes |
@@ -132,7 +132,7 @@ id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,distanc
 | `exercise` | free text. Aliases fold in `canonical()` in `src/lib/training.ts`; add one there rather than renaming history. A next-block lift goes under a name in its `LOADS` or `PRESS_TOOLS` `log`, or its card never moves |
 | `kind` | `warmup` \| `jump` \| `compound` \| `isolation` \| `core` \| `mobility` \| `cardio` \| `finisher`. The sled is `warmup` at the start and `finisher` at the end. A run, a ride or an interval is `cardio` |
 | `set_index` | 1, 2, 3… within the exercise |
-| `reps`, `weight_lbs`, `duration_min`, `distance_km`, `avg_hr_bpm` | any may be blank. The last two are for cardio. A bike level or treadmill speed goes in the note |
+| `reps`, `weight_lbs`, `duration_min`, `distance_km`, `avg_hr_bpm`, `level` | any may be blank. The last three are for cardio. `level` is a bike's resistance or a treadmill's incline in percent. Speed is distance over time, so turn a treadmill's mph into km. Names: `Bike`, `House bike` (BC), `Elliptical`, `Incline walk`, `Bike intervals`, `House bike intervals`, `Easy run`, `Treadmill run` |
 | `source` | `logged` \| `sheet` (the old spreadsheet) \| `handoff` (a baseline from the plan) |
 
 **One row per set, never an average**: "155 and 135" is two rows. **File order is
@@ -255,8 +255,14 @@ paused press and arms, knees. Sunday Zone 2 with the run first, then hips.
   more than 10% past the longest of the past 30 days.** A sore shin, Achilles or knee
   repeats a row and slides the rest; hard breathing doesn't.
 - Wednesday adds a second run from March 3, 15 minutes and then 20, if February left
-  no joint sore. It is on a treadmill at 1%, 5.2 to 5.6 mph. The race is the Toronto
+  no joint sore. It is on a treadmill at 1%, at `RUN_SPEED`: 5.2 mph, then 5.3, 5.5 and 5.6 by block. The race is the Toronto
   Waterfront half, October 17, 2027, in about 2 hours, which is 6.6 mph at 1%.
+
+- Every cardio card carries a pace challenge, `challengeFor()` in
+  `src/lib/cardioChallenge.ts`: 1% faster at the same level on the same machine, the
+  next level at 5%. On easy days it counts only if he can still talk. None in a
+  deload week or the day after BC's gym day. It needs the level, distance and time of
+  every ride, so ask for whichever is missing.
 
 **The dunk.** First attempt Saturday, May 22, second June 26, both at a hoop.
 Standing and approach jumps are filmed on the four deload Saturdays only; don't ask

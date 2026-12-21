@@ -165,6 +165,19 @@ function Detail({ day, latest, today }: { day: BlockDayView; latest: LatestMap; 
                 {slot.minutes !== undefined ? `${slot.minutes} min` : piece.time}
               </span>
             </div>
+            {slot.challenge && (
+              <div
+                className="mt-2 mb-2 border-l-4 pl-3 text-sm leading-snug"
+                style={{ borderLeftColor: "var(--arena-orange-text)" }}
+              >
+                <p className="arena-eyebrow text-[color:var(--arena-orange-text)]">Pace challenge</p>
+                {slot.challenge.map((line) => (
+                  <p key={line} className="mt-0.5">
+                    {line}
+                  </p>
+                ))}
+              </div>
+            )}
             <SessionItems piece={piece} latest={latest} dose={slot.dose} />
           </div>
         );

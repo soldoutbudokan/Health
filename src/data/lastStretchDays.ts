@@ -64,13 +64,13 @@ export const DAY_PLANS: Record<string, DayPlan> = {
     ],
   },
   "2026-12-22": { summary: [], items: [{ name: "Walk", dose: "30 min" }] },
-  "2026-12-25": { summary: ["ride 30"], items: [ride(30)] },
+  "2026-12-25": { summary: ["ride 30"], items: [ride(30, `${EASY} Note the level, distance and time: this ride sets the pace to beat.`)] },
   "2026-12-26": {
     summary: ["home", "ride 45"],
-    items: [hops, calves, pushups, rows, curls, ride(45, "A few hours later if the day allows. Saddle set so the knee keeps a little bend at the bottom.")],
+    items: [hops, calves, pushups, rows, curls, ride(45, "The Dec 25 level, about 1% faster, if you can still talk. A few hours later if the day allows. Saddle set so the knee keeps a little bend at the bottom.")],
   },
-  "2026-12-27": { summary: ["long 60"], items: [ride(60, EASY, "Bike, long ride")] },
-  "2026-12-28": { summary: ["ride 40"], items: [ride(40, "Easy. Tomorrow is the gym day.")] },
+  "2026-12-27": { summary: ["long 60"], items: [ride(60, `${EASY} Hold yesterday's pace for the hour.`, "Bike, long ride")] },
+  "2026-12-28": { summary: ["ride 40"], items: [ride(40, "Easy, with no pace to beat. Tomorrow is the gym day.")] },
   "2026-12-29": {
     summary: ["gym", "TB 240"],
     items: [
@@ -95,11 +95,11 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       {
         name: "Bike, intervals",
         dose: "4 × 3 min hard",
-        how: "10 minutes easy first, 3 easy between, 5 easy after: about 35 minutes. Hard means a few words at a time by the last minute. A few hours after the pushups if the day allows.",
+        how: "10 minutes easy first, 3 easy between, 5 easy after: about 35 minutes. Hard means a few words at a time by the last minute. Note the level and distance: they set next Thursday's number. A few hours after the pushups if the day allows.",
       },
     ],
   },
-  "2027-01-01": { summary: ["ride 45"], items: [ride(45, "Easy, or basketball in its place if there is a game.")] },
+  "2027-01-01": { summary: ["ride 45"], items: [ride(45, "About 1% faster than Dec 26 at the same level, if you can still talk. Or basketball in its place if there is a game.")] },
   "2027-01-02": {
     summary: ["home", "2×10"],
     items: [
@@ -111,9 +111,9 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       {
         name: "Bike, steady-hard",
         dose: "2 × 10 min",
-        how: "10 minutes easy first, 5 easy between, 10 easy after: 45 minutes. Steady-hard means short sentences, a pace you could hold for half an hour. A few hours later if the day allows.",
+        how: "10 minutes easy first, 5 easy between, 10 easy after: 45 minutes. Steady-hard means short sentences, a pace you could hold for half an hour. Note the level and distance for Jan 9. A few hours later if the day allows.",
       },
     ],
   },
-  "2027-01-03": { summary: ["long 75"], items: [ride(75, EASY, "Bike, long ride")] },
+  "2027-01-03": { summary: ["long 75"], items: [ride(75, `${EASY} Hold Dec 27's pace for the extra 15 minutes.`, "Bike, long ride")] },
 };

@@ -204,6 +204,8 @@ export interface WorkoutSet {
   /** Cardio only: a run's or a ride's distance, and the average heart rate over it. */
   distanceKm?: number;
   avgHrBpm?: number;
+  /** A bike's resistance level, or a treadmill's incline in percent. */
+  level?: number;
   /** 1–10 rate of perceived exertion, when recorded. */
   rpe?: number;
   note?: string;

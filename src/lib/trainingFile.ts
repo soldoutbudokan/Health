@@ -57,7 +57,7 @@ export function parseWorkoutsCsv(csv: string): WorkoutSet[] {
 
     const session = optional(c[2])?.toLowerCase() as SessionType | undefined;
     const kind = optional(c[4])?.toLowerCase() as SetKind | undefined;
-    const source = optional(c[13])?.toLowerCase() as TrainingSource | undefined;
+    const source = optional(c[14])?.toLowerCase() as TrainingSource | undefined;
 
     sets.push({
       id: optional(c[0]) ?? `${date}-${i}`,
@@ -72,7 +72,8 @@ export function parseWorkoutsCsv(csv: string): WorkoutSet[] {
       rpe: optionalNumber(c[9]),
       distanceKm: optionalNumber(c[10]),
       avgHrBpm: optionalNumber(c[11]),
-      note: optional(c[12]),
+      level: optionalNumber(c[12]),
+      note: optional(c[13]),
       source: source && SOURCES.includes(source) ? source : "logged",
       // File order is session order. Nothing else records the order the
       // exercises actually happened in, and the session card renders in it.

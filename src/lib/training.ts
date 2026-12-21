@@ -679,6 +679,11 @@ export function setLabel(s: WorkoutSet): string {
     return [
       s.distanceKm !== undefined ? `${round(s.distanceKm, 2)} km` : undefined,
       s.durationMin !== undefined ? `${round(s.durationMin, 1)} min` : undefined,
+      s.level !== undefined
+        ? /walk|treadmill/i.test(s.exercise)
+          ? `${round(s.level, 1)}%`
+          : `level ${round(s.level, 1)}`
+        : undefined,
       s.avgHrBpm !== undefined ? `${round(s.avgHrBpm)} bpm` : undefined,
     ]
       .filter(Boolean)
