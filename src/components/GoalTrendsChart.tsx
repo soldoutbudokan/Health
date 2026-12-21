@@ -80,7 +80,7 @@ function TrendRow({
       </div>
 
       {trend.points.length > 0 && (
-      <div className="relative" style={{ height }} onMouseLeave={() => setHover(null)}>
+      <div className="relative" style={{ height }} onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}>
         <svg
           width="100%"
           height={height}
@@ -138,7 +138,7 @@ function TrendRow({
               onMouseEnter={() => setHover(i)}
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
-              onClick={() => setHover((h) => (h === i ? null : i))}
+              onClick={() => setHover(i)}
               aria-label={`${trend.name}, ${formatDay(p.date, today)}: ${p.label}`}
             >
               <span

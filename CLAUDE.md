@@ -322,8 +322,14 @@ Longer reasoning goes in `docs/training-plan.md`.
 - **One selected day, two columns**: food left, training right, both showing only
   what was logged that day. An empty day is empty. Only `/last-stretch` and
   `/next-block` schedule; never put a planned session anywhere else.
-- Standing elements: the on-target tiles and calendar, the trend charts and
-  bodyweight on the left, the week strip and the 2027 goals chart on the right.
+- Standing elements: the on-target tiles on the left; the week strip, the 2027 goals
+  chart and then the food's history (calendar, trend charts, bodyweight) on the right.
+  On a phone `order-*` classes keep the calendar above the meals, the charts below
+  them and training last.
+- The trend charts draw 30 to 36 days a bar each and weekly averages before that
+  (`recentByDay()`), averaged as the calendar averages a week.
+- A finished phase on `/last-stretch` starts folded, and so does "How it goes up" on
+  `/next-block`.
 - The goals chart (`goalTrends()`) shows resting heart rate, each week's longest run,
   the incline press by tool and the approach jump. It is computed on the server so
   the plan's data stays out of the dashboard's bundle. `/training` still charts the

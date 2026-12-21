@@ -115,7 +115,7 @@ export function LiftChart({
         </span>
       </figcaption>
 
-      <div className="relative" style={{ height }} onMouseLeave={() => setHover(null)}>
+      <div className="relative" style={{ height }} onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}>
         <svg
           width="100%"
           height={height}
@@ -209,7 +209,7 @@ export function LiftChart({
             onMouseEnter={() => setHover(i)}
             onFocus={() => setHover(i)}
             onBlur={() => setHover(null)}
-            onClick={() => setHover((h) => (h === i ? null : i))}
+            onClick={() => setHover(i)}
             aria-label={`${formatDay(p.date, today)}: ${round(p.value, 1)} ${unit}${
               p.reps ? ` for ${p.reps} reps` : ""
             }${p.source === "logged" ? "" : ` (${p.source} record)`}`}

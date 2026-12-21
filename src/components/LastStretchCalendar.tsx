@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PHASES, type DayStatus, type DayView, type GoalTrack, type WeekView } from "@/lib/lastStretch";
+import { PHASES, tally, type DayStatus, type DayView, type GoalTrack, type WeekView } from "@/lib/lastStretch";
 import { formatDay, formatFullDay } from "@/lib/labels";
 import { GYM_SESSIONS, SESSION_LABELS, SESSION_SHORT } from "@/lib/trainingTypes";
 import { TrapBarSetup } from "./TrapBarSetup";
@@ -27,6 +27,10 @@ const STATUS: Record<DayStatus, { glyph: string; word: string; colour: string }>
 };
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
+
+/** "Sep 14", from a local date key. */
+const monthDay = (date: string) =>
+  new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 function tone(view: DayView): { colour: string; on: string } | undefined {
   const slot = view.plan.slot;
@@ -66,7 +70,7 @@ function Cell({
   const isToday = plan.date === today;
   const day = Number(plan.date.slice(8, 10));
   const dayLabel = labelMonth
-    ? new Date(`${plan.date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    ? monthDay(plan.date)
     : String(day);
   // A phone cell is about 44px wide, so "270 / 185" becomes two lines there.
   const phoneLines = view.summary.flatMap((l) => (l === "pullup test" ? ["test"] : l.split(" / ")));
@@ -320,7 +324,15 @@ export function LastStretchCalendar({
   const [selected, setSelected] = useState(initial);
   const open = all.find((d) => d.plan.date === selected);
 
-  let lastPhase = "";
+  // Consecutive weeks of one phase fold together, and a finished stretch starts
+  // shut, so a phone opens on this week rather than on September. Asked for on
+  // December 21, 2026. The last one stays open once the plan is over.
+  const stretches: { phase: string; weeks: WeekView[] }[] = [];
+  for (const w of weeks) {
+    const run = stretches[stretches.length - 1];
+    if (run && run.phase === w.phase) run.weeks.push(w);
+    else stretches.push({ phase: w.phase, weeks: [w] });
+  }
 
   return (
     <div className="space-y-5">
@@ -343,7 +355,8 @@ export function LastStretchCalendar({
           <p className="mt-0.5 text-[11px] leading-snug text-muted">
             Outlined is planned, green is a finished lifting session, faded with a cross was
             missed. Blue is a lifting day, teal the daily routine or a ride, grey an old off day.
-            Heavy days are weekdays; the fasted weekend gets the light days. Tap a day.
+            Heavy days are weekdays; the fasted weekend gets the light days. Tap a day, or a
+            finished block to open it.
           </p>
 
           <div className="mt-3 grid grid-cols-7 gap-0.5 sm:gap-1.5">
@@ -354,39 +367,60 @@ export function LastStretchCalendar({
             ))}
           </div>
 
-          {weeks.map((w) => {
-            const heading = w.phase !== lastPhase ? PHASES[w.phase] : undefined;
-            lastPhase = w.phase;
-            const holdsOpen = w.days.some((d) => d.plan.date === selected);
+          {stretches.map((run, r) => {
+            const days = run.weeks.flatMap((w) => w.days);
+            const first = days[0].plan.date;
+            const last = days[days.length - 1].plan.date;
+            const count = tally(days, today);
             return (
-              <div key={w.start}>
-                {heading && (
-                  <div className="mt-3 mb-1.5 border-t border-hairline pt-2.5">
-                    <div className="text-xs font-semibold">{heading.label}</div>
-                    <p className="text-[11px] leading-snug text-muted">{heading.blurb}</p>
-                  </div>
-                )}
-                <div className="mt-1.5 grid grid-cols-7 gap-0.5 sm:gap-1.5">
-                  {w.days.map((d, i) => (
-                    <Cell
-                      key={d.plan.date}
-                      view={d}
-                      today={today}
-                      selected={d.plan.date === selected}
-                      labelMonth={i === 0 || d.plan.date.endsWith("-01")}
-                      onSelect={setSelected}
-                    />
-                  ))}
-                </div>
-                {/* On a phone the detail opens under the week that was tapped,
-                    so it lands where the eye already is instead of at the foot
-                    of a fifteen-week column. Wide screens use the side panel. */}
-                {holdsOpen && open && (
-                  <div className="mt-2 lg:hidden">
-                    <Detail view={open} today={today} />
-                  </div>
-                )}
-              </div>
+              <details
+                key={run.weeks[0].start}
+                className="fold mt-3 border-t border-hairline pt-1"
+                open={last >= today || r === stretches.length - 1}
+              >
+                <summary className="flex items-baseline justify-between gap-3 py-1.5">
+                  <span className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-xs font-semibold">
+                      {PHASES[run.phase]?.label ?? "Outside the plan"}
+                    </span>
+                    <span className="tnum text-[11px] text-muted">
+                      {monthDay(first)} – {monthDay(last)}
+                      {count.due > 0 && ` · ${count.done} of ${count.due} logged`}
+                    </span>
+                  </span>
+                  <span aria-hidden className="fold-caret text-base leading-none text-muted transition-transform">
+                    ›
+                  </span>
+                </summary>
+                <p className="text-[11px] leading-snug text-muted">{PHASES[run.phase]?.blurb}</p>
+                {run.weeks.map((w) => {
+                  const holdsOpen = w.days.some((d) => d.plan.date === selected);
+                  return (
+                    <div key={w.start}>
+                      <div className="mt-1.5 grid grid-cols-7 gap-0.5 sm:gap-1.5">
+                        {w.days.map((d, i) => (
+                          <Cell
+                            key={d.plan.date}
+                            view={d}
+                            today={today}
+                            selected={d.plan.date === selected}
+                            labelMonth={i === 0 || d.plan.date.endsWith("-01")}
+                            onSelect={setSelected}
+                          />
+                        ))}
+                      </div>
+                      {/* On a phone the detail opens under the week that was tapped,
+                          so it lands where the eye already is instead of at the foot
+                          of a fifteen-week column. Wide screens use the side panel. */}
+                      {holdsOpen && open && (
+                        <div className="mt-2 lg:hidden">
+                          <Detail view={open} today={today} />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </details>
             );
           })}
         </section>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { round } from "@/lib/nutrition";
+import { parseDateKey, round } from "@/lib/nutrition";
 import { formatDay } from "@/lib/labels";
 
 export interface TrendPoint {
@@ -23,6 +23,11 @@ export interface TrendPoint {
    * reference line steps with it instead of reading the flat `goal`.
    */
   goal?: number;
+  /**
+   * Set on a weekly average: the week's Sunday, `date` being its Monday. These
+   * come first, from `recentByDay()`, and a slot's gap parts them from the days.
+   */
+  end?: string;
 }
 
 /** A stretch of not-logging with a reason — shaded so a gap reads as a trip. */
@@ -66,6 +71,15 @@ interface Props {
   breaks?: TrendBreak[];
   height?: number;
 }
+
+const monthDay = (key: string) =>
+  parseDateKey(key).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/** "Nov 2–8", or "Sep 28 – Oct 4" across a month. */
+const range = (from: string, to: string) =>
+  from.slice(0, 7) === to.slice(0, 7)
+    ? `${monthDay(from)}–${Number(to.slice(8))}`
+    : `${monthDay(from)} – ${monthDay(to)}`;
 
 /**
  * Daily totals over time. Deliberately two separate charts rather than one
@@ -119,8 +133,13 @@ export function TrendChart({
   // 1.6 units of gap consumes 142 of the 100 available and the bars come out
   // negative, which browsers drop silently rather than clamp. Capping the gap
   // at half a slot keeps 7/14/30 exactly as they were and only binds at 90.
-  const gap = Math.min(1.6, W / points.length / 2);
-  const barW = (W - gap * (points.length - 1)) / points.length;
+  // Weekly averages and days share a bar width, with an empty slot between them.
+  const weekly = points.filter((p) => p.end !== undefined).length;
+  const split = weekly > 0 && weekly < points.length;
+  const slots = points.length + (split ? 1 : 0);
+  const gap = Math.min(1.6, W / slots / 2);
+  const barW = (W - gap * (slots - 1)) / slots;
+  const xAt = (i: number) => (i + (split && i >= weekly ? 1 : 0)) * (barW + gap);
 
   const y = (v: number) => height - (v / scaleMax) * height;
 
@@ -129,16 +148,17 @@ export function TrendChart({
   // any break that falls entirely outside the window.
   const shaded = breaks
     .map((b) => {
-      const first = points.findIndex((p) => p.date >= b.start && p.date <= b.end);
+      const inside = (p: TrendPoint) => p.date >= b.start && (p.end ?? p.date) <= b.end;
+      const first = points.findIndex(inside);
       if (first === -1) return null;
       let last = first;
-      while (last + 1 < points.length && points[last + 1].date <= b.end) last++;
+      while (last + 1 < points.length && inside(points[last + 1])) last++;
       // Half a gap of bleed at each end, so the band brackets its columns
       // rather than stopping flush against the first and last bar — clamped to
       // the viewBox, because a break touching either end would otherwise run
       // off it and rely on the SVG viewport to hide the overhang.
-      const x = Math.max(0, first * (barW + gap) - gap / 2);
-      const right = Math.min(W, last * (barW + gap) + barW + gap / 2);
+      const x = Math.max(0, xAt(first) - gap / 2);
+      const right = Math.min(W, xAt(last) + barW + gap / 2);
       return { label: b.label, x, width: right - x };
     })
     .filter((v): v is NonNullable<typeof v> => v !== null);
@@ -151,9 +171,13 @@ export function TrendChart({
       ? `${p.partial ? "≥" : ""}${round(p.value)} ${unit}`
       : "not logged";
 
+  const name = (p: TrendPoint) =>
+    p.end ? `${range(p.date, p.end)} average` : formatDay(p.date, today);
+  const breakOf = (p: TrendPoint) =>
+    breaks.find((b) => p.date >= b.start && (p.end ?? p.date) <= b.end);
+
   const active = hover !== null ? points[hover] : null;
-  const activeBreak =
-    active && breaks.find((b) => active.date >= b.start && active.date <= b.end);
+  const activeBreak = active && breakOf(active);
 
   return (
     <figure className="card p-4">
@@ -161,7 +185,7 @@ export function TrendChart({
         <h3 className="text-sm font-semibold">{title}</h3>
         <span className="tnum text-xs text-muted">
           {active
-            ? `${formatDay(active.date, today)} · ${readout(active)}${activeBreak ? ` · ${activeBreak.label}` : ""}`
+            ? `${name(active)} · ${readout(active)}${activeBreak ? ` · ${activeBreak.label}` : ""}`
             : shownGoal
               ? `target ${round(shownGoal)} ${unit}`
               : band
@@ -172,7 +196,7 @@ export function TrendChart({
 
       <div
         className="relative"
-        onMouseLeave={() => setHover(null)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}
         style={{ height }}
       >
         <svg
@@ -181,7 +205,11 @@ export function TrendChart({
           viewBox={`0 0 ${W} ${height}`}
           preserveAspectRatio="none"
           role="img"
-          aria-label={`${label ?? title} over ${points.length} days`}
+          aria-label={
+            split
+              ? `${label ?? title}: ${weekly} weekly averages, then ${points.length - weekly} days`
+              : `${label ?? title} over ${points.length} days`
+          }
         >
           <defs>
             <clipPath id={clipId}>
@@ -242,8 +270,8 @@ export function TrendChart({
           {goalRuns.map((r) => (
             <line
               key={r.first}
-              x1={Math.max(0, r.first * (barW + gap) - gap / 2)}
-              x2={Math.min(W, r.last * (barW + gap) + barW + gap / 2)}
+              x1={Math.max(0, xAt(r.first) - gap / 2)}
+              x2={Math.min(W, xAt(r.last) + barW + gap / 2)}
               y1={y(r.goal)}
               y2={y(r.goal)}
               stroke="var(--baseline)"
@@ -279,7 +307,7 @@ export function TrendChart({
 
           <g clipPath={`url(#${clipId})`}>
             {points.map((p, i) => {
-              const x = i * (barW + gap);
+              const x = xAt(i);
               const h = p.logged ? Math.max(height - y(p.value), 1.5) : 0;
               const isHover = hover === i;
               return (
@@ -326,21 +354,22 @@ export function TrendChart({
 
         {/* Hit targets are full-height columns, wider than the bars. Tapping
             has to work as well as hovering — there is no hover on a phone, and
-            without a click handler the whole chart is unreadable on touch. */}
-        <div className="absolute inset-0 flex" onMouseLeave={() => setHover(null)}>
+            without a click handler the whole chart is unreadable on touch. A tap
+            fires mouseenter first and mouseleave last, so the click only ever
+            shows, and only a real mouse leaving hides. */}
+        <div className="absolute inset-0 flex" onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}>
           {points.map((p, i) => (
             <button
               key={p.date}
               type="button"
               className="h-full flex-1 cursor-pointer"
+              style={split && i === weekly ? { marginLeft: `${barW + gap}%` } : undefined}
               onMouseEnter={() => setHover(i)}
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
-              onClick={() => setHover((h) => (h === i ? null : i))}
-              aria-label={`${formatDay(p.date, today)}: ${readout(p)}${
-                breaks.some((b) => p.date >= b.start && p.date <= b.end)
-                  ? ` (${breaks.find((b) => p.date >= b.start && p.date <= b.end)!.label})`
-                  : ""
+              onClick={() => setHover(i)}
+              aria-label={`${name(p)}: ${readout(p)}${
+                breakOf(p) ? ` (${breakOf(p)!.label})` : ""
               }`}
             />
           ))}
@@ -348,7 +377,18 @@ export function TrendChart({
       </div>
 
       <div className="mt-2 flex justify-between text-[10px] text-muted">
-        <span>{formatDay(points[0]?.date ?? "", today)}</span>
+        {split ? (
+          <>
+            <span className="shrink-0" style={{ width: `${xAt(weekly)}%` }}>
+              Weekly
+            </span>
+            <span className="flex-1">
+              {monthDay(points[weekly].date)}
+            </span>
+          </>
+        ) : (
+          <span>{formatDay(points[0]?.date ?? "", today)}</span>
+        )}
         <span>{formatDay(points[points.length - 1]?.date ?? "", today)}</span>
       </div>
     </figure>

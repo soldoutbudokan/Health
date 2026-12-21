@@ -149,7 +149,8 @@ src/
 │  └─ last-stretch/page.tsx Server: the planned calendar, ticked from the log
 ├─ components/
 │  ├─ Nav.tsx               The site's navigation
-│  ├─ Dashboard.tsx         Client: day selection, rings, KPIs, meals, trends
+│  ├─ Dashboard.tsx         Client: day selection, rings, KPIs, meals
+│  ├─ FoodHistory.tsx       Client: target calendar, trend charts, bodyweight
 │  ├─ History.tsx           Client: range selector, daily table, export
 │  ├─ Meters.tsx            Rings and the macro split — presentational
 │  ├─ MealList.tsx          The day's log grouped by meal — presentational
@@ -174,6 +175,7 @@ src/
    ├─ trainingFile.ts       Build-time read of the training files. node:fs.
    ├─ lastStretchFile.ts    Build-time read of the plan file. node:fs.
    ├─ lastStretch.ts        Pure: days against the log, weeks, goal dates.
+   ├─ trendWindow.ts        Weekly averages, then the last month by day.
    ├─ nutrition.ts          All the maths. Local dates, per-logged-day averages.
    ├─ training.ts           Top sets, pace, compliance, plan comparison.
    ├─ labels.ts             Hydration-safe date labels.

@@ -468,13 +468,16 @@ body {
   border: 2px dashed currentColor;
   opacity: 0.75;
 }
+.fold > summary,
 .arena-details > summary {
   list-style: none;
   cursor: pointer;
 }
+.fold > summary::-webkit-details-marker,
 .arena-details > summary::-webkit-details-marker {
   display: none;
 }
+.fold[open] > summary .fold-caret,
 .arena-details[open] .arena-caret {
   transform: rotate(90deg);
 }

@@ -94,7 +94,7 @@ export function BodyweightChart({ points, today, target, height = 150 }: Props) 
           </span>
         ))}
       </div>
-      <div className="relative flex-1" style={{ height }} onMouseLeave={() => setHover(null)}>
+      <div className="relative flex-1" style={{ height }} onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}>
         <svg
           width="100%"
           height={height}
@@ -166,7 +166,7 @@ export function BodyweightChart({ points, today, target, height = 150 }: Props) 
             onMouseEnter={() => setHover(i)}
             onFocus={() => setHover(i)}
             onBlur={() => setHover(null)}
-            onClick={() => setHover((h) => (h === i ? null : i))}
+            onClick={() => setHover(i)}
             aria-label={`${formatDay(p.date, today)}: ${round(p.lbs, 1)} lbs`}
           >
             <span

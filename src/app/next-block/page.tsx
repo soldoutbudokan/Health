@@ -264,9 +264,9 @@ function Heading({ children, sub }: { children: React.ReactNode; sub?: React.Rea
   );
 }
 
-function Reference({ title, children, open = false }: { title: string; children: React.ReactNode; open?: boolean }) {
+function Reference({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="arena-details arena-panel" open={open}>
+    <details className="arena-details arena-panel">
       <summary className="flex items-center justify-between gap-3 px-5 py-4">
         <span className="arena-display text-xl">{title}</span>
         <span aria-hidden className="arena-caret text-xl transition-transform">›</span>
@@ -400,7 +400,7 @@ export default function NextBlockPage() {
         <Heading sub="Tap a day for its sessions and the weight for each lift. Outlined is planned, filled is logged, faded passed with nothing logged. Orange is the heavy day, navy is gym work, white is cardio. A session can move inside its week, so a day fills when anything is logged on it. No day carries a dated weight, because a lift goes up when its last sets earn it: each card prints the lift's rule under its weight. The cardio is dated, and its steps are on the days.">
           Calendar
         </Heading>
-        <Reference title="How it goes up" open>
+        <Reference title="How it goes up">
           <dl className="grid gap-x-8 gap-y-3 text-sm md:grid-cols-2">
             {PROGRESSION.map((r) => (
               <div key={r.what}>
