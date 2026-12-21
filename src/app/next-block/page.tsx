@@ -449,7 +449,7 @@ export default function NextBlockPage() {
           <p>
             Every press is on an incline, at about 30°, on the bar, the machine or dumbbells,
             whichever is free. Each keeps its own numbers, and the ones printed are first guesses
-            until Dec 23 and Dec 29 find the real ones.
+            until Dec 29 and the first sessions in January find the real ones.
           </p>
         </div>
       </section>

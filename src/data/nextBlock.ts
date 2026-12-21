@@ -1493,7 +1493,7 @@ export const KEY_DATES: { when: string; what: string; detail: string; travel?: b
   {
     when: "Mon Dec 21",
     what: "Trial heavy day",
-    detail: "Skipped for the right wrist. Dec 29 is the first go at the new heavy day, and Dec 23 and Dec 29 find where the incline press starts, if the wrist allows.",
+    detail: "Skipped for the right wrist. Dec 29 is the first go at the new heavy day, and the first test of the incline press, if the wrist allows. Dec 23's press test came out for the wrist too.",
   },
   {
     when: "Dec 24 – Jan 10",
@@ -1576,7 +1576,7 @@ export const BEFORE: string[] = [
   "Resting heart rate on waking, a full 60-second count at the wrist, when you can. None has been logged since Sep 5.",
   "Zone 2 starts in BC in December, on the bike there: easy rides of 40 to 45 minutes and a long ride on Sunday, 60 and then 75.",
   "Weigh in on at least four mornings a week, and tape the waist at the navel once a week. Tape the chest at the nipple line once a month.",
-  "Find where each tool starts on the incline press: the Life Fitness press on Dec 23 and one other tool on Dec 29, if the wrist allows, at the weight where 8 leaves two reps.",
+  "Find where each tool starts on the incline press: the bar or dumbbells on Dec 29, if the wrist allows, at the weight where 8 leaves two reps. The Life Fitness press waits for the first week home, Jan 11, from the guess of 100.",
   "Get the right wrist cleared by the physio before the week of Jan 11, the first with three pressing days: pressing, gripping, and when forearm work can start.",
   "Measure your standing reach against a wall, one hand up and flat feet. The dunk figure rests on an estimate until then.",
   "Find the leg press weight on Dec 29: one set of 8 at 180, then 230 if that left more than three.",

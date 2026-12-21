@@ -1,6 +1,6 @@
 /**
  * What a day's card lists when its session has no `program.ts` entry: the
- * trial heavy days, the chest test day and the days in BC, December 21, 2026
+ * trial heavy days and the days in BC, December 21, 2026
  * to January 3, 2027. Asked for on December 19, 2026, when the owner found
  * those days empty on the page: the whole session sat in one small note.
  *
@@ -63,23 +63,7 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       trapBar("240 × 5"),
     ],
   },
-  "2026-12-22": { summary: [], items: [{ name: "Walk", dose: "30 min", how: "The day after the heavy day." }] },
-  "2026-12-23": {
-    summary: ["incline", "2 tools"],
-    items: [
-      { name: "Shoulder warmup", dose: "3 min" },
-      {
-        name: "Incline press, Life Fitness machine",
-        dose: "Sets of 8, up a pin each",
-        how: "First, since BC won't have it. Stop climbing when a set leaves two reps, then two more sets of 8 to 10 there.",
-      },
-      {
-        name: "Incline press, bar or dumbbells",
-        dose: "Sets of 8, up a step each",
-        how: "If the wrist is fine after the machine. The same rule. Each number starts the next block on its tool.",
-      },
-    ],
-  },
+  "2026-12-22": { summary: [], items: [{ name: "Walk", dose: "30 min" }] },
   "2026-12-25": { summary: ["ride 30"], items: [ride(30)] },
   "2026-12-26": {
     summary: ["home", "ride 45"],
@@ -91,7 +75,7 @@ export const DAY_PLANS: Record<string, DayPlan> = {
     summary: ["gym", "TB 240"],
     items: [
       { name: "Approach jumps", dose: "3 × 3", how: "Only if this gym has the headroom the house doesn't." },
-      { ...pressTrial, how: "On the bar or dumbbells, whichever still needs a number. Stop climbing when a set leaves two reps, then 2 × 8 to 10 lighter." },
+      { ...pressTrial, how: "On the bar or dumbbells, if the right wrist allows. Stop climbing when a set leaves two reps, then 2 × 8 to 10 lighter." },
       { name: "Bulgarian split squat", dose: "2 × 6 a leg, 55 a hand" },
       { name: "Leg press", dose: "2 × 8", how: "Set by feel on a different machine, three reps left." },
       { name: "Pullups", dose: "2 × 5" },
