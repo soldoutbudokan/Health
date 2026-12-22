@@ -386,19 +386,13 @@ function Readout({
   return (
     <div className="cal-read tnum">
       <p>
-        <b>{spot.week ? dateRange(spot.date, addDays(spot.date, 6)) : formatDay(spot.date, builtOn)}</b>{" "}
-        {t ? `${kcal(t.calories)} kcal, ${round(t.protein)} g protein` : "nothing logged"}
+        <b>{spot.week ? dateRange(spot.date, addDays(spot.date, 6)) : formatDay(spot.date, builtOn)}</b>
+        {spot.week ? ", averaged" : away && `, ${away.label}`}
+        {!spot.week && <a href="#day">See the day</a>}
       </p>
       <p>
-        {[
-          t && goal && !running && STATUS[targetStatus(t, goal)].detail,
-          t && running && "Still going",
-          spot.week && "week’s average",
-          away?.label,
-        ]
-          .filter(Boolean)
-          .join(", ")}
-        {!spot.week && <a href="#day">See the day</a>}
+        <span>{t ? `${kcal(t.calories)} kcal, ${round(t.protein)} g protein` : "Nothing logged"}</span>{" "}
+        {t && goal && <span>{running ? "Still going" : STATUS[targetStatus(t, goal)].detail}</span>}
       </p>
     </div>
   );
@@ -453,7 +447,7 @@ function DayCard({
             ticks={[goals.proteinMin, goals.proteinMax]}
           />
           {meals.length > 0 && (
-            <dl className="tnum" style={{ gridTemplateColumns: `repeat(${meals.length}, minmax(0, 1fr))` }}>
+            <dl className="tnum">
               {meals.map((s) => (
                 <div key={s}>
                   <dt>{s[0].toUpperCase() + s.slice(1)}</dt>

@@ -44,6 +44,8 @@ export type LatestMap = Partial<Record<LatestKey, Latest>>;
 /** What the trap bar's row reads from the log and the plate table. */
 export interface HeavyExtras {
   ramp?: RampStep[];
+  /** The same on a deload. */
+  light?: RampStep[];
   best?: { weight: number; reps: number };
 }
 
@@ -235,7 +237,7 @@ function TrapPlates({ ramp }: { ramp: RampStep[] }) {
 }
 
 /** The setup checklist, a tap away under the heavy day. The words are the owner's; the type is the page's. */
-function BarSetup({ best }: { best: HeavyExtras["best"] }) {
+function BarSetup({ top, best }: { top: number; best: HeavyExtras["best"] }) {
   return (
     <details className="nb-setup">
       <summary>
@@ -247,7 +249,7 @@ function BarSetup({ best }: { best: HeavyExtras["best"] }) {
         the warmup set, then five easy reps. With no belt the breath goes into the belly. Stop at the first rep
         that changes shape, and leave the bar alone on a day the back isn&apos;t quiet.
       </p>
-      <TrapBarSetup setup={{ top: 240, best }} />
+      <TrapBarSetup setup={{ top, best }} />
     </details>
   );
 }
@@ -267,12 +269,13 @@ function Lifts({ piece, latest, deload, heavy }: { piece: Piece; latest: LatestM
     else sets.push([i]);
   }
   const alone = stations.length === 1;
+  const ramp = deload ? heavy?.light : heavy?.ramp;
   const list = (sets: Item[][]) =>
     sets.map((s) =>
       s.length === 1 ? (
         <li key={s[0].name} className="nb-lift" data-lift={s[0].load}>
           <Lift item={s[0]} latest={latest} deload={deload} />
-          {s[0].load === "trapBar" && heavy?.ramp && !deload && <TrapPlates ramp={heavy.ramp} />}
+          {s[0].load === "trapBar" && ramp && <TrapPlates ramp={ramp} />}
         </li>
       ) : (
         <li key={s[0].name} className="nb-pair">
@@ -313,7 +316,7 @@ function Lifts({ piece, latest, deload, heavy }: { piece: Piece; latest: LatestM
           ))}
         </div>
       )}
-      {heavy && piece.id === "H" && <BarSetup best={heavy.best} />}
+      {ramp && piece.id === "H" && <BarSetup top={ramp[ramp.length - 1].weight} best={heavy?.best} />}
     </>
   );
 }

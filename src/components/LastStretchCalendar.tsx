@@ -380,7 +380,7 @@ export function LastStretchCalendar({
   goals: Record<string, string>;
 }) {
   const all = weeks.flatMap((w) => w.days);
-  const { selected, select, close } = useDrawer(all.some((d) => d.plan.date === today) ? today : "");
+  const { selected, select, close, onKeyDown } = useDrawer(all.some((d) => d.plan.date === today) ? today : "");
   const open = all.find((d) => d.plan.date === selected);
   const { done, due } = tally(all, today);
   const lifts = tally(
@@ -396,7 +396,7 @@ export function LastStretchCalendar({
   }
 
   return (
-    <section className="card ls-cal">
+    <section className="card ls-cal" onKeyDown={onKeyDown}>
       <div className="panel-head">
         <h2>The calendar</h2>
         {due > 0 && (

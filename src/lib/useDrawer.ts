@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 
 /**
  * A calendar day that opens as a drawer under its week, for `/next-block` and
@@ -9,6 +9,9 @@ import { useLayoutEffect, useRef, useState } from "react";
  * new drawer runs off the foot of the screen, the page glides up as far as the
  * drawer needs, and never so far that the tile goes under the nav. The drawer
  * is whatever carries `data-drawer`.
+ *
+ * Its own button or Escape shuts it as well, and both go back to the tile. A
+ * long day closed from its foot would otherwise leave the page weeks further on.
  */
 export function useDrawer(initial: string) {
   const [selected, setSelected] = useState(initial);
@@ -35,5 +38,15 @@ export function useDrawer(initial: string) {
     if (up > 8) window.scrollBy({ top: up, behavior: quiet ? "instant" : "smooth" });
   }, [selected]);
 
-  return { selected, select, close: () => setSelected("") };
+  const close = () => {
+    const tile = document.querySelector<HTMLElement>('.nb-tile[aria-expanded="true"], .ls-tile[aria-expanded="true"]');
+    setSelected("");
+    // Once the drawer is out of the page, or the scroll would be measured with it.
+    requestAnimationFrame(() => tile?.focus());
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape" && selected) close();
+  };
+
+  return { selected, select, close, onKeyDown };
 }

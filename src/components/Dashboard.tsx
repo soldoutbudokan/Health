@@ -38,7 +38,7 @@ interface Props {
 const pct = (r: HitRate) => (r.of > 0 ? `${Math.round((r.hit / r.of) * 100)}%` : "–");
 
 /** An average over fewer than seven days says so. */
-const over = (days: number) => (days < 7 ? `. ${days} day${days === 1 ? "" : "s"} logged` : "");
+const over = (days: number) => (days < 7 ? `. ${days}\u00a0day${days === 1 ? "" : "s"}\u00a0logged` : "");
 
 const kcal = (n: number) => round(n).toLocaleString("en-US");
 

@@ -900,6 +900,9 @@ main:has(> .iron) {
   padding: 1rem;
   color: var(--text-secondary);
 }
+.empty h2 {
+  color: var(--text-primary);
+}
 .iron-foot {
   margin-top: 2.5rem;
   text-align: center;
@@ -919,23 +922,36 @@ main:has(> .iron) {
   padding: 1rem;
   scroll-margin-top: calc(var(--nav-h) + 0.75rem);
 }
+/* The height never changes with the day, or the squares would move under a finger. */
 .cal-read {
-  min-height: 2.875rem;
+  min-height: 4.3125rem;
   margin-block: 0.25rem 0.75rem;
   color: var(--text-secondary);
 }
 .cal-read b {
-  margin-right: 0.25rem;
   color: var(--text-primary);
 }
-.cal-read p:last-child {
+.cal-read p {
   display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
+}
+.cal-read p + p {
+  flex-direction: column;
+}
+@media (min-width: 640px) {
+  .cal-read {
+    min-height: 2.875rem;
+  }
+  .cal-read p + p {
+    flex-direction: row;
+    gap: 0.875rem;
+  }
 }
 .cal-read a {
+  margin-block: -0.25rem;
   margin-left: auto;
+  padding-block: 0.25rem;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--text-primary);
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
@@ -1173,8 +1189,9 @@ button.cal-cell:hover {
   box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 .cal-card dl {
-  display: grid;
-  gap: 0.25rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
   margin-block: 0.625rem 0.25rem;
   border-top: 1px solid;
   border-color: var(--border);
@@ -1293,6 +1310,14 @@ button.cal-cell:hover {
 .fc-parts > :nth-child(2),
 .fc-dates > :nth-child(2):not(:last-child) {
   position: absolute;
+}
+.fc-parts i {
+  font-style: normal;
+}
+@media (max-width: 379.98px) {
+  .fc-parts i {
+    display: none;
+  }
 }
 .fc-dates {
   margin-top: 0.125rem;
@@ -1811,6 +1836,7 @@ button.cal-cell:hover {
   padding-left: 0.25rem;
 }
 .ls-tile {
+  scroll-margin-top: calc(var(--nav-h) + 0.75rem);
   display: flex;
   min-height: 5.25rem;
   flex-direction: column;

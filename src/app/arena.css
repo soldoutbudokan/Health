@@ -819,12 +819,12 @@ details[open] > summary .nb-caret {
 .nb-phase[data-deload] > summary > .nb-caret {
   top: 0.875rem;
 }
-.nb-all {
-  width: 100%;
+.nb-after {
   border-top: 2px solid;
   border-color: var(--arena-line);
+}
+.nb-all {
   padding-block: 0.875rem;
-  text-align: left;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -854,6 +854,7 @@ details[open] > summary .nb-caret {
   padding-left: 0.25rem;
 }
 .nb-tile {
+  scroll-margin-top: calc(var(--nav-h) + 0.75rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -947,16 +948,17 @@ details[open] > summary .nb-caret {
   .nb-phase-head {
     flex-wrap: nowrap;
   }
+  /* Wide enough for "BC, then home", so every block's dates start on one line. */
   .nb-phase-name {
     flex: none;
-    min-width: 7.5rem;
+    min-width: 10.375rem;
   }
   .nb-phase-dates {
     flex: none;
   }
   .nb-phase:not([open]) > summary {
     display: grid;
-    grid-template-columns: 19.5rem minmax(0, 1fr);
+    grid-template-columns: 21.5rem minmax(0, 1fr);
     align-items: baseline;
   }
   .nb-phase-gist {
@@ -984,6 +986,15 @@ details[open] > summary .nb-caret {
   }
   .nb-weekdays span {
     padding-left: 0.5rem;
+  }
+}
+/* A tile is still only 80px wide here, so it keeps the phone's words. */
+@media (min-width: 640px) and (max-width: 767.98px) {
+  .arena .nb-tile-sub.nb-wide {
+    display: none;
+  }
+  .arena .nb-tile-sub.nb-narrow {
+    display: block;
   }
 }
 
@@ -1952,6 +1963,10 @@ details[open] > summary .nb-caret {
   font-weight: 700;
   line-height: 1.35;
 }
+/* Inside, because the panel cuts off whatever leaves it. */
+.nb-fold > summary:focus-visible {
+  outline-offset: -4px;
+}
 .nb-fold > summary:hover {
   background: var(--arena-panel-2);
 }
@@ -2050,6 +2065,9 @@ details[open] > summary .nb-caret {
 .nb-loads strong,
 .nb-loads b {
   font-weight: 700;
+}
+.nb-loads b {
+  flex: none;
 }
 .nb-loads small {
   font-size: 0.875rem;

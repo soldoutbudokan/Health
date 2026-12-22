@@ -58,12 +58,19 @@ export function Nav() {
   return (
     <header className="site-nav">
       <div className="nav-in">
-        <Link href="/" className="nav-mark">
+        <Link href="/" prefetch={false} className="nav-mark">
           Health
         </Link>
         <nav aria-label="Pages">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined} className="nav-tab">
+            <Link
+              key={l.href}
+              href={l.href}
+              // The export has no data file for the home page, so asking ahead for it is a 404.
+              prefetch={l.href === "/" ? false : undefined}
+              aria-current={pathname === l.href ? "page" : undefined}
+              className="nav-tab"
+            >
               {l.label}
               {l.year && <small>{l.year}</small>}
             </Link>

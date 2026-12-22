@@ -339,7 +339,7 @@ export function NextBlockCalendar({
   const at = Math.max(0, phases.findIndex((p) => p.weeks.some((w) => w.days.some((d) => d.date === today))));
   // Today's drawer starts open when there is something in it.
   const now = all.find((d) => d.date === today);
-  const { selected, select, close } = useDrawer(inside && now && now.slots.length + now.logged.length > 0 ? today : "");
+  const { selected, select, close, onKeyDown } = useDrawer(inside && now && now.slots.length + now.logged.length > 0 ? today : "");
   const [open, setOpen] = useState<string[]>(() => phases.slice(at, at + 2).map((p) => p.id));
   const day = all.find((d) => d.date === selected);
 
@@ -361,7 +361,7 @@ export function NextBlockCalendar({
   }, [phases, at]);
 
   return (
-    <div className="nb-cal">
+    <div className="nb-cal" onKeyDown={onKeyDown}>
       <Legend inside={inside} />
 
       {phases.map((p) => {
@@ -439,9 +439,11 @@ export function NextBlockCalendar({
         );
       })}
 
-      <button type="button" className="nb-all" onClick={() => setOpen(everything ? [] : phases.map((p) => p.id))}>
-        {everything ? "Fold every block" : "Open every block"}
-      </button>
+      <div className="nb-after">
+        <button type="button" className="nb-all" onClick={() => setOpen(everything ? [] : phases.map((p) => p.id))}>
+          {everything ? "Fold every block" : "Open every block"}
+        </button>
+      </div>
     </div>
   );
 }

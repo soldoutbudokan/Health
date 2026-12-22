@@ -23,6 +23,7 @@ import {
   SHORT_WEEKS,
   VISIT_ORDER,
   cellWord,
+  deloadOf,
   dunkVerticalIn,
   leadSlot,
   pieceById,
@@ -333,6 +334,7 @@ export default function NextBlockPage() {
   const best = bestWeight(workouts, "Trap bar deadlift", 5);
   const heavy: HeavyExtras = {
     ramp: trapBarRampFor(240, 5),
+    light: trapBarRampFor(deloadOf(240, "trapBar"), 5),
     best:
       best?.weightLbs !== undefined && best.reps !== undefined
         ? { weight: best.weightLbs, reps: best.reps }

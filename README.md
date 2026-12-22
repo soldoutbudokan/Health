@@ -121,14 +121,15 @@ src/app/foods/page.tsx     static catalog only, so client-side outright
 src/app/training/page.tsx  the training files →  cards, plus <LiftChart> islands
 src/app/program/page.tsx   src/data/program.ts + the archived spreadsheet
 src/app/last-stretch/page.tsx  the plan file + the training files → <LastStretchCalendar>, one open day
+src/app/next-block/page.tsx    src/data/nextBlock.ts + the training files → <NextBlockCalendar>, one open day
 ```
 
 The two training pages have no page-level state, so they ship as HTML with the
 charts as the only client islands — hover is the only interaction on either.
 
 `node:fs` runs at build; the browser gets JSON baked into the HTML. Client state
-is limited to which day you are looking at, the 7/14/30/90 range selector, chart
-hover, and the catalog's search and sort.
+is limited to which day you are looking at, which blocks are folded, the 7/14/30/90
+range selector, chart hover, and the catalog's search and sort.
 
 **Nothing reads the clock during render.** The build day and hour are computed
 in the server component and threaded down as props, and `proteinStreak` — which
@@ -146,28 +147,45 @@ src/
 │  ├─ foods/page.tsx        Client: catalog browser
 │  ├─ training/page.tsx     Server: reads the three training files
 │  ├─ program/page.tsx      Server: the plan in code plus the archived spreadsheet
-│  └─ last-stretch/page.tsx Server: the planned calendar, ticked from the log
+│  ├─ last-stretch/page.tsx Server: the 2026 plan, ticked from the log
+│  ├─ next-block/page.tsx   Server: the 2027 plan, ticked from the log
+│  ├─ globals.css           Tokens, the nav and what every page shares
+│  ├─ iron.css              The rubber floor and the dark board, on every page but one
+│  └─ arena.css             The court, on /next-block
 ├─ components/
 │  ├─ Nav.tsx               The site's navigation
-│  ├─ Dashboard.tsx         Client: day selection, rings, KPIs, meals
-│  ├─ FoodHistory.tsx       Client: target calendar, trend charts, bodyweight
+│  ├─ TodayView.tsx         Client: owns the selected day, and the page's layout
+│  ├─ DayBar.tsx            The day's name, back, forward and pick a day
+│  ├─ FoodDay.tsx           The selected day's rings, macros and micros
+│  ├─ Dashboard.tsx         The on-target tiles and the day's meals
+│  ├─ TargetCalendar.tsx    Client: a week to a row, a colour to a day, two averages
+│  ├─ FoodCharts.tsx        Client: calories, protein, fiber and sodium on one line of days
+│  ├─ BodyweightChart.tsx   Client: the 7-day average over the mornings
+│  ├─ GoalTrendsChart.tsx   Client: the 2027 goals
 │  ├─ History.tsx           Client: range selector, daily table, export
 │  ├─ Meters.tsx            Rings and the macro split — presentational
 │  ├─ MealList.tsx          The day's log grouped by meal — presentational
 │  ├─ StatTiles.tsx         KPI tiles and the gap-closer panel
-│  ├─ TrendChart.tsx        Client: bar chart with hover/tap readout
+│  ├─ TrendChart.tsx        Client: a bar chart with a readout, on /history
 │  ├─ SourceBadge.tsx       The provenance badge every food carries
-│  ├─ TodayView.tsx         Client: owns the selected day, shared by both columns
 │  ├─ TrainingDay.tsx       The selected day's session, check-in and context
 │  ├─ WeekStrip.tsx         The last seven days as a strip, shared with /training
-│  ├─ SessionCard.tsx       A workout laid out the way you'd describe it
-│  ├─ PlanCheck.tsx         That session against the day it was meant to be
+│  ├─ LiftTable.tsx         A session as one table, planned and done
+│  ├─ SessionCard.tsx       That table with its verdict and its note
 │  ├─ GoalPace.tsx          Six goals against a line to December 31st
 │  ├─ LiftChart.tsx         Client: top sets over time, layoffs shaded
 │  ├─ ArchiveTable.tsx      The old spreadsheet, as a record not as data
-│  └─ LastStretchCalendar.tsx  Client: the planned weeks, one open day
-├─ data/                    recipes.ts, staples.ts, pantry.ts — the catalog
-│                           program.ts — the training plan, in code
+│  ├─ LastStretchCalendar.tsx  Client: the 2026 weeks, one open day
+│  ├─ GoalClimb.tsx         Client: a 2026 lift's way to its target
+│  ├─ NextBlockCalendar.tsx Client: the 2027 weeks by block, one open day
+│  ├─ NextBlockSession.tsx  A 2027 day written out: the weight, the sets, the rule
+│  ├─ NextBlockSeason.tsx   The half-year on one chart
+│  ├─ ExerciseAnim.tsx      The stick figures, and StillFigures.tsx, which stops them
+│  ├─ TrapBarSetup.tsx      The trap bar's checklist
+│  └─ Marks.tsx             The glyphs the calendars share
+├─ data/                    recipes.ts, staples.ts, pantry.ts, restaurants.ts — the catalog
+│                           program.ts, lastStretchDays.ts, nextBlock.ts — the plans, in code
+│                           exerciseAnims/ — a stick figure a lift
 └─ lib/
    ├─ csv.ts                RFC 4180 row splitting, shared by every reader.
    ├─ logFile.ts            Build-time CSV read. node:fs.
@@ -175,6 +193,17 @@ src/
    ├─ trainingFile.ts       Build-time read of the training files. node:fs.
    ├─ lastStretchFile.ts    Build-time read of the plan file. node:fs.
    ├─ lastStretch.ts        Pure: days against the log, weeks, goal dates.
+   ├─ nextBlockCalendar.ts  Pure: the same for 2027, and each lift's last sets.
+   ├─ planCompare.ts        Pure: a session against its plan, for both pages that show one.
+   ├─ planLoads.ts          Pure: the weights a planned day prints.
+   ├─ dayTraining.ts        Pure: a logged session as the pages show it.
+   ├─ foodDays.ts           Pure: the calendar's days and weeks.
+   ├─ portion.ts            How much was eaten, as a person would say it.
+   ├─ setUnits.ts           A day's sets of a lift, written one way everywhere.
+   ├─ goalTrends.ts         Pure: the 2027 goals over time.
+   ├─ cardioChallenge.ts    Pure: the pace to beat on a cardio card.
+   ├─ useDrawer.ts          A day that opens under its week.
+   ├─ useScrub.ts           One pointer and one tab stop for a whole chart.
    ├─ trendWindow.ts        Weekly averages, then the last month by day.
    ├─ nutrition.ts          All the maths. Local dates, per-logged-day averages.
    ├─ training.ts           Top sets, pace, compliance, plan comparison.

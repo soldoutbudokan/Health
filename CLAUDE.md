@@ -279,13 +279,19 @@ measured reach replaces `DUNK.reachIn`, which is an estimate.
 - `BC_ENDS` and the BC row in `data/breaks.csv` move together.
 - `LOADS` has one entry a lift: start, basis, rule. When a trial finds a real number,
   change the start. A guess is marked `guess`.
+- A deload card prints one weight the plates or pins can make, from `deloadOf()` and
+  the lift's `kit`, and those sets don't count as its last ones the week after.
 - A new lift needs a stick figure under its `LoadId` in `src/data/exerciseAnims/`,
   every limb the same length in each frame.
 - A day fills when any session is logged on it, and a passed empty day fades. It is
   never a red miss.
-- The day tiles are `<details>` so the snapshot keeps them. No second week diagram.
+- The tiles in "The week" are `<details>` so the snapshot keeps them. No second week
+  diagram.
 - The header has three boxes, resting heart rate, the dunk and the incline press
-  bests, sharing the full width.
+  bests, sharing the full width, then the season on one chart. `blockSeason()` draws
+  that from the plan's dates, so it needs no edit.
+- An opened day leads with the weight to load, and the press comes first on its own
+  line of three tools. A folded block says its `gist` until it starts, then its count.
 
 **Not built.** The new sessions have no `program.ts` entries. The leg press,
 pushdown, reverse curl, wrist curl and dumbbell press starts are guesses.
@@ -324,16 +330,23 @@ Longer reasoning goes in `docs/training-plan.md`.
 - **One selected day, two columns**: food left, training right, both showing only
   what was logged that day. An empty day is empty. Only `/last-stretch` and
   `/next-block` schedule; never put a planned session anywhere else.
-- Standing elements: the on-target tiles on the left; the week strip, the 2027 goals
-  chart and then the food's history (calendar, trend charts, bodyweight) on the right.
-  On a phone `order-*` classes keep the calendar above the meals, the charts below
-  them and training last.
+- The dark board across the top is the selected day, with the week strip. Under it are
+  the tiles, the meals and the trend charts on the left, and the 2027 goals, the
+  calendar and bodyweight on the right. On a phone the calendar stays above the meals,
+  the charts and bodyweight below them, then training, then the goals.
+- The calendar prints each week's two averages after its Sunday, underlined green or
+  red, and folds everything older than eight weeks.
 - The trend charts draw 30 to 36 days a bar each and weekly averages before that
-  (`recentByDay()`), averaged as the calendar averages a week.
-- A finished phase on `/last-stretch` starts folded, and so does "How it goes up" on
-  `/next-block`.
+  (`recentByDay()`), averaged as the calendar averages a week. They share one card and
+  one line across all four, so a drag reads the same day in every row (`useScrub()`).
+- A logged session is compared with its plan in one place, `planCompare.ts`, for Today
+  and `/last-stretch` alike, and shows as one table: planned, then done.
+- A finished phase on `/last-stretch` starts folded to a mark a day, and so does
+  everything under "Reference" on `/next-block`. A day on either opens under its own
+  week (`useDrawer()`).
 - The goals chart (`goalTrends()`) shows resting heart rate, each week's longest run,
-  the incline press by tool and the approach jump. It is computed on the server so
+  the incline press by tool and the approach jump, plotted from a goal's second
+  reading and printed as a line of text before that. It is computed on the server so
   the plan's data stays out of the dashboard's bundle. `/training` still charts the
   2026 lifts.
 - Bodyweight draws the 7-day average, with each morning as a faint dot and 175–178
@@ -346,8 +359,9 @@ Longer reasoning goes in `docs/training-plan.md`.
 - **Dates are local, never UTC.** Use `toDateKey()`, not `toISOString()`.
 - The nav shows Today, Next Block (2027) and Last Stretch (2026). History, Foods,
   Training and Program build but aren't linked; leave them out of the nav.
-- The skin is Iron everywhere but `/next-block`, which wears `.arena`. A restyle
-  changes surfaces and type, never content or what a colour means.
+- The skin is Iron (`src/app/iron.css`) everywhere but `/next-block`, which wears
+  `.arena` (`arena.css`). A restyle changes surfaces and type, never content or what a
+  colour means. No text under 12px, and text from the data prints through `typeset()`.
 - No sports puns on `/next-block`.
 
 **Tried and removed. Don't bring back unasked:** a calories-burned estimate, a
@@ -372,8 +386,8 @@ npm run build          # writes out/; also lints
 - `docs/spreadsheet/*.csv` are derived from `docs/irl-cdtw.xlsx`. Regenerate them,
   don't hand-edit.
 - `npm run snapshot` folds the site into one offline file, `snapshot.html`
-  (gitignored). Every deploy uploads one too, for when Pages is down. It strips the
-  JavaScript and recomputes nothing; keep it that way.
+  (gitignored). Every deploy uploads one too, for when Pages is down. It carries the
+  fonts, strips the JavaScript and recomputes nothing; keep it that way.
 - If the build passed and the Pages publish timed out, re-run the workflow. Raising
   the timeout in `deploy.yml` does nothing: the action caps it at ten minutes.
 

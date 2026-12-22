@@ -142,9 +142,11 @@ export function FoodCharts({
     { key: "sodium", name: "Sodium", unit: "mg", color: "var(--text-muted)" },
   ];
 
+  // A day with no food says so once, by its name, and not on every row.
   const reading = (p: TrendPoint, unit: string) =>
-    p.logged ? `${p.partial ? "at least " : ""}${count(p.value)} ${unit}` : "not logged";
+    p.logged ? `${p.partial ? "at least " : ""}${count(p.value)} ${unit}` : here.logged ? "not recorded" : "";
   const when = here.end ? `${dateRange(here.date, here.end)}, averaged` : formatDay(here.date, builtOn);
+  const also = [!here.logged && "nothing logged", away?.label].filter(Boolean).join(", ");
 
   return (
     <section className="card fc">
@@ -152,14 +154,16 @@ export function FoodCharts({
         <h2>Day by day</h2>
         <p className="tnum" data-live={live ? "" : undefined}>
           {when}
-          {away && <span>, {away.label}</span>}
+          {also && <span>, {also}</span>}
         </p>
       </header>
 
       <div className="fc-plots">
         {weekly > 0 && weekly < points.length && (
           <p className="fc-parts" aria-hidden="true">
-            <span>Weekly averages</span>
+            <span>
+              Weekly<i> averages</i>
+            </span>
             <span style={{ left: `${slots[weekly].x}%` }}>By day</span>
           </p>
         )}
@@ -181,9 +185,12 @@ export function FoodCharts({
           {...bind}
           className="fc-scrub"
           aria-label="The food’s history. The arrow keys move a day at a time."
-          aria-valuetext={`${when}${away ? `, ${away.label}` : ""}: ${rows
-            .map((r) => `${r.name.toLowerCase()} ${reading(series[r.key][at], r.unit)}`)
-            .join(", ")}`}
+          aria-valuetext={
+            [when, also].filter(Boolean).join(", ") +
+            (here.logged
+              ? `: ${rows.map((r) => `${r.name.toLowerCase()} ${reading(series[r.key][at], r.unit)}`).join(", ")}`
+              : "")
+          }
         />
 
         <p className="fc-dates" aria-hidden="true">

@@ -269,6 +269,8 @@ const TRAP_BAR_RAMPS: Record<number, [weight: number, reps: number][]> = {
   // The capped set from December 14, 2026: one warmup, then 240. No stretch row
   // reads it, since the trial days are `full-body`; `/next-block` does.
   240: [[150, 5]],
+  // 240 on a deload, by `deloadOf()`.
+  200: [[150, 5]],
 };
 
 /**
