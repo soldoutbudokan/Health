@@ -501,6 +501,16 @@ main:has(> .iron) {
   .halves > div > .grows:has(> .cal) {
     flex-grow: 1;
   }
+  /* So does a session alone in its column, on /training. Its note takes the slack. */
+  .halves > div > .sheet:only-child {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+  .halves > div > .sheet:only-child > footer {
+    flex: 1 0 auto;
+    align-content: start;
+  }
 }
 
 .card.tiles {
