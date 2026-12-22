@@ -22,7 +22,8 @@ export function GoalClimb({ g, today }: { g: GoalTrack; today: string }) {
   const { steps } = g;
   const from = steps[0].date;
   const span = Math.max(1, dayNumber(today) - dayNumber(from));
-  const x = (date: string) => ((dayNumber(date) - dayNumber(from)) / span) * 100;
+  // Room at the left for half the first dot, so it starts on the column's edge.
+  const x = (date: string) => 1.6 + ((dayNumber(date) - dayNumber(from)) / span) * 98.4;
   const { at, live, bind } = useScrub(
     steps.map((s) => x(s.date) / 100),
     steps.length - 1,
@@ -32,7 +33,7 @@ export function GoalClimb({ g, today }: { g: GoalTrack; today: string }) {
   const hi = Math.max(g.target, steps[steps.length - 1].value);
   const y = (v: number) => H - 5 - ((v - lo) / (hi - lo || 1)) * (H - 12);
   const line = steps
-    .map((s, i) => (i === 0 ? `M0,${y(s.value)}` : `H${x(s.date).toFixed(2)}V${y(s.value).toFixed(2)}`))
+    .map((s, i) => (i === 0 ? `M${x(s.date)},${y(s.value)}` : `H${x(s.date).toFixed(2)}V${y(s.value).toFixed(2)}`))
     .join("");
   const unit = g.reps === undefined ? "reps" : `lb × ${g.reps}`;
   const hit = g.hitOn !== undefined;

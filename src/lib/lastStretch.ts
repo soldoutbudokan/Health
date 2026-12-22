@@ -219,6 +219,8 @@ export interface RampStep {
 export interface DayView {
   plan: PlanDay;
   status: DayStatus;
+  /** The tile's headline where the day has its own, "Ride 45", in place of the session's name. */
+  big?: string;
   /**
    * What the cell shows under the session name, one entry per line:
    * "270 / 185" (trap bar, squat — top sets only; the back-offs are in the
@@ -387,9 +389,9 @@ export function lastPerformed(
 }
 
 function summaryOf(plan: PlanDay): string[] {
-  // A day written out in `lastStretchDays.ts` names its own two lines.
+  // A day written out in `lastStretchDays.ts` names its own lines.
   const written = DAY_PLANS[plan.date];
-  if (written) return written.summary;
+  if (written) return written.summary ?? [];
   const lines: string[] = [];
   if (plan.trapBar !== undefined) {
     const trap = plan.trapBarReps !== undefined ? `${plan.trapBar} × ${plan.trapBarReps}` : `${plan.trapBar}`;
@@ -465,14 +467,14 @@ export function dayView(
   // A session with no program entry lists what `lastStretchDays.ts` wrote out for it.
   const written = DAY_PLANS[plan.date];
   if (!program && written) {
-    for (const item of written.items) {
+    for (const item of written.items ?? []) {
       lifts.push({ exercise: item.name, prescription: item.how ?? "", planned: item.dose });
     }
   }
 
   const logged = onDay.map((session) => daySession(session, sets, plan));
 
-  return { plan, status, summary: summaryOf(plan), lifts, logged, lead: lead?.type };
+  return { plan, status, big: written?.big, summary: summaryOf(plan), lifts, logged, lead: lead?.type };
 }
 
 /* --------------------------------------------------------------- weeks */
@@ -618,14 +620,21 @@ export function goalTracks(
     });
 }
 
-/** Planned sessions that have passed, and how many were done. An optional one isn't counted. */
-export function tally(views: DayView[], today: string): { done: number; due: number } {
+/**
+ * Planned sessions that have passed, how many were done, and how many days went
+ * to something else. An optional one counts only when it was done, so a phase's
+ * figures add up to the marks beside them.
+ */
+export function tally(views: DayView[], today: string): { done: number; other: number; due: number } {
   let done = 0;
+  let other = 0;
   let due = 0;
   for (const v of views) {
-    if (v.plan.slot === "rest" || v.plan.optional || v.plan.date >= today) continue;
+    if (v.plan.slot === "rest" || v.plan.date >= today) continue;
+    if (v.status === "swapped") other++;
+    if (v.plan.optional && v.status !== "done") continue;
     due++;
     if (v.status === "done") done++;
   }
-  return { done, due };
+  return { done, other, due };
 }

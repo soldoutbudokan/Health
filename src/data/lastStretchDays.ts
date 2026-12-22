@@ -5,8 +5,9 @@
  * those days empty on the page: the whole session sat in one small note.
  *
  * `data/last-stretch.csv` still schedules; this spells out the rows it can't
- * hold in columns. `summary` is the cell's two lines and `items` the card's
- * list, in the order done. Change a day here in the same commit as its row.
+ * hold in columns. `big` heads the tile, `summary` is the lines under it and
+ * `items` the card's list, in the order done. Change a day here in the same
+ * commit as its row.
  *
  * The rides were redrawn the same day. The owner offered any amount on the
  * bike in BC and asked whether the plan was the best use of it; it wasn't,
@@ -24,9 +25,12 @@ export interface DayItem {
 }
 
 export interface DayPlan {
-  /** The calendar cell's lines, a few characters each. */
-  summary: string[];
-  items: DayItem[];
+  /** The tile's headline, where "Cardio" seven days running says less: "Ride 45". */
+  big?: string;
+  /** The lines under it, a few characters each. */
+  summary?: string[];
+  /** Blank on a day off that only has a word for its tile. */
+  items?: DayItem[];
 }
 
 const EASY = "Easy enough to talk in full sentences. Sit tall with the bars high.";
@@ -63,13 +67,16 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       trapBar("240 × 5"),
     ],
   },
-  "2026-12-25": { summary: ["ride 30"], items: [ride(30, `${EASY} Note the level, distance and time: this ride sets the pace to beat.`)] },
+  "2026-12-22": { big: "Walk 30" },
+  "2026-12-24": { big: "Flight", summary: ["to BC"] },
+  "2026-12-25": { big: "Ride 30", items: [ride(30, `${EASY} Note the level, distance and time: this ride sets the pace to beat.`)] },
   "2026-12-26": {
-    summary: ["home", "ride 45"],
+    big: "Ride 45",
+    summary: ["pushups"],
     items: [hops, calves, pushups, rows, curls, ride(45, "The Dec 25 level, about 1% faster, if you can still talk. A few hours later if the day allows. Saddle set so the knee keeps a little bend at the bottom.")],
   },
-  "2026-12-27": { summary: ["long 60"], items: [ride(60, `${EASY} Hold yesterday's pace for the hour.`, "Bike, long ride")] },
-  "2026-12-28": { summary: ["ride 40"], items: [ride(40, "Easy, with no pace to beat. Tomorrow is the gym day.")] },
+  "2026-12-27": { big: "Long 60", items: [ride(60, `${EASY} Hold yesterday's pace for the hour.`, "Bike, long ride")] },
+  "2026-12-28": { big: "Ride 40", items: [ride(40, "Easy, with no pace to beat. Tomorrow is the gym day.")] },
   "2026-12-29": {
     summary: ["gym", "bar 240"],
     items: [
@@ -83,9 +90,10 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       { ...trapBar("240 × 5"), how: "Or the nearest load under 240 this gym can make. Last, no belt, one easy set. It stays out if the back isn't quiet." },
     ],
   },
-  "2026-12-30": { summary: ["ride 30"], items: [ride(30, "Very easy, the day after the heavy day. A walk instead if the back or legs ask.")] },
+  "2026-12-30": { big: "Ride 30", items: [ride(30, "Very easy, the day after the heavy day. A walk instead if the back or legs ask.")] },
   "2026-12-31": {
-    summary: ["home", "4×3 hard"],
+    big: "Hard 4 × 3",
+    summary: ["pushups"],
     items: [
       calves,
       pushups,
@@ -98,9 +106,10 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       },
     ],
   },
-  "2027-01-01": { summary: ["ride 45"], items: [ride(45, "About 1% faster than Dec 26 at the same level, if you can still talk. Or basketball in its place if there is a game.")] },
+  "2027-01-01": { big: "Ride 45", items: [ride(45, "About 1% faster than Dec 26 at the same level, if you can still talk. Or basketball in its place if there is a game.")] },
   "2027-01-02": {
-    summary: ["home", "2×10"],
+    big: "Hard 2 × 10",
+    summary: ["pushups"],
     items: [
       hops,
       calves,
@@ -114,5 +123,5 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       },
     ],
   },
-  "2027-01-03": { summary: ["long 75"], items: [ride(75, `${EASY} Hold Dec 27's pace for the extra 15 minutes.`, "Bike, long ride")] },
+  "2027-01-03": { big: "Long 75", items: [ride(75, `${EASY} Hold Dec 27's pace for the extra 15 minutes.`, "Bike, long ride")] },
 };

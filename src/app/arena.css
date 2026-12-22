@@ -947,6 +947,16 @@ details[open] > summary .nb-caret {
   outline: 3px solid var(--arena-ink);
   outline-offset: 1px;
 }
+/* The keyboard's ring goes round the open tile's own. */
+.nb-tile[aria-expanded="true"]:focus-visible {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    0 0 0 1px var(--arena-court),
+    0 0 0 4px var(--arena-ink);
+  outline: 2px solid var(--series-protein);
+  outline-offset: 5px;
+}
 @media (max-width: 379.98px) {
   .nb-jumps {
     gap: 1.125rem;
