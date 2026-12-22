@@ -177,6 +177,7 @@ export function FoodCharts({
             bands={bands}
             at={averaged ? undefined : at}
             live={live}
+            figures={every && points.length <= 14}
             value={reading(r.key, r.unit)}
           />
         ))}
@@ -249,6 +250,7 @@ function Row({
   bands,
   at,
   live,
+  figures,
   value,
 }: {
   name: string;
@@ -265,6 +267,8 @@ function Row({
   /** The slot the line stands on, if it's drawn, and whether something is moving it. */
   at?: number;
   live: boolean;
+  /** Every bar's number under it, where there are few enough. */
+  figures: boolean;
   value: string;
 }) {
   // Runs of slots with the same goal, each its own flat piece of the line.
@@ -376,6 +380,15 @@ function Row({
           </span>
         )}
       </div>
+      {figures && (
+        <p className="fc-figures tnum" data-many={points.length > 7 ? "" : undefined} aria-hidden="true">
+          {points.map((p, i) => (
+            <span key={p.date} style={{ left: `${slots[i].x + slots[i].w / 2}%` }}>
+              {p.logged ? count(p.value) : "–"}
+            </span>
+          ))}
+        </p>
+      )}
     </div>
   );
 }

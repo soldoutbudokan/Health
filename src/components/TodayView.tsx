@@ -8,6 +8,7 @@ import { formatFullDay } from "@/lib/labels";
 import { bodyweightSeries, weeklyAverage, type PlanMarks } from "@/lib/training";
 import type { DaySession } from "@/lib/dayTraining";
 import type { GoalTrend } from "@/lib/goalTrends";
+import { TO_TODAY } from "@/components/Nav";
 import { BodyweightChart } from "@/components/BodyweightChart";
 import { Dashboard } from "@/components/Dashboard";
 import { DayBar } from "@/components/DayBar";
@@ -91,10 +92,15 @@ export function TodayView({
       const day = location.hash.slice(1);
       if (/^\d{4}-\d\d-\d\d$/.test(day) && day <= last) setDate(day);
     };
+    const back = () => setDate(opening);
     read();
     window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
-  }, [last]);
+    window.addEventListener(TO_TODAY, back);
+    return () => {
+      window.removeEventListener("hashchange", read);
+      window.removeEventListener(TO_TODAY, back);
+    };
+  }, [last, opening]);
   const arrived = useRef(false);
   useEffect(() => {
     if (arrived.current) history.replaceState(null, "", date === opening ? location.pathname : `#${date}`);

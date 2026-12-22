@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Goals, LogEntry, Macros } from "@/lib/types";
 import {
   entriesForDate,
@@ -12,7 +13,8 @@ import {
   type TargetStatus,
 } from "@/lib/nutrition";
 import { breakAt } from "@/lib/foodDays";
-import { TARGETS, TargetMark } from "@/components/DayStrip";
+import { TargetMark } from "@/components/DayStrip";
+import { STATUS } from "@/components/TargetCalendar";
 import type { TrendBreak } from "@/lib/trendWindow";
 import { Caret } from "@/components/Marks";
 
@@ -20,7 +22,8 @@ import { Caret } from "@/components/Marks";
  * Every day's totals, a month to a fold. The fold's own line is that month's
  * daily average, in the same columns as the days under it, so the months read
  * down like a table of their own. It was one long scrolling box until December
- * 22, 2026.
+ * 22, 2026. The heads stay in view down the page, each day carries the calories
+ * it was held to, and a row opens its day on Today.
  */
 
 const kcal = (n: number) => round(n).toLocaleString("en-US");
@@ -30,6 +33,8 @@ interface Day {
   sum: Macros;
   fiber: MicroTotal;
   sodium: MicroTotal;
+  /** What the calories were held to that day. */
+  goal: number;
   status?: TargetStatus;
   away: boolean;
 }
@@ -64,6 +69,7 @@ export function MonthLog({
       sum,
       fiber: m.fiber,
       sodium: m.sodium,
+      goal: goalsOn(goals, date).calories,
       status: date < builtOn ? targetStatus({ calories: sum.calories, protein: sum.protein }, goalsOn(goals, date)) : undefined,
       away: breakAt(breaks, date) !== undefined,
     };
@@ -75,23 +81,21 @@ export function MonthLog({
     <section className="card ml">
       <header>
         <h2>By month</h2>
-        <p>A month&rsquo;s line is its daily average. Open it for the days.</p>
+        <p>The whole log. A month&rsquo;s line is its daily average.</p>
       </header>
       <p className="ml-line ml-heads" aria-hidden="true">
         <span />
         <span>kcal</span>
+        <span />
         <span className="ml-swap">
-          <span>Protein</span>
+          <span>Protein, g</span>
           <span>Prot.</span>
         </span>
-        <span>Carbs</span>
-        <span>Fat</span>
-        <span>Fiber</span>
-        <span>Sodium</span>
-        <span className="ml-swap">
-          <span>Targets</span>
-          <span>Both met</span>
-        </span>
+        <span>Carbs, g</span>
+        <span>Fat, g</span>
+        <span>Fiber, g</span>
+        <span>Sodium, mg</span>
+        <span>Targets</span>
       </p>
       {[...months].map(([key, days], i) => {
         const done = days.filter((d) => d.status);
@@ -107,14 +111,21 @@ export function MonthLog({
           return `${on.some((m) => m.recordedRows < m.totalRows) ? "≥\u202f" : ""}${kcal(v)}`;
         };
         const both = done.filter((d) => d.status === "both").length;
-        const name = parseDateKey(`${key}-01`).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+        const name = (month: "long" | "short") => parseDateKey(`${key}-01`).toLocaleDateString("en-US", { month });
+        const newer = [...months.keys()][i - 1];
         return (
           <details key={key} className="fold ml-month" open={i === 0}>
             <summary className="ml-line tnum">
               <h3>
-                {name.replace(/ (\d+)$/, "")} <small>{key.slice(0, 4)}</small>
+                <span className="ml-swap">
+                  <span>{name("long")}</span>
+                  <span aria-hidden="true">{name("short")}</span>
+                </span>{" "}
+                {/* The year where it changes, going back. */}
+                {newer?.slice(0, 4) !== key.slice(0, 4) && <small>{key.slice(0, 4)}</small>}
               </h3>
               <span>{n > 0 && kcal(avg.calories)}</span>
+              <span />
               <span>{n > 0 && round(avg.protein)}</span>
               <span>{n > 0 && round(avg.carbs)}</span>
               <span>{n > 0 && round(avg.fat)}</span>
@@ -133,6 +144,7 @@ export function MonthLog({
                 <tr>
                   <th scope="col">Day</th>
                   <th scope="col">Calories</th>
+                  <th scope="col">Calorie target</th>
                   <th scope="col">Protein, g</th>
                   <th scope="col">Carbs, g</th>
                   <th scope="col">Fat, g</th>
@@ -145,17 +157,20 @@ export function MonthLog({
                 {days.map((d) => (
                   <tr key={d.date} className="ml-line" data-week={parseDateKey(d.date).getDay() === 0 ? "" : undefined}>
                     <th scope="row">
-                      <span>{parseDateKey(d.date).toLocaleDateString("en-US", { weekday: "short" })}</span>{" "}
-                      {Number(d.date.slice(8))}
+                      <Link href={`/#${d.date}`} prefetch={false}>
+                        <span>{parseDateKey(d.date).toLocaleDateString("en-US", { weekday: "short" })}</span>{" "}
+                        {Number(d.date.slice(8))}
+                      </Link>
                     </th>
                     <td>{kcal(d.sum.calories)}</td>
+                    <td>of {kcal(d.goal)}</td>
                     <td className="prot">{round(d.sum.protein)}</td>
                     <td>{round(d.sum.carbs)}</td>
                     <td>{round(d.sum.fat)}</td>
                     <td>{micro(d.fiber)}</td>
                     <td>{micro(d.sodium)}</td>
                     <td>
-                      <span>{d.status ? TARGETS[d.status] : "Still going"}</span>
+                      <span>{d.status ? STATUS[d.status] : "Still going"}</span>
                       <TargetMark state={d.status ?? "open"} away={d.away} />
                     </td>
                   </tr>

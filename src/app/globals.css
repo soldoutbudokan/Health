@@ -319,9 +319,13 @@ body {
   font-size: 0.75rem;
   font-weight: 500;
 }
-.nav-tab:hover,
 .nav-tab[aria-current="page"] {
   color: var(--nav-on-bg);
+}
+@media (hover: hover) {
+  .nav-tab:hover {
+    color: var(--nav-on-bg);
+  }
 }
 .nav-tab[aria-current="page"]::after {
   content: "";
@@ -340,8 +344,10 @@ body {
   /* Its icon lines up with the page's right edge. */
   margin-right: -0.8125rem;
 }
-.nav-theme:hover {
-  color: var(--nav-on-bg);
+@media (hover: hover) {
+  .nav-theme:hover {
+    color: var(--nav-on-bg);
+  }
 }
 /* Both icons are on the page and the theme picks one, so the first paint is right. */
 .nav-theme .sun {

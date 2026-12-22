@@ -209,8 +209,10 @@ details[open] > summary .nb-caret {
   text-decoration-thickness: 2px;
   text-underline-offset: 0.3em;
 }
-.nb-jumps a:hover {
-  color: var(--arena-orange-bright);
+@media (hover: hover) {
+  .nb-jumps a:hover {
+    color: var(--arena-orange-bright);
+  }
 }
 /* The owner's three boxes: where a number stands in orange, where it is going in white. */
 .nb-stats {
@@ -409,8 +411,10 @@ details[open] > summary .nb-caret {
   white-space: nowrap;
   transition: background-color 0.12s;
 }
-.nb-season-blocks a:hover > span {
-  background: #3b4e75;
+@media (hover: hover) {
+  .nb-season-blocks a:hover > span {
+    background: #3b4e75;
+  }
 }
 .nb-season-blocks a[data-now] > span {
   background: var(--arena-orange-bright);
@@ -489,11 +493,15 @@ details[open] > summary .nb-caret {
   opacity: 0;
   pointer-events: none;
 }
-.nb-run:hover > span {
-  background: var(--arena-orange-bright);
+@media (hover: hover) {
+  .nb-run:hover > span {
+    background: var(--arena-orange-bright);
+  }
 }
-.nb-run:hover em {
-  opacity: 1;
+@media (hover: hover) {
+  .nb-run:hover em {
+    opacity: 1;
+  }
 }
 .nb-run:nth-last-child(-n + 3) em {
   left: auto;
@@ -888,12 +896,16 @@ details[open] > summary .nb-caret {
 .nb-tile[data-hue="off"] {
   color: var(--arena-ink-2);
 }
-.nb-tile:hover {
-  outline: 2px solid color-mix(in srgb, var(--arena-ink) 45%, transparent);
-  outline-offset: 1px;
+@media (hover: hover) {
+  .nb-tile:hover {
+    outline: 2px solid color-mix(in srgb, var(--arena-ink) 45%, transparent);
+    outline-offset: 1px;
+  }
 }
-.nb-tile[data-hue="off"]:hover {
-  background: color-mix(in srgb, var(--arena-ink) 8%, transparent);
+@media (hover: hover) {
+  .nb-tile[data-hue="off"]:hover {
+    background: color-mix(in srgb, var(--arena-ink) 8%, transparent);
+  }
 }
 .nb-tile[data-today] .nb-tile-date {
   border-radius: 0.1875rem;
@@ -1059,8 +1071,10 @@ details[open] > summary .nb-caret {
   height: 3.25rem;
   cursor: pointer;
 }
-.nb-close:hover {
-  background: color-mix(in srgb, currentColor 14%, transparent);
+@media (hover: hover) {
+  .nb-close:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
 }
 .nb-card-body {
   padding: 0 1rem 1.25rem;
@@ -1089,8 +1103,10 @@ details[open] > summary .nb-caret {
 .nb-links li + li a {
   padding-left: 0.75rem;
 }
-.nb-links a:hover {
-  background: var(--arena-panel-2);
+@media (hover: hover) {
+  .nb-links a:hover {
+    background: var(--arena-panel-2);
+  }
 }
 .nb-links b {
   font-family: var(--arena-face);
@@ -1707,8 +1723,10 @@ details[open] > summary .nb-caret {
   align-items: baseline;
   padding: 0.75rem 2.75rem 0.8125rem 1rem;
 }
-.nb-goals summary:hover {
-  background: color-mix(in srgb, var(--arena-on-navy) 6%, transparent);
+@media (hover: hover) {
+  .nb-goals summary:hover {
+    background: color-mix(in srgb, var(--arena-on-navy) 6%, transparent);
+  }
 }
 .nb-goals h3 {
   font-size: 1.125rem;
@@ -1972,8 +1990,10 @@ details[open] > summary .nb-caret {
 .nb-fold > summary:focus-visible {
   outline-offset: -4px;
 }
-.nb-fold > summary:hover {
-  background: var(--arena-panel-2);
+@media (hover: hover) {
+  .nb-fold > summary:hover {
+    background: var(--arena-panel-2);
+  }
 }
 .nb-fold-body {
   padding: 0.25rem 1rem 1.75rem;

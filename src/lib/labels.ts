@@ -22,6 +22,22 @@ export function formatDay(key: string, today: string): string {
   });
 }
 
+/** Curled quotes, a double prime for inches, and one kind of dash between words. */
+const curl = (text: string): string => {
+  let open = false;
+  return text
+    .replace(/"/g, (_, i: number) => {
+      const before = text[i - 1] ?? " ";
+      // A quote on a number closes one that is open, and is inches if none is.
+      if (!open && /\d/.test(before)) return "\u2033";
+      open = !open && /[\s([–—/,]/.test(before);
+      return open ? "\u201c" : "\u201d";
+    })
+    .replace(/(^|[\s([–—/])'(?=\S)(?!n\b)/g, "$1\u2018")
+    .replace(/'/g, "\u2019")
+    .replace(/ (?:—|--) /g, " \u2013 ");
+};
+
 /**
  * A log line as it should be set: an en dash in a range ("700–1150 kcal"), sets
  * and reps as "2 × 5" however they were typed, "lb" for "lbs", and a set, a
@@ -30,7 +46,7 @@ export function formatDay(key: string, today: string): string {
  * only; the file keeps what was typed.
  */
 export const typeset = (text: string): string =>
-  text
+  curl(text)
     .replace(/(?<![\d-])(\d[\d,.]*)-(\d[\d,.]*)(?![\d-])/g, "$1–$2")
     .replace(/(\d)–(?=\d)/g, "$1–\u2060")
     .replace(/\b([A-Z])-(?=[A-Z])/g, "$1-\u2060")

@@ -12,7 +12,7 @@ import {
   round,
   targetStatus,
 } from "@/lib/nutrition";
-import { dayTotals } from "@/lib/foodDays";
+import { breakAt, dayTotals } from "@/lib/foodDays";
 import { formatFullDay } from "@/lib/labels";
 import { download, toAppleHealthXML, toMarkdown } from "@/lib/export";
 import type { TrendBreak } from "@/lib/trendWindow";
@@ -67,10 +67,13 @@ export function History({ entries, goals, builtOn, breaks }: Props) {
       protein: mean((t) => t.protein),
       // The average's target is the mean of the logged days' own goals.
       goal: goalsOver(goals, days.map(([d]) => d)).calories,
+      // At home is what Today's own share counts.
+      home: days.filter(([d]) => !breakAt(breaks, d)).length,
+      bothHome: days.filter(([d, t]) => !breakAt(breaks, d) && targetStatus(t, goalsOn(goals, d)) === "both").length,
       fed: days.filter(([, t]) => t.protein >= goals.proteinMin).length,
       both: days.filter(([d, t]) => targetStatus(t, goalsOn(goals, d)) === "both").length,
     };
-  }, [totals, from, to, goals]);
+  }, [totals, from, to, goals, breaks]);
 
   if (!first || stats.n === 0) {
     return (
@@ -86,6 +89,7 @@ export function History({ entries, goals, builtOn, breaks }: Props) {
   }
 
   const { n, span } = stats;
+  const past = round(stats.calories) - round(stats.goal);
   const share = (k: number) => `${Math.round((k / n) * 100)}%`;
   const since = parseDateKey(first).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   const chart = { entries, goals, builtOn, breaks, from, to };
@@ -111,7 +115,11 @@ export function History({ entries, goals, builtOn, breaks }: Props) {
           </p>
 
           <dl className="figs tnum">
-            <Figure name="Calories a day" value={round(stats.calories).toLocaleString("en-US")} under={`Target ${round(stats.goal).toLocaleString("en-US")}`} />
+            <Figure
+              name="Calories a day"
+              value={round(stats.calories).toLocaleString("en-US")}
+              under={past === 0 ? "On target" : `${Math.abs(past).toLocaleString("en-US")} ${past > 0 ? "over" : "under"} target`}
+            />
             <Figure
               name="Protein a day"
               value={`${round(stats.protein)}`}
@@ -119,7 +127,11 @@ export function History({ entries, goals, builtOn, breaks }: Props) {
               under={`Target ${goals.proteinMin}–${goals.proteinMax} g`}
             />
             <Figure name="Protein met" value={share(stats.fed)} under={`${stats.fed} of ${n} days`} />
-            <Figure name="Both targets met" value={share(stats.both)} under={`${stats.both} of ${n} days`} />
+            <Figure
+              name="Days on target"
+              value={share(stats.both)}
+              under={`${stats.both} of ${n}${stats.home > 0 && stats.home < n ? `, ${Math.round((stats.bothHome / stats.home) * 100)}% at home` : " days"}`}
+            />
           </dl>
 
           <DayStrip totals={totals} goals={goals} breaks={breaks} builtOn={builtOn} first={first} from={from} />

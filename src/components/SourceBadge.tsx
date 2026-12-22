@@ -3,9 +3,9 @@ import type { FoodSource } from "@/lib/types";
 const LABELS: Record<FoodSource, { text: string; title: string }> = {
   recipe: { text: "recipe", title: "From your Recipes repo" },
   packaged: { text: "label", title: "From a manufacturer's nutrition panel" },
-  staple: { text: "staple", title: "Standard reference values for a common food" },
+  staple: { text: "standard", title: "Standard reference values for a common food" },
   usda: { text: "USDA", title: "USDA FoodData Central" },
-  off: { text: "OFF", title: "Open Food Facts (crowd-sourced label data)" },
+  off: { text: "Open Food Facts", title: "Open Food Facts (crowd-sourced label data)" },
   claude: { text: "looked up", title: "Looked up by Claude from web sources" },
   custom: { text: "by hand", title: "Entered by hand rather than from a label or a recipe" },
 };

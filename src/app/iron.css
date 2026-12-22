@@ -123,8 +123,10 @@ main:has(> .iron) {
   color: var(--text-primary);
   font-weight: 500;
 }
-.daybtn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--surface-2) 82%, var(--text-primary));
+@media (hover: hover) {
+  .daybtn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--surface-2) 82%, var(--text-primary));
+  }
 }
 .daybtn:disabled {
   opacity: 0.35;
@@ -689,8 +691,10 @@ main:has(> .iron) {
   right: 0.5rem;
   color: var(--text-muted);
 }
-.meals summary:hover {
-  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+@media (hover: hover) {
+  .meals summary:hover {
+    background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+  }
 }
 .meal-more {
   display: grid;
@@ -1109,9 +1113,11 @@ main:has(> .iron) {
   padding-bottom: 0;
   color: var(--text-muted);
 }
-button.cal-cell:hover {
-  outline: 2px solid color-mix(in srgb, var(--text-primary) 45%, transparent);
-  outline-offset: 0;
+@media (hover: hover) {
+  button.cal-cell:hover {
+    outline: 2px solid color-mix(in srgb, var(--text-primary) 45%, transparent);
+    outline-offset: 0;
+  }
 }
 .cal-cell[aria-pressed="true"] {
   box-shadow:
@@ -1402,6 +1408,25 @@ button.cal-cell:hover {
 }
 .fc-plot svg {
   overflow: visible;
+}
+/* A short window has room for its numbers, in a row under the bars. */
+.fc-row > .fc-figures {
+  display: block;
+  height: 1.25rem;
+  padding: 0;
+  margin-right: var(--gutter);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+.fc-row > .fc-figures span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+@media (max-width: 639px) {
+  .fc-row > .fc-figures[data-many] {
+    display: none;
+  }
 }
 .fc-base {
   stroke: var(--baseline);
@@ -2040,9 +2065,11 @@ button.cal-cell:hover {
   background: var(--status-good);
   color: #0b0b0b;
 }
-.ls-tile:hover {
-  outline: 2px solid color-mix(in srgb, var(--text-primary) 45%, transparent);
-  outline-offset: 1px;
+@media (hover: hover) {
+  .ls-tile:hover {
+    outline: 2px solid color-mix(in srgb, var(--text-primary) 45%, transparent);
+    outline-offset: 1px;
+  }
 }
 .ls-tile[data-today] .ls-tile-date {
   border-radius: 2px;
@@ -2106,8 +2133,10 @@ button.cal-cell:hover {
   border-radius: 3px;
   color: var(--text-primary);
 }
-.ls-close:hover {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .ls-close:hover {
+    background: var(--surface-2);
+  }
 }
 .ls-day h3 {
   margin-top: 0.25rem;
@@ -2576,8 +2605,10 @@ button.cal-cell:hover {
   border-left: 1px solid;
   border-color: var(--board);
 }
-.seg button:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .seg button:hover {
+    color: var(--text-primary);
+  }
 }
 .seg button[aria-pressed="true"] {
   background: var(--text-primary);
@@ -2626,27 +2657,45 @@ button.cal-cell:hover {
   }
 }
 
-/* A day against its two targets: calories on the left, protein on the right. */
+/* A day against its two targets, drawn as the calendar's squares are: the
+   colour, and under it a dash for the calories and one for the protein. */
 .tm {
-  --tone: var(--text-muted);
+  --fill: transparent;
+  --ink: #0b0b0b;
+  --cal: transparent;
+  --prot: transparent;
   display: block;
   border-radius: 2px;
+  background:
+    linear-gradient(var(--cal), var(--cal)) 25% calc(100% - 0.1875rem) / 28% 2px no-repeat,
+    linear-gradient(var(--prot), var(--prot)) 75% calc(100% - 0.1875rem) / 28% 2px no-repeat,
+    var(--fill);
+}
+.tm:is([data-state="both"], [data-state="protein"], [data-state="calories"], [data-state="neither"]) {
+  --off: color-mix(in srgb, var(--ink) 28%, transparent);
+  --cal: var(--off);
+  --prot: var(--off);
 }
 .tm[data-state="both"] {
-  background: var(--status-good);
+  --fill: var(--status-good);
+  --cal: var(--ink);
+  --prot: var(--ink);
 }
 .tm[data-state="protein"] {
-  --tone: var(--status-warning);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 32%, transparent) 50%, var(--tone) 50%);
+  --fill: var(--status-warning);
+  --prot: var(--ink);
 }
 .tm[data-state="calories"] {
-  --tone: var(--status-serious);
-  background: linear-gradient(90deg, var(--tone) 50%, color-mix(in srgb, var(--tone) 32%, transparent) 50%);
+  --fill: var(--status-serious);
+  --cal: var(--ink);
 }
 .tm[data-state="neither"] {
-  --tone: var(--status-critical);
-  background: color-mix(in srgb, var(--tone) 32%, transparent);
-  box-shadow: inset 0 0 0 1.5px var(--tone);
+  --fill: var(--status-critical);
+  --ink: #fff;
+}
+.tm[data-away] {
+  --ink: var(--text-primary);
+  background-color: color-mix(in srgb, var(--fill) 42%, var(--surface-1));
 }
 .tm[data-state="open"] {
   box-shadow: inset 0 0 0 1.5px var(--text-muted);
@@ -2655,12 +2704,11 @@ button.cal-cell:hover {
   border: 1px dashed;
   border-color: var(--text-muted);
 }
-.tm[data-away] {
-  opacity: 0.55;
-}
 
 .ds {
-  margin-top: 1.75rem;
+  display: grid;
+  gap: 1.5rem 3rem;
+  margin-top: 2rem;
 }
 .ds-read {
   color: var(--text-secondary);
@@ -2669,12 +2717,20 @@ button.cal-cell:hover {
   font-weight: 700;
   color: var(--text-primary);
 }
+.ds-read a {
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .ds-grid {
   --gap: 2px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.25rem 0.5rem;
-  margin-top: 0.5rem;
+  max-width: calc(var(--weeks) * 2rem + 2.5rem);
+  margin-top: 0.625rem;
 }
 .ds-months {
   display: grid;
@@ -2682,7 +2738,7 @@ button.cal-cell:hover {
   grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
   font-size: 0.8125rem;
   line-height: 1.25rem;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 .ds-months span {
   white-space: nowrap;
@@ -2694,7 +2750,7 @@ button.cal-cell:hover {
   grid-template-rows: repeat(7, minmax(0, 1fr));
   font-size: 0.75rem;
   line-height: 1;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 .ds-days span {
   align-self: center;
@@ -2702,10 +2758,13 @@ button.cal-cell:hover {
 .ds-cells {
   display: grid;
   grid-auto-flow: column;
-  grid-template: repeat(7, 0.875rem) / repeat(var(--weeks), minmax(0, 1fr));
+  grid-template: repeat(7, auto) / repeat(var(--weeks), minmax(0, 1fr));
   gap: var(--gap);
-  cursor: crosshair;
+  cursor: pointer;
   touch-action: pan-y;
+}
+.ds-cells .tm {
+  aspect-ratio: 1;
 }
 .ds-cells .tm[data-faded] {
   opacity: 0.18;
@@ -2715,20 +2774,66 @@ button.cal-cell:hover {
   outline-offset: 1px;
   opacity: 1;
 }
-.ds-key {
-  margin-top: 0.75rem;
+/* How many days went each way, and so what each colour is. */
+.ds-tally li {
+  display: grid;
+  grid-template-columns: auto 7.5rem minmax(0, 1fr) 2.25rem;
+  gap: 0.625rem;
+  align-items: center;
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-block: 0.5rem;
 }
-.legend .tm {
-  width: 1rem;
-  height: 0.75rem;
-  border-radius: 2px;
+.ds-tally li:first-child {
+  border-top: 0;
+}
+.ds-tally .tm {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.ds-tally li > i:not(.tm) {
+  display: block;
+  height: 0.5rem;
+}
+.ds-tally li > i > i {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+}
+.ds-tally li > i > [data-state="both"] {
+  background: var(--status-good);
+}
+.ds-tally li > i > [data-state="protein"] {
+  background: var(--status-warning);
+}
+.ds-tally li > i > [data-state="calories"] {
+  background: var(--status-serious);
+}
+.ds-tally li > i > [data-state="neither"] {
+  background: var(--status-critical);
+}
+.ds-tally b {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+}
+.ds-tally p {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
 }
 @media (min-width: 640px) {
   .ds-grid {
     --gap: 3px;
   }
-  .ds-cells {
-    grid-template-rows: repeat(7, 1rem);
+}
+@media (min-width: 900px) {
+  .ds {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    align-items: end;
   }
 }
 
@@ -2765,7 +2870,7 @@ button.cal-cell:hover {
 
 /* The months. The fold's own line and its days share the columns. */
 .ml {
-  --cols: minmax(0, 1fr) 3rem 2.5rem 4rem;
+  --cols: minmax(0, 1fr) 2.625rem 3.625rem 2rem 4rem;
 }
 .ml > header {
   padding: 1rem 1rem 0;
@@ -2784,10 +2889,20 @@ button.cal-cell:hover {
 .ml-line > :not(:first-child) {
   text-align: right;
 }
-.ml-line > :is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7)) {
+/* The day's calorie target, a word on the figure before it. */
+.ml-line > :nth-child(3) {
+  text-align: left;
+  white-space: nowrap;
+}
+.ml-line > :is(:nth-child(5), :nth-child(6), :nth-child(7), :nth-child(8)) {
   display: none;
 }
+/* Under the bar at the top of the page for as long as there are rows to read. */
 .ml-heads {
+  position: sticky;
+  z-index: 1;
+  top: var(--nav-h);
+  background: var(--surface-1);
   padding-block: 0.75rem 0.375rem;
   font-family: var(--font-display);
   font-size: 0.9375rem;
@@ -2805,8 +2920,10 @@ button.cal-cell:hover {
   padding-block: 0.75rem;
   font-weight: 700;
 }
-.ml-month > summary:hover {
-  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+@media (hover: hover) {
+  .ml-month > summary:hover {
+    background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+  }
 }
 .ml-month h3 {
   font-size: 1.0625rem;
@@ -2824,6 +2941,16 @@ button.cal-cell:hover {
 }
 .ml-month > summary > span:last-of-type > span {
   display: none;
+}
+@media (max-width: 23.9375em) {
+  .ml {
+    --cols: minmax(0, 1fr) 2.625rem 0 2rem 4rem;
+  }
+  .ml-line > :nth-child(3) {
+    visibility: hidden;
+    width: 0;
+    overflow: hidden;
+  }
 }
 .ml-month > summary .fold-caret {
   position: absolute;
@@ -2855,18 +2982,33 @@ button.cal-cell:hover {
   color: var(--text-muted);
   font-weight: 400;
 }
+.ml-month th a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+@media (hover: hover) {
+  .ml-month tr:hover {
+    background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+  }
+}
 .ml-month td {
   color: var(--text-secondary);
 }
-.ml-month td:is(:nth-child(2), :nth-child(3)) {
+.ml-month td:is(:nth-child(2), :nth-child(4)) {
   font-weight: 500;
   color: var(--text-primary);
+}
+.ml-month td:nth-child(3) {
+  font-size: 0.875rem;
+  color: var(--text-muted);
 }
 .ml-month td.prot {
   color: var(--protein-text);
 }
 .ml-month td:last-child {
   display: flex;
+  align-self: center;
   align-items: center;
   justify-content: flex-end;
   gap: 0.625rem;
@@ -2879,15 +3021,16 @@ button.cal-cell:hover {
   clip-path: inset(50%);
 }
 .ml-month td .tm {
-  width: 1.375rem;
-  height: 0.75rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-block: -0.125rem;
 }
 .ml-none {
   color: var(--text-muted);
 }
 @media (min-width: 768px) {
   .ml {
-    --cols: minmax(7.25rem, 1.3fr) repeat(6, minmax(0, 1fr)) minmax(8.25rem, 1.5fr);
+    --cols: minmax(7.25rem, 1.3fr) minmax(0, 0.9fr) minmax(3.25rem, 0.7fr) repeat(5, minmax(0, 1fr)) minmax(8.25rem, 1.5fr);
   }
   .ml > header {
     display: flex;
@@ -2898,7 +3041,7 @@ button.cal-cell:hover {
   .ml-line {
     padding: 0.4375rem 2.75rem 0.4375rem 1.25rem;
   }
-  .ml-line > :is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7)) {
+  .ml-line > :is(:nth-child(5), :nth-child(6), :nth-child(7), :nth-child(8)) {
     display: block;
   }
   .ml-swap > :first-child,
@@ -2947,8 +3090,10 @@ button.cal-cell:hover {
   padding: 0.75rem 1rem;
   text-align: left;
 }
-.export-files button:hover {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .export-files button:hover {
+    background: var(--surface-2);
+  }
 }
 .export-files button svg {
   grid-row: span 2;
@@ -3349,8 +3494,10 @@ button.cal-cell:hover {
   gap: 0.75rem;
   padding: 0.8125rem 1rem;
 }
-.folds > details > summary:hover {
-  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+@media (hover: hover) {
+  .folds > details > summary:hover {
+    background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+  }
 }
 .folds summary h3 {
   font-family: var(--font-sans);
@@ -3567,13 +3714,13 @@ button.cal-cell:hover {
 }
 .find > svg {
   position: absolute;
-  top: 0.9375rem;
-  left: 0.9375rem;
+  top: 0.75rem;
+  left: 0.875rem;
   color: var(--text-secondary);
 }
 .find input {
   width: 100%;
-  height: 3.125rem;
+  height: 2.75rem;
   border: 1px solid;
   border-color: var(--border-strong);
   border-radius: 3px;
@@ -3590,8 +3737,8 @@ button.cal-cell:hover {
 }
 .find > button {
   position: absolute;
-  top: 0.1875rem;
-  right: 0.1875rem;
+  top: 0;
+  right: 0;
   display: grid;
   width: 2.75rem;
   height: 2.75rem;
@@ -3616,12 +3763,27 @@ button.cal-cell:hover {
   font-weight: 500;
   color: var(--text-secondary);
 }
-.chips button:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .chips button:hover {
+    color: var(--text-primary);
+  }
 }
 .chips small {
   font-size: 0.8125rem;
   color: var(--text-muted);
+}
+.chips button[data-none]:not([aria-pressed="true"]) {
+  color: var(--text-muted);
+}
+.seg-named {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.seg-named .seg {
+  flex: 1 1 auto;
 }
 .chips button[aria-pressed="true"] {
   background: var(--text-primary);
@@ -3646,8 +3808,33 @@ button.cal-cell:hover {
 .food-line > :is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7)):not(svg) {
   display: none;
 }
+/* It stays under the bar at the top of the page, so a column keeps its name. */
 .foods > header {
-  padding-block: 1rem 0.625rem;
+  position: sticky;
+  z-index: 1;
+  top: var(--nav-h);
+  border-bottom: 1px solid;
+  border-color: var(--border-strong);
+  background: var(--surface-1);
+  padding-block: 0.875rem 0.5rem;
+}
+.foods > header [data-sorted] {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.foods > header [data-sorted]::after {
+  display: inline-block;
+  width: 0;
+  margin-left: 0.3125rem;
+  border: 0.25rem solid transparent;
+  border-top: 0.375rem solid currentColor;
+  border-bottom: 0;
+  vertical-align: 0.125rem;
+  content: "";
+}
+.foods > header [data-sorted]:last-child::after {
+  border-top: 0;
+  border-bottom: 0.375rem solid currentColor;
 }
 .foods > header > span {
   font-family: var(--font-display);
@@ -3659,7 +3846,7 @@ button.cal-cell:hover {
 .foods:not([data-sort="cost"]) .food-cost {
   display: none;
 }
-.foods li,
+.foods li + li,
 .foods-rest {
   border-top: 1px solid;
   border-color: var(--border);
@@ -3667,8 +3854,10 @@ button.cal-cell:hover {
 .foods li p {
   line-height: 1.35;
 }
-.foods summary:hover {
-  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+@media (hover: hover) {
+  .foods summary:hover {
+    background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+  }
 }
 /* Where a decimal hangs, so units line up down a column. The head's word steps in as far. */
 .tenth {
@@ -3676,7 +3865,7 @@ button.cal-cell:hover {
   width: 0.875em;
   text-align: left;
 }
-.foods > header > span:not(:nth-child(2)) {
+.foods > header > span:not(:nth-child(2), :last-child) {
   padding-right: 0.8125rem;
 }
 .food-line .src {
@@ -3689,13 +3878,29 @@ button.cal-cell:hover {
 .foods .meal-more p {
   line-height: 1.5;
 }
-.foods .meal-more p:first-child {
-  font-weight: 500;
+.food-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.food-more > div {
+  display: flex;
+  gap: 0.375rem;
+}
+.food-more dt {
+  color: var(--text-secondary);
+}
+.food-more dd {
+  font-weight: 600;
   color: var(--text-primary);
 }
-.foods code {
-  font-size: 0.9375em;
-  overflow-wrap: anywhere;
+.food-more dd[data-none] {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.foods li > details[open] {
+  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
 }
 .foods-rest > summary {
   display: flex;
@@ -3727,6 +3932,7 @@ button.cal-cell:hover {
     display: inline;
   }
   .foods > header > :nth-child(3) > :last-child,
+  .food-more > [data-column],
   .foods[data-sort="cost"] .food-cost {
     display: none;
   }

@@ -49,13 +49,19 @@ function ThemeToggle() {
   );
 }
 
+/** Today is always today, so on the page itself it puts back a day that was picked. */
+export const TO_TODAY = "health:today";
+
 export function Nav() {
   const pathname = usePathname();
+  const home = () => {
+    if (pathname === "/") window.dispatchEvent(new Event(TO_TODAY));
+  };
 
   return (
     <header className="site-nav">
       <div className="nav-in">
-        <Link href="/" prefetch={false} className="nav-mark">
+        <Link href="/" prefetch={false} onClick={home} className="nav-mark">
           Health
         </Link>
         <nav aria-label="Pages">
@@ -65,6 +71,7 @@ export function Nav() {
               href={l.href}
               // The export has no data file for the home page, so asking ahead for it is a 404.
               prefetch={l.href === "/" ? false : undefined}
+              onClick={l.href === "/" ? home : undefined}
               aria-current={pathname === l.href ? "page" : undefined}
               className="nav-tab"
             >

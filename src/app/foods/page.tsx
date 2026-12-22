@@ -18,8 +18,8 @@ import { SourceBadge, sourceSentence } from "@/components/SourceBadge";
  * build.
  *
  * It is a reference, not a log. Nothing here can be eaten, starred or deleted.
- * A row opens for its note and its id, and a log row that copies a catalog entry
- * gets numbers that have already been checked.
+ * A row opens for its note, and a log row that copies a catalog entry gets
+ * numbers that have already been checked.
  *
  * It was every note printed in full until December 22, 2026: 49,000 pixels of
  * them, under filters that could reach 155 of the 413 foods.
@@ -40,6 +40,13 @@ const SORTS = [
   { key: "cost", name: "Leanest" },
 ] as const;
 
+/** Past this many calories a gram, a food isn't there for its protein and the figure is noise. */
+const NO_SOURCE = 50;
+const costOf = (f: Food) => {
+  const cost = caloriesPerProteinGram(f.macros);
+  return cost !== null && cost <= NO_SOURCE ? cost.toFixed(1) : null;
+};
+
 /** How many stand open. The rest are behind a fold, so the page works without its JavaScript. */
 const SHOWN = 40;
 
@@ -47,8 +54,8 @@ const kcal = (n: number) => round(n).toLocaleString("en-US");
 const grams = (n: number | undefined) => (n === undefined ? undefined : round(n, 1).toLocaleString("en-US"));
 
 /** A number in a column. Its decimal hangs in a slot of its own, so the units line up whether it has one or not. */
-function Num({ n }: { n: number | null | undefined }) {
-  if (n === undefined || n === null) return null;
+function Num({ n }: { n: number | undefined }) {
+  if (n === undefined) return null;
   const [whole, tenth] = round(n, 1).toLocaleString("en-US").split(".");
   return (
     <>
@@ -75,9 +82,14 @@ export default function Foods() {
     setQuery(text);
   };
 
+  // A kind's count is what it holds of the search, so a tap never opens an empty list.
+  const byKind = useMemo(
+    () => new Map(KINDS.map((k) => [k.name, asked ? searchFoods(k.foods, asked, 9999) : k.foods])),
+    [asked],
+  );
+
   const found = useMemo(() => {
-    const from = KINDS.find((k) => k.name === kind)!.foods;
-    const list = searchFoods(from, asked, 9999);
+    const list = byKind.get(kind)!;
     if (sort === "protein") return [...list].sort((a, b) => b.macros.protein - a.macros.protein);
     if (sort === "cost") {
       // Fewest calories a gram first. A food with no protein has no ratio, so it goes last.
@@ -86,7 +98,19 @@ export default function Foods() {
     }
     // A search keeps its own order, the best match first.
     return asked ? list : [...list].sort((a, b) => foodLabel(a).localeCompare(foodLabel(b)));
-  }, [asked, kind, sort]);
+  }, [byKind, asked, kind, sort]);
+
+  /** "373 more, from C to Z": what the fold holds, in the list's own order. */
+  const behind = (() => {
+    const rest = found.slice(SHOWN);
+    if (rest.length === 0) return "";
+    if (sort === "protein") return `with ${round(rest[0].macros.protein)} g of protein or less`;
+    if (sort === "cost") return `at ${costOf(rest[0]) ?? `over ${NO_SOURCE}`} kcal a gram of protein and up`;
+    if (asked) return "that match less closely";
+    const letter = (f: Food) => foodLabel(f).charAt(0).toUpperCase();
+    const [a, z] = [letter(rest[0]), letter(rest[rest.length - 1])];
+    return a === z ? `under ${a}` : `from ${a} to ${z}`;
+  })();
 
   const rows = (foods: Food[]) => (
     <ul>
@@ -102,7 +126,7 @@ export default function Foods() {
         <div className="iron-in">
           <h1>Foods</h1>
           <p className="board-lede">
-            {BUILTIN_FOODS.length} foods with their numbers checked. Open one for where they came from.
+            {BUILTIN_FOODS.length} foods, a serving each. Open one for where its numbers came from.
           </p>
 
           <div className="find">
@@ -143,12 +167,15 @@ export default function Foods() {
                     setKind(k.name);
                   }}
                   aria-pressed={kind === k.name}
+                  data-none={byKind.get(k.name)!.length === 0 ? "" : undefined}
                 >
-                  {k.name} <small>{k.foods.length}</small>
+                  {k.name} <small>{byKind.get(k.name)!.length}</small>
                 </button>
               ))}
             </div>
-            <div className="seg" role="group" aria-label="Order">
+            <div className="seg-named">
+              <span id="food-order">Sort</span>
+              <div className="seg" role="group" aria-labelledby="food-order">
               {SORTS.map((s) => (
                 <button
                   key={s.key}
@@ -162,6 +189,7 @@ export default function Foods() {
                   {s.key === "name" && query ? "Best match" : s.name}
                 </button>
               ))}
+              </div>
             </div>
           </div>
         </div>
@@ -181,20 +209,22 @@ export default function Foods() {
                   {found.length === 1 ? "1 food" : `${found.length} foods`}
                 </h2>
                 <span>kcal</span>
-                <span>
-                  <span>Protein</span>
+                <span data-sorted={sort === "protein" ? "" : undefined}>
+                  <span>Protein, g</span>
                   <span>Prot.</span>
                 </span>
-                <span>Carbs</span>
-                <span>Fat</span>
-                <span>Fiber</span>
-                <span>kcal a gram of protein</span>
+                <span>Carbs, g</span>
+                <span>Fat, g</span>
+                <span>Fiber, g</span>
+                <span data-sorted={sort === "cost" ? "" : undefined}>kcal a gram of protein</span>
               </header>
               {rows(found.slice(0, SHOWN))}
               {found.length > SHOWN && (
                 <details className="fold foods-rest" open={unfolded} onToggle={(e) => setUnfolded(e.currentTarget.open)}>
                   <summary>
-                    <span className="tnum">The other {found.length - SHOWN}</span>
+                    <span className="tnum">
+                      {found.length - SHOWN} more, {behind}
+                    </span>
                     <Caret className="fold-caret" size={16} />
                   </summary>
                   {(unfolded || !used) && rows(found.slice(SHOWN))}
@@ -208,17 +238,18 @@ export default function Foods() {
   );
 }
 
-/** A food, its serving and its numbers. Opens for the rest: the micros, the note, the source and the id. */
+/** A food, its serving and its numbers. Opens for the rest: the micros, the note and the source. */
 function Row({ food: f }: { food: Food }) {
   const m = f.macros;
-  const cost = caloriesPerProteinGram(m);
+  const cost = costOf(f);
+  // The first three have columns where there's room, so there they aren't said twice.
   const more = [
-    ["Carbs", grams(m.carbs), "g"],
-    ["Fat", grams(m.fat), "g"],
-    ["Fiber", grams(m.fiber), "g"],
-    ["Sugar", grams(m.sugar), "g"],
-    ["Sodium", m.sodium === undefined ? undefined : kcal(m.sodium), "mg"],
-  ] as const;
+    { name: "Carbs", v: grams(m.carbs), unit: "g", column: true },
+    { name: "Fat", v: grams(m.fat), unit: "g", column: true },
+    { name: "Fiber", v: grams(m.fiber), unit: "g", column: true },
+    { name: "Sugar", v: grams(m.sugar), unit: "g" },
+    { name: "Sodium", v: m.sodium === undefined ? undefined : kcal(m.sodium), unit: "mg" },
+  ];
 
   return (
     <li>
@@ -229,10 +260,10 @@ function Row({ food: f }: { food: Food }) {
               {typeset(foodLabel(f))} <SourceBadge source={f.source} />
             </p>
             <p className="meal-sub">
-              {f.brand && `${f.brand}, `}
+              {f.brand && `${typeset(f.brand)}, `}
               {/* "1 order" stays on one line. */}
               {typeset(f.per).replace(/^(\d+) /, "$1\u00a0")}
-              <span className="food-cost">{cost !== null && `, ${grams(cost)} kcal a gram of protein`}</span>
+              <span className="food-cost">{cost !== null && `, ${cost} kcal a gram of protein`}</span>
             </p>
           </div>
           <span>{kcal(m.calories)}</span>
@@ -248,28 +279,22 @@ function Row({ food: f }: { food: Food }) {
           <span>
             <Num n={m.fiber} />
           </span>
-          <span>
-            <Num n={cost} />
-          </span>
+          <span>{cost}</span>
           <Caret className="fold-caret meal-caret" />
         </summary>
         <div className="meal-more">
-          <p className="tnum">
-            {more
-              .filter(([, v]) => v !== undefined)
-              .map(([name, v, unit]) => `${name} ${v}\u00a0${unit}`)
-              .join(", ")}
-            {more.some(([, v]) => v === undefined) &&
-              `. No ${more
-                .filter(([, v]) => v === undefined)
-                .map(([name]) => name.toLowerCase())
-                .join(" or ")} recorded`}
-            .
-          </p>
+          <dl className="food-more tnum">
+            {more.map((n) => (
+              <div key={n.name} data-column={n.column ? "" : undefined}>
+                <dt>{n.name}</dt>
+                <dd data-none={n.v === undefined ? "" : undefined}>
+                  {n.v === undefined ? "not recorded" : `${n.v}\u00a0${n.unit}`}
+                </dd>
+              </div>
+            ))}
+          </dl>
           {f.note && <p>{typeset(f.note)}</p>}
-          <p>
-            {sourceSentence(f.source)} Its id is <code>{f.id}</code>.
-          </p>
+          <p>{sourceSentence(f.source)}</p>
         </div>
       </details>
     </li>
