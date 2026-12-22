@@ -23,6 +23,7 @@ import {
 } from "@/data/nextBlock";
 import { addDays, dayNumber, parseDateKey, round } from "./nutrition";
 import { challengeFor } from "./cardioChallenge";
+import { dateRange } from "./labels";
 import { saySets } from "./setUnits";
 import { byExercise, sameExercise, sessionSets, sessionsOn, setsLine } from "./training";
 import { SESSION_LABELS, type Session, type WorkoutSet } from "./trainingTypes";
@@ -227,7 +228,7 @@ export function blockSeason(sets: WorkoutSet[], today: string): Season {
       from: at(p.start),
       to: at(addDays(p.end, 1)),
       now: p.start <= today && today <= p.end,
-      dates: `${day(p.start)} to ${day(p.end)}`,
+      dates: dateRange(p.start, p.end),
     })),
     cut: { from: at(CUT_DATES.start), likely: at(CUT_DATES.likely), limit: at(addDays(CUT_DATES.limit, 1)) },
     runs: RUN_WALK.map((r, i) => {

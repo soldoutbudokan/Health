@@ -269,8 +269,9 @@ paused press and arms, knees. Sunday Zone 2 with the run first, then hips.
 
 **The dunk.** First attempt Saturday, May 22, second June 26, both at a hoop.
 Standing and approach jumps are filmed on the four deload Saturdays only; don't ask
-for more. A result goes in `JUMP_TESTS` as a date, a kind and an air time. A
-measured reach replaces `DUNK.reachIn`, which is an estimate.
+for more. A result goes in `JUMP_TESTS` as a date, a kind and an air time. His standing
+reach is about 2.5 m, measured December 22, 2026 (`DUNK.reachM`), so a dunk needs a
+jump of about 28 in.
 
 **The page.**
 

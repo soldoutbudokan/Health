@@ -12,7 +12,8 @@ import { Star } from "./Marks";
  * is cardio, as on the calendar. A run's bar is faint while it is planned and
  * solid once a run that week is in the log, at the length that was run. On a
  * phone the rows lose their name column and say what they are inside the
- * chart. HTML and CSS only: it is the same picture in the snapshot.
+ * chart, and a deload is an outline that the line under the chart explains.
+ * HTML and CSS only: it is the same picture in the snapshot.
  */
 
 const pct = (share: number) => `${(share * 100).toFixed(2)}%`;
@@ -63,17 +64,22 @@ export function NextBlockSeason({ season }: { season: Season }) {
       <div className="nb-season-row nb-season-blocks">
         <span className="nb-season-name">Blocks</span>
         <div className="nb-track">
-          {blocks.map((p) => (
-            <a
-              key={p.id}
-              href={`#${p.id}`}
-              data-now={p.now || undefined}
-              aria-label={`${p.label}, ${p.dates}`}
-              style={{ left: pct(p.from), width: pct((p.rest?.to ?? p.to) - p.from) }}
-            >
-              <span style={{ width: pct((p.to - p.from) / ((p.rest?.to ?? p.to) - p.from)) }}>{p.label}</span>
-            </a>
-          ))}
+          {blocks.map((p) => {
+            const whole = (p.rest?.to ?? p.to) - p.from;
+            const share = pct((p.to - p.from) / whole);
+            return (
+              <a
+                key={p.id}
+                href={`#${p.id}`}
+                data-now={p.now || undefined}
+                aria-label={`${p.label}, ${p.dates}`}
+                style={{ left: pct(p.from), width: pct(whole) }}
+              >
+                <span style={{ width: share }}>{p.label}</span>
+                {p.rest && <i data-now={p.rest.now || undefined} style={{ left: share }} />}
+              </a>
+            );
+          })}
           {season.phases
             .filter((p) => p.deload)
             .map((p) => (
@@ -105,13 +111,14 @@ export function NextBlockSeason({ season }: { season: Season }) {
             className="nb-cut-maybe"
             style={{ left: pct(season.cut.likely), width: pct(season.cut.limit - season.cut.likely) }}
           >
+            <b className="nb-narrow">May 31 at most</b>
             <b className="nb-wide">to May 31 at most</b>
           </span>
         </div>
       </div>
 
       <div className="nb-season-row nb-season-runs">
-        <span className="nb-season-name">Sunday&apos;s run</span>
+        <span className="nb-season-name">Sunday&rsquo;s run</span>
         <div className="nb-track">
           {season.runs.map((r, i) => (
             <span
@@ -148,6 +155,7 @@ export function NextBlockSeason({ season }: { season: Season }) {
           ))}
         </div>
       </div>
+      <figcaption className="nb-season-key">An outlined week is a deload.</figcaption>
     </figure>
   );
 }

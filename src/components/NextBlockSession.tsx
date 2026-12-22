@@ -98,7 +98,8 @@ function loadOf(item: Item, latest: LatestMap, deload?: boolean) {
     due: lead && last.stepDue ? load.step : undefined,
     last: last ? `Last ${last.sets}, ${last.on}.` : start && load.guess ? GUESS : undefined,
     holds: load.holds,
-    rule: load.holds ? `${load.then}.` : `Goes up: ${goesUp}.`,
+    // "Holds" says that the last sets are the next ones, so without any it says nothing.
+    rule: load.holds ? (last || load.then !== "Holds" ? `${load.then}.` : undefined) : `Goes up: ${goesUp}.`,
   };
 }
 
@@ -140,8 +141,9 @@ function Lift({ item, latest, deload }: { item: Item; latest: LatestMap; deload?
         <strong>{item.name}</strong>
         <Dose dose={dose} cue={[w?.word === "bodyweight" && w.word, item.cue].filter(Boolean).join(", ") || undefined} />
         <div className="nb-small">
-          {w && (w.holds ? <p>{typeset([w.last, w.rule].filter(Boolean).join(" "))}</p> : w.last && <p>{typeset(w.last)}</p>)}
-          {w && !w.holds && !deload && (w.due ? <p className="nb-up">Go up: {typeset(w.due)}.</p> : <p>{typeset(w.rule)}</p>)}
+          {w?.holds && (w.last || w.rule) && <p>{typeset([w.last, w.rule].filter(Boolean).join(" "))}</p>}
+          {w && !w.holds && w.last && <p>{typeset(w.last)}</p>}
+          {w && !w.holds && !deload && (w.due ? <p className="nb-up">Go up: {typeset(w.due)}.</p> : <p>{typeset(w.rule!)}</p>)}
           {item.alts?.map((a) => <StandIn key={a.when} alt={a} latest={latest} deload={deload} />)}
         </div>
       </div>
@@ -183,8 +185,8 @@ function Press({ item, latest, deload }: { item: Item; latest: LatestMap; deload
             return { ...w, ...lighter(w.n, a.kit, deload), reps: s.reps };
           });
           return (
-            <li key={a.when} className="nb-lift nb-tool">
-              <Lead n={first.n} from={first.from} unit={first.unit} />
+            <li key={a.when} className="nb-lift">
+              <Lead n={first.n} from={first.from} unit={first.unit} anim={a.anim} />
               <div className="nb-lift-what">
                 <strong>{a.when}</strong>
                 {then && (
@@ -194,10 +196,10 @@ function Press({ item, latest, deload }: { item: Item; latest: LatestMap; deload
                 )}
                 <div className="nb-small">
                   {a.setup && <p>{typeset(a.setup)}.</p>}
-                  <p>{last ? typeset(`Last ${last.sets}, ${last.on}.`) : GUESS}</p>
+                  {a.guess && !last?.inBlock && <p>{a.guess}.</p>}
+                  {last && <p>{typeset(`Last ${last.sets}, ${last.on}.`)}</p>}
                 </div>
               </div>
-              {a.anim && <ExerciseAnim id={a.anim} size={44} />}
             </li>
           );
         })}
@@ -247,7 +249,7 @@ function BarSetup({ top, best }: { top: number; best: HeavyExtras["best"] }) {
       <p className="nb-small">
         Capped at 240 since Dec 14, to keep the movement without chasing the number. Two or three minutes after
         the warmup set, then five easy reps. With no belt the breath goes into the belly. Stop at the first rep
-        that changes shape, and leave the bar alone on a day the back isn&apos;t quiet.
+        that changes shape, and leave the bar alone on a day the back isn&rsquo;t quiet.
       </p>
       <TrapBarSetup setup={{ top, best }} />
     </details>
@@ -409,7 +411,8 @@ function Zone2({ piece, slot, dated }: { piece: Piece; slot: Slot; dated: boolea
 
 /**
  * One session of a day, a band across the card. `dated` is a calendar day's,
- * which has its own minutes; the week table's is the template, with the note.
+ * whose minutes are already at the head of its card; the week table's is the
+ * template, with its time and its note.
  */
 export function Part({
   slot,
@@ -431,7 +434,7 @@ export function Part({
     <section id={id} className="nb-part">
       <header>
         <h4>{piece.name}</h4>
-        <span>{dated || slot.minutes !== undefined ? `${slotMinutes(slot)} min` : piece.time}</span>
+        {!dated && <span>{slot.minutes !== undefined ? `${slot.minutes} min` : piece.time}</span>}
       </header>
       {slot.id === "Z" ? (
         <Zone2 piece={piece} slot={slot} dated={dated} />

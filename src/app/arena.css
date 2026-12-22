@@ -299,6 +299,15 @@ details[open] > summary .nb-caret {
     font-size: 2.5rem;
   }
 }
+/* One press set needs no row of its own from here, and three do until the next width up. */
+@media (min-width: 768px) {
+  .nb-stats:has(> :last-child[data-figures="1"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .nb-stat:last-child[data-figures="1"] {
+    grid-column: auto;
+  }
+}
 /* Three across once the press's three figures fit beside the others' two. */
 @media (min-width: 1024px) {
   .nb-stats {
@@ -420,9 +429,25 @@ details[open] > summary .nb-caret {
   background: var(--arena-orange-bright);
   color: var(--arena-on-orange);
 }
-/* The gap after a block is its deload. The week is wide enough to say so from about 1100px. */
+/* The week after a block is its deload: an outline at the end of the block's own
+   link, until about 1100px, where it is wide enough to be named and pressed. */
 .nb-season-blocks a[data-deload] {
   display: none;
+}
+.nb-season-blocks a > i {
+  position: absolute;
+  inset: 0 2px 0 0;
+  border-radius: var(--r-s);
+  box-shadow: inset 0 0 0 1px var(--arena-navy-line);
+}
+.nb-season-blocks a > i[data-now] {
+  background: var(--arena-orange-bright);
+}
+.nb-season-key {
+  position: relative;
+  margin-top: 0.625rem;
+  background: var(--arena-apron);
+  color: var(--arena-on-navy-2);
 }
 .nb-season-cut .nb-track {
   height: 1.625rem;
@@ -589,6 +614,10 @@ details[open] > summary .nb-caret {
   }
 }
 @media (min-width: 1100px) {
+  .nb-season-key,
+  .nb-season-blocks a > i {
+    display: none;
+  }
   .nb-season-blocks a[data-deload] {
     display: block;
   }
@@ -918,10 +947,19 @@ details[open] > summary .nb-caret {
   outline: 3px solid var(--arena-ink);
   outline-offset: 1px;
 }
+@media (max-width: 379.98px) {
+  .nb-jumps {
+    gap: 1.125rem;
+  }
+}
 /* An old, narrow phone: a tile is 39px wide. */
 @media (max-width: 349.98px) {
   .nb-jumps {
     gap: 1rem;
+    font-size: 0.875rem;
+  }
+  .nb-goals h3 {
+    font-size: 0.9375rem;
   }
   .nb-stat {
     font-size: 0.75rem;
@@ -1398,9 +1436,6 @@ details[open] > summary .nb-caret {
   border-color: var(--arena-orange-text);
   border-radius: 0.1875rem 0 0 0.1875rem;
 }
-.nb-tool {
-  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-}
 .nb-press > .nb-small {
   border-bottom: 1px solid;
   border-color: var(--arena-rule);
@@ -1821,6 +1856,9 @@ details[open] > summary .nb-caret {
 }
 /* Each caption beside its figure, once that fits on one line. */
 @media (min-width: 1160px) {
+  .nb-goals summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
+  }
   .nb-goals summary p {
     display: flex;
     align-items: baseline;
@@ -1834,7 +1872,7 @@ details[open] > summary .nb-caret {
     margin-right: 0;
   }
   .nb-goals .nb-goal-to b {
-    min-width: 6.75rem;
+    min-width: 7.5rem;
   }
 }
 

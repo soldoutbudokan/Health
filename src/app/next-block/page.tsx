@@ -231,20 +231,22 @@ function goalNow(checkins: Checkin[], sets: WorkoutSet[], weight?: { date: strin
   /** `what` names the reading where there is room; a phone has the goal's own name beside it. */
   const now: Record<
     string,
-    { figure?: string; unit?: string; what?: string; under: string; target: string; targetUnder?: string }
+    { figure?: string; unit?: string; what?: string; under: string; target: string; targetUnit?: string; targetUnder?: string }
   > = {
     "Resting heart rate": {
       figure: hr ? `${hr.restingHrBpm}` : undefined,
       unit: "bpm",
       under: hr ? shortDay(hr.date) : "None logged yet",
       target: `${RESTING_HR.min}–${RESTING_HR.max}`,
-      targetUnder: "bpm, on waking",
+      targetUnit: "bpm",
+      targetUnder: "on waking",
     },
     Abs: {
       figure: weight ? `${round(weight.lbs, 1)}` : undefined,
       unit: "lb",
       under: weight ? "7-day average" : "No weigh-in yet",
       target: `${CUT_TARGET.min}–${CUT_TARGET.max}`,
+      targetUnit: "lb",
       targetUnder: "or when they show",
     },
     Dunk: {
@@ -252,16 +254,18 @@ function goalNow(checkins: Checkin[], sets: WorkoutSet[], weight?: { date: strin
       unit: "in",
       what: jump && "Approach jump, ",
       under: jump ? shortDay(jump.date) : "No jump filmed yet",
-      target: `${DUNK.measured ? "" : "~"}${dunkVerticalIn} in`,
-      targetUnder: "by the first try, May 22",
+      target: `~${Math.round(dunkVerticalIn)}`,
+      targetUnit: "in",
+      targetUnder: "vertical by the first try, May 22",
     },
     "Half marathon": {
       figure: run ? `${round(run.durationMin!)}` : undefined,
       unit: "min",
       what: run && "Longest run, ",
       under: run ? shortDay(run.date) : "No run logged yet",
-      target: `${RUN_TOP} min`,
-      targetUnder: "by Jun 6, then 2 hours on Oct 17",
+      target: `${RUN_TOP}`,
+      targetUnit: "min",
+      targetUnder: "run by Jun 6, then 2 hours on Oct 17",
     },
     "Chest, arms and shoulders": {
       figure: chest ? `${chest.chestIn}` : undefined,
@@ -288,14 +292,14 @@ function Section({
 }: {
   id?: string;
   title: string;
-  sub?: React.ReactNode;
+  sub?: string;
   children: React.ReactNode;
 }) {
   return (
     <section id={id} className="nb-section">
       <div className="nb-head">
         <h2>{title}</h2>
-        {sub && <p>{sub}</p>}
+        {sub && <p>{typeset(sub)}</p>}
       </div>
       {children}
     </section>
@@ -384,9 +388,18 @@ export default function NextBlockPage() {
                 <a href="#today">Today</a>
               </li>
             )}
+            {/* A phone has room for four, and the calendar is on its first screen. */}
             {!inside && (
-              <li>
+              <li className={before ? "nb-wide" : undefined}>
                 <a href="#calendar">Calendar</a>
+              </li>
+            )}
+            {before && (
+              <li>
+                <a href="#before">
+                  Before <span className="nb-wide">January</span>
+                  <span className="nb-narrow">Jan</span> 4
+                </a>
               </li>
             )}
             <li>
@@ -408,16 +421,16 @@ export default function NextBlockPage() {
               ]}
             />
             <Stat
-              label="Vertical for a dunk"
+              label="Dunk vertical"
               figures={[
                 ...(jump ? [{ now: true, value: jump.inches, under: shortDay(jump.date) }] : []),
                 {
-                  value: `${DUNK.measured ? "" : "~"}${dunkVerticalIn}`,
-                  under: DUNK.measured ? "in" : "in, estimated",
+                  value: `~${Math.round(dunkVerticalIn)}`,
+                  under: typeset(jump ? "in needed" : `in, on a ${DUNK.reachM} m reach`),
                 },
               ]}
             />
-            <Stat label="Incline press best" figures={presses} />
+            <Stat label="Incline press, lb" figures={presses} />
           </dl>
           <NextBlockSeason season={season} />
         </div>
@@ -434,7 +447,7 @@ export default function NextBlockPage() {
           </Section>
 
           {before && (
-            <Section title="Before January 4">
+            <Section id="before" title="Before January 4">
               <div className="arena-panel nb-dates-panel nb-two">
                 <Timeline rows={BEFORE} />
               </div>
@@ -453,7 +466,7 @@ export default function NextBlockPage() {
             </ol>
           </Section>
 
-          <Section id="goals" title="The goals">
+          <Section id="goals" title="Goals">
             <div className="nb-goals">
               <ul>
                 {goals.map((g) => {
@@ -475,7 +488,9 @@ export default function NextBlockPage() {
                             </span>
                           </p>
                           <p className="nb-goal-to">
-                            <b>{n.target}</b>
+                            <b>
+                              {n.target} {n.targetUnit && <small>{n.targetUnit}</small>}
+                            </b>
                             <span>{n.targetUnder && typeset(n.targetUnder)}</span>
                           </p>
                           <Caret className="nb-caret" size={16} />
@@ -494,7 +509,7 @@ export default function NextBlockPage() {
               <Fold title="How it goes up">
                 <p className="nb-lede">
                   No day carries a dated weight, because a lift goes up when its last sets earn it.
-                  Each card prints the lift&apos;s rule under its weight. The cardio is dated, and
+                  Each card prints the lift&rsquo;s rule under its weight. The cardio is dated, and
                   its steps are on the days.
                 </p>
                 <Facts rows={PROGRESSION.map((r) => ({ what: r.what, detail: r.rule }))} />
@@ -518,7 +533,7 @@ export default function NextBlockPage() {
               <Fold title="When fewer weekdays are free">
                 <p className="nb-lede">
                   Four heavy days in a month hold the goals; a month of cardio is what moves the heart rate.
-                  Sunday&apos;s 75 minutes gives way to the block&apos;s own figure once that is longer.
+                  Sunday&rsquo;s 75 minutes gives way to the block&rsquo;s own figure once that is longer.
                 </p>
                 {SHORT_WEEKS.filter((w) => w.weekdays.length < 3).map((w) => (
                   <div key={w.free} className="nb-short">

@@ -92,6 +92,8 @@ export interface Alt {
   kit?: Kit;
   /** The stick figure beside the row. */
   anim?: AnimId;
+  /** Where the weight was guessed from, until the tool has been pressed on. */
+  guess?: string;
 }
 
 export interface Item {
@@ -616,6 +618,8 @@ export interface PressToolRow {
   setup: string;
   /** What of it a card has to say, under a line that already gives the angle. */
   cue?: string;
+  /** Said on its card while `PRESS_START` is a guess. Take it out with the first real number. */
+  guess?: string;
   step: string;
   kit: Kit;
   unit: string;
@@ -625,18 +629,16 @@ export interface PressToolRow {
 
 /**
  * What a dunk asks of the jump, for the header's box. Asked for on December
- * 15, 2026. No standing reach has been measured, so `reachIn` is an estimate:
- * 6 ft 4 is 76 in, a standing reach runs about a third over height, 101 in,
- * and he gave his arms as slightly long, which adds an inch. A dunk wants the
- * hand about 6 in over the 120 in rim. So the standing vertical it needs is
- * 126 less the reach, 24 in, give or take 2 until a tape measure against a
- * wall replaces the guess: change `reachIn` and `asOf` when one does, and set
- * `measured`, which drops the "~" and the word "estimated" from the page.
+ * 15, 2026. The reach is the owner's own, measured on December 22 at about
+ * 2.5 m, which is 98.4 in; a guess of 102 in from his height stood in until
+ * then. A dunk wants the hand about 6 in over the 120 in rim, so the jump it
+ * needs is 126 less the reach, 27.6 in. The 6 is a rule of thumb, so the page
+ * prints a whole inch and keeps its "~".
  */
-export const DUNK = { rimIn: 120, overRimIn: 6, reachIn: 102, bandIn: 2, asOf: "2026-12-15", measured: false };
+export const DUNK = { rimIn: 120, overRimIn: 6, reachM: 2.5 };
 
-/** The vertical a dunk needs, in inches, on that reach. */
-export const dunkVerticalIn = DUNK.rimIn + DUNK.overRimIn - DUNK.reachIn;
+/** The jump a dunk needs on that reach, in inches. */
+export const dunkVerticalIn = DUNK.rimIn + DUNK.overRimIn - DUNK.reachM / 0.0254;
 
 /**
  * The filmed jumps, the best of three of each kind, one row a kind a test day:
@@ -660,6 +662,7 @@ export const PRESS_TOOLS: PressToolRow[] = [
     name: "Barbell",
     short: "Bar",
     setup: "Bench at about 30°",
+    guess: "A guess, from the flat bench",
     step: "5 lb",
     kit: "fives",
     unit: "",
@@ -671,6 +674,7 @@ export const PRESS_TOOLS: PressToolRow[] = [
     short: "Machine",
     setup: "The incline setting, handles on the top notch",
     cue: "The incline setting, handles on the top notch",
+    guess: "A guess, from the flat setting",
     step: "The next pin, 10 lb",
     kit: "tens",
     unit: "",
@@ -682,6 +686,7 @@ export const PRESS_TOOLS: PressToolRow[] = [
     short: "Dumbbells",
     setup: "Bench at about 30°, palms turned in if the wrist complains",
     cue: "Palms turned in if the wrist complains",
+    guess: "A guess, never logged",
     step: "5 lb a hand",
     kit: "fives",
     unit: " a hand",
@@ -744,6 +749,7 @@ function pressAlts(sets: (tool: PressTool) => { line: PressLineId; reps: string 
     sets: sets(t.id).map((x) => ({ weight: `${pressWeight(x.line, t.id)}${t.unit}`, reps: x.reps })),
     last: paused ? (`press-${t.id}-paused` as const) : (`press-${t.id}` as const),
     kit: t.kit,
+    guess: t.guess,
   }));
 }
 
@@ -1601,7 +1607,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Dunk",
     target: "Sat May 22",
-    plan: "You're 6 ft 4, could nearly graze one in before August, and just about palm the ball. A dunk needs a touch 6–8 in over the rim. The first attempt is Saturday May 22, about a month after the cut and on rested legs, and the second is June 26; both need a hoop. Until then the approach jumps reach for a spot on the gym wall, and standing and approach jumps go on film on the four deload Saturdays.",
+    plan: "You're 6 ft 4 with a standing reach of 2.5 m, could nearly graze one in before August, and just about palm the ball. A dunk needs a touch 6–8 in over the rim, which on that reach is a jump of 28–30 in. Touching the rim takes about 22. The first attempt is Saturday May 22, about a month after the cut and on rested legs, and the second is June 26; both need a hoop. Until then the approach jumps reach for a spot on the gym wall, and standing and approach jumps go on film on the four deload Saturdays.",
     state: "new",
   },
   {
@@ -1622,7 +1628,7 @@ export const KEY_DATES: {
   travel?: boolean;
 }[] = [
   {
-    when: "Nov 5 – 20",
+    when: "Nov 5–20",
     until: "2026-11-20",
     what: "The last stretch, as drawn",
     detail: "Trap bar 290, squat 215 then 220.",
@@ -1641,7 +1647,7 @@ export const KEY_DATES: {
     detail: "300 × 5. The lower back felt strained again that evening, so the trap bar is capped at 240 from here.",
   },
   {
-    when: "Dec 15 – 20",
+    when: "Dec 15–20",
     until: "2026-12-20",
     what: "A week off",
     detail: "Walks, nothing more.",
@@ -1755,11 +1761,6 @@ export const BEFORE: { when: string; what: string; detail: string }[] = [
     what: "Film a first jump",
     detail:
       "Three standing jumps and three approach jumps from the side at 240 frames a second, once. After that it is the four deload Saturdays only. Frames in the air ÷ 240 is the time in seconds, and 48.3 × that time squared is the height in inches.",
-  },
-  {
-    when: "Any day",
-    what: "Measure your standing reach",
-    detail: "Against a wall, one hand up and flat feet. The dunk figure rests on an estimate until then.",
   },
   {
     when: "Mornings",

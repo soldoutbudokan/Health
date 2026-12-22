@@ -12,7 +12,7 @@ import {
   slotMinutes,
   type Slot,
 } from "@/data/nextBlock";
-import { formatFullDay, typeset } from "@/lib/labels";
+import { dateRange, formatFullDay, typeset } from "@/lib/labels";
 import { FATIGUE_LABELS } from "@/lib/trainingTypes";
 import { useDrawer } from "@/lib/useDrawer";
 import type { BlockDayView, BlockPhaseView, BlockStatus } from "@/lib/nextBlockCalendar";
@@ -217,6 +217,7 @@ function Detail({
 }) {
   const empty = day.slots.length === 0 && day.logged.length === 0 && !day.milestone && !day.note;
   const over = day.date < today;
+  const minutes = day.slots.reduce((n, s) => n + slotMinutes(s), 0);
   // The minutes are the plan's, so once the day is over they fold away with it.
   const links = <PartLinks slots={day.slots} prefix="day" />;
   const parts = day.slots.map((slot, i) => (
@@ -277,7 +278,7 @@ function Detail({
         {over && parts.length > 0 ? (
           <details className="nb-planned">
             <summary>
-              What was planned
+              What was planned, {minutes} min
               <Caret className="nb-caret" size={16} />
             </summary>
             {links}
@@ -300,13 +301,13 @@ function Legend({ inside }: { inside: boolean }) {
           <i data-hue="heavy" /> Heavy
         </li>
         <li>
-          <i data-hue="gym" /> Gym
+          <i data-hue="gym" /> Chest and jumps
         </li>
         <li>
           <i data-hue="cardio" /> Cardio
         </li>
         <li>
-          <Star size={15} /> Dunk
+          <Star size={15} /> Dunk attempt
         </li>
         <li>
           <b className="nb-dot" /> Key date
@@ -382,7 +383,7 @@ export function NextBlockCalendar({
               <span className="nb-phase-head">
                 <span className="nb-phase-name">{phase.label}</span>
                 <span className="nb-phase-dates">
-                  {short(phase.start)} to {short(phase.end)}
+                  {dateRange(phase.start, phase.end)}
                   {count && <span className="nb-phase-count">, {count}</span>}
                 </span>
               </span>

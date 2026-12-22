@@ -18,7 +18,8 @@ import type { Checkin, WorkoutSet } from "./trainingTypes";
  *
  * Computed on the build machine, so the block's data file stays out of the
  * dashboard's bundle. Every point is something logged; a goal with nothing
- * logged yet has no points and says so.
+ * logged yet has no points and says so. A goal goes by the name it has on
+ * `/next-block`, and what is measured for it stands beside the target.
  */
 export interface TrendPoint {
   date: string;
@@ -32,8 +33,10 @@ export interface GoalTrend {
   name: string;
   colour: string;
   target?: number;
-  /** "Target 50 min", printed under the name. */
+  /** "Longest run, target 50 min", printed under the name: what is measured, and how far it has to go. */
   targetLabel?: string;
+  /** What a goal with no points says, as `/next-block` says it. */
+  none?: string;
   points: TrendPoint[];
 }
 
@@ -112,10 +115,11 @@ export function goalTrends(checkins: Checkin[], sets: WorkoutSet[], from: string
     },
     {
       id: "run",
-      name: "Longest run",
+      name: "Half marathon",
       colour: "var(--series-protein)",
       target: RUN_TOP,
-      targetLabel: `Target ${RUN_TOP} min`,
+      targetLabel: `Longest run, target ${RUN_TOP} min`,
+      none: "No run logged yet",
       points: runs,
     },
     ...(presses.length > 0
@@ -123,10 +127,11 @@ export function goalTrends(checkins: Checkin[], sets: WorkoutSet[], from: string
       : [{ id: "press", name: "Incline press", colour: "var(--series-carbs)", points: [] }]),
     {
       id: "jump",
-      name: "Approach jump",
+      name: "Dunk",
       colour: "var(--series-fat)",
       target: dunkVerticalIn,
-      targetLabel: `A dunk needs about ${dunkVerticalIn} in`,
+      targetLabel: `Approach jump, target about ${Math.round(dunkVerticalIn)} in`,
+      none: "No jump filmed yet",
       points: jumps,
     },
   ].map(byDate);

@@ -58,7 +58,7 @@ function TrendRow({
     <li className="goal-row">
       <span>{trend.name}</span>
       <b className="tnum" data-none={here ? undefined : ""}>
-        {here ? here.label : "None logged yet"}
+        {here ? here.label : (trend.none ?? "None logged yet")}
       </b>
       <small className="tnum">
         <span>{trend.targetLabel}</span>
