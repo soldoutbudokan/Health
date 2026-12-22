@@ -80,7 +80,7 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       { name: "Pullups", dose: "2 × 5" },
       { name: "Incline press, second tool", dose: "2 × 8 to 12", how: "In place of the dips, which keeps the day near 70 minutes." },
       { name: "Lateral raise", dose: "2 × 12 to 15" },
-      trapBar("240 × 5, or the nearest load under it"),
+      { ...trapBar("240 × 5"), how: "Or the nearest load under 240 this gym can make. Last, no belt, one easy set. It stays out if the back isn't quiet." },
     ],
   },
   "2026-12-30": { summary: ["ride 30"], items: [ride(30, "Very easy, the day after the heavy day. A walk instead if the back or legs ask.")] },

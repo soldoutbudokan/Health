@@ -11,10 +11,10 @@ import {
   round,
   sumEntries,
 } from "@/lib/nutrition";
-import { breakAt } from "@/lib/foodDays";
-import { dateRange, formatDay, monthDay } from "@/lib/labels";
-import { recentByDay } from "@/lib/trendWindow";
+import { dateRange, formatDay } from "@/lib/labels";
+import { awayAt, awayBands, recentByDay, slotsFor, type Slot } from "@/lib/trendWindow";
 import { useScrub } from "@/lib/useScrub";
+import { TrendDates, TrendParts } from "@/components/TrendAxis";
 import type { TrendBreak, TrendPoint } from "@/components/TrendChart";
 
 /**
@@ -29,14 +29,13 @@ import type { TrendBreak, TrendPoint } from "@/components/TrendChart";
  * days since (`recentByDay()`). An average gets a wider bar than a day. Every
  * slot is kept, including the days with nothing in them: a gap is the point, and
  * the shading tells a trip from a lapse.
+ *
+ * Heights are shares of the plot, because the card grows to end level with the
+ * column beside it (`.halves`).
  */
 
 type Key = "calories" | "protein" | "fiber" | "sodium";
 
-const H = 88;
-/** How many days wide a week's bar is, and the gap where the days take over. */
-const WEEK_W = 1.6;
-const SPLIT_W = 1.5;
 /** How much of a slot its bar fills. */
 const FILL = 0.74;
 
@@ -89,22 +88,8 @@ export function FoodCharts({
   }, [entries, dates, horizon, goals, breaks]);
 
   // Every row shares the calories' slots.
-  const slots = useMemo(() => {
-    const points = series.calories;
-    const weekly = points.filter((p) => p.end !== undefined).length;
-    const split = weekly > 0 && weekly < points.length ? SPLIT_W : 0;
-    const total = weekly * WEEK_W + split + (points.length - weekly);
-    let at = 0;
-    return points.map((p, i) => {
-      if (i === weekly) at += split;
-      const w = p.end ? WEEK_W : 1;
-      const slot = { x: (at / total) * 100, w: (w / total) * 100 };
-      at += w;
-      return slot;
-    });
-  }, [series]);
-
   const points = series.calories;
+  const slots = useMemo(() => slotsFor(points), [points]);
   const rest = Math.max(
     0,
     points.findIndex((p) => date >= p.date && date <= (p.end ?? p.date)),
@@ -117,21 +102,9 @@ export function FoodCharts({
 
   if (points.length === 0) return null;
 
-  const weekly = points.filter((p) => p.end !== undefined).length;
   const here = points[at];
-  const awayAt = (p: TrendPoint) =>
-    breaks.find((b) => p.date >= b.start && (p.end ?? p.date) <= b.end) ?? (p.end ? undefined : breakAt(breaks, p.date));
-  const away = awayAt(here);
-
-  // A break covers the slots that fall inside it, and a run of them is one band.
-  const bands: { x: number; w: number; label: string }[] = [];
-  points.forEach((p, i) => {
-    const b = awayAt(p);
-    if (!b) return;
-    const last = bands[bands.length - 1];
-    if (i > 0 && awayAt(points[i - 1]) === b && last) last.w = slots[i].x + slots[i].w - last.x;
-    else bands.push({ x: slots[i].x, w: slots[i].w, label: b.label });
-  });
+  const away = awayAt(breaks, here);
+  const bands = awayBands(points, slots, breaks);
 
   const rows: { key: Key; name: string; unit: string; color: string; min?: number; max?: number }[] = [
     { key: "calories", name: "Calories", unit: "kcal", color: "var(--series-carbs)" },
@@ -159,14 +132,7 @@ export function FoodCharts({
       </header>
 
       <div className="fc-plots">
-        {weekly > 0 && weekly < points.length && (
-          <p className="fc-parts" aria-hidden="true">
-            <span>
-              Weekly<i> averages</i>
-            </span>
-            <span style={{ left: `${slots[weekly].x}%` }}>By day</span>
-          </p>
-        )}
+        <TrendParts points={points} slots={slots} />
 
         {rows.map((r) => (
           <Row
@@ -193,13 +159,7 @@ export function FoodCharts({
           }
         />
 
-        <p className="fc-dates" aria-hidden="true">
-          <span>{monthDay(dates[dates.length - 1])}</span>
-          {weekly > 0 && weekly < points.length && (
-            <span style={{ left: `${slots[weekly].x}%` }}>{monthDay(points[weekly].date)}</span>
-          )}
-          <span>{monthDay(horizon)}</span>
-        </p>
+        <TrendDates points={points} slots={slots} first={dates[dates.length - 1]} last={horizon} />
       </div>
 
       <ul className="legend">
@@ -252,9 +212,9 @@ function Row({
   min?: number;
   max?: number;
   points: TrendPoint[];
-  slots: { x: number; w: number }[];
+  slots: Slot[];
   /** The stretches away, shaded behind the bars. */
-  bands: { x: number; w: number; label: string }[];
+  bands: Slot[];
   /** The slot the line stands on, and whether something is moving it. */
   at: number;
   live: boolean;
@@ -272,7 +232,7 @@ function Row({
   const last = runs[runs.length - 1];
   // A record day doesn't touch the top edge.
   const top = Math.max(...points.map((p) => p.value), ...runs.map((r) => r.goal), max ?? 0, 1) * 1.08;
-  const y = (v: number) => H - (v / top) * H;
+  const y = (v: number) => 100 - (v / top) * 100;
   const from = (i: number) => slots[i].x;
   const to = (i: number) => slots[i].x + slots[i].w;
   // The long plateau that isn't today's goal gets its own figure, over whichever
@@ -286,10 +246,10 @@ function Row({
         <span>{name}</span>
         <b>{value}</b>
       </p>
-      <div className="fc-plot" style={{ height: H }}>
-        <svg width="100%" height={H} aria-hidden="true">
+      <div className="fc-plot">
+        <svg width="100%" height="100%" aria-hidden="true">
           {bands.map((b) => (
-            <rect key={b.x} x={`${b.x}%`} width={`${b.w}%`} height={H} fill="var(--away)" />
+            <rect key={b.x} x={`${b.x}%`} width={`${b.w}%`} height="100%" fill="var(--away)" />
           ))}
           {/* Behind the bars, so it lands on one. */}
           <line
@@ -298,35 +258,36 @@ function Row({
             x1={`${slots[at].x + slots[at].w / 2}%`}
             x2={`${slots[at].x + slots[at].w / 2}%`}
             y1="0"
-            y2={H}
+            y2="100%"
           />
           {max !== undefined && min !== undefined && (
-            <rect x="0" width="100%" y={y(max)} height={y(min) - y(max)} fill={color} opacity="0.2" />
+            <rect x="0" width="100%" y={`${y(max)}%`} height={`${y(min) - y(max)}%`} fill={color} opacity="0.2" />
           )}
           {points.map((p, i) => {
             const x = `${slots[i].x + (slots[i].w * (1 - FILL)) / 2}%`;
             const w = `${slots[i].w * FILL}%`;
             // An empty slot shows where a day is missing, so it doesn't look like zero.
-            if (!p.logged) return <rect key={p.date} x={x} width={w} y={H - 2} height="2" fill="var(--track)" />;
-            const h = Math.max(H - y(p.value), 2);
+            if (!p.logged) return <rect key={p.date} className="fc-empty" x={x} width={w} y="100%" height="2" />;
+            const h = Math.max(100 - y(p.value), 2);
+            const bar = { x, width: w, y: `${100 - h}%` };
             return p.partial ? (
               <g key={p.date} fill={color}>
-                <rect x={x} width={w} y={H - h} height={h} opacity="0.38" />
-                <rect x={x} width={w} y={H - h} height="2" />
+                <rect {...bar} height={`${h}%`} opacity="0.38" />
+                <rect {...bar} height="2" />
               </g>
             ) : (
-              <rect key={p.date} x={x} width={w} y={H - h} height={h} rx="1" fill={color} />
+              <rect key={p.date} {...bar} height={`${h}%`} rx="1" fill={color} />
             );
           })}
-          <line x1="0" x2="100%" y1={H - 0.5} y2={H - 0.5} stroke="var(--baseline)" />
+          <line className="fc-base" x1="0" x2="100%" y1="100%" y2="100%" />
           {runs.map((r, i) => (
             <g key={r.first} className="fc-goal">
-              <line x1={`${from(r.first)}%`} x2={`${to(r.last)}%`} y1={y(r.goal)} y2={y(r.goal)} />
+              <line x1={`${from(r.first)}%`} x2={`${to(r.last)}%`} y1={`${y(r.goal)}%`} y2={`${y(r.goal)}%`} />
               {/* The riser, where one goal follows straight on another. */}
               {i > 0 && runs[i - 1].last === r.first - 1 && (
                 <>
-                  <line x1={`${to(runs[i - 1].last)}%`} x2={`${from(r.first)}%`} y1={y(runs[i - 1].goal)} y2={y(runs[i - 1].goal)} />
-                  <line x1={`${from(r.first)}%`} x2={`${from(r.first)}%`} y1={y(runs[i - 1].goal)} y2={y(r.goal)} />
+                  <line x1={`${to(runs[i - 1].last)}%`} x2={`${from(r.first)}%`} y1={`${y(runs[i - 1].goal)}%`} y2={`${y(runs[i - 1].goal)}%`} />
+                  <line x1={`${from(r.first)}%`} x2={`${from(r.first)}%`} y1={`${y(runs[i - 1].goal)}%`} y2={`${y(r.goal)}%`} />
                 </>
               )}
             </g>
@@ -335,13 +296,13 @@ function Row({
         {plateau && label && (
           <span
             className="fc-plateau tnum"
-            style={{ left: `${from(label.first)}%`, top: y(Math.max(plateau.goal, label.high)) }}
+            style={{ left: `${from(label.first)}%`, top: `${y(Math.max(plateau.goal, label.high))}%` }}
           >
             {count(plateau.goal)}
           </span>
         )}
         {last && (
-          <span className="fc-target tnum" style={{ top: y(last.goal) }}>
+          <span className="fc-target tnum" style={{ top: `${y(last.goal)}%` }}>
             {count(last.goal)}
           </span>
         )}

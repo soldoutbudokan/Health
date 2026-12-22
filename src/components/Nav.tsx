@@ -17,13 +17,10 @@ const LINKS: { href: string; label: string; year?: string }[] = [
   { href: "/last-stretch", label: "Last Stretch", year: "(2026)" },
 ];
 
-/** Whatever is showing now, stored or the system's, and then the other one. */
+/** Light unless this button has said otherwise. The system's setting has no say. */
 function flipTheme() {
   const root = document.documentElement;
-  const now =
-    root.getAttribute("data-theme") ??
-    (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  const next = now === "dark" ? "light" : "dark";
+  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
   root.setAttribute("data-theme", next);
   localStorage.setItem("nc-theme", next);
 }

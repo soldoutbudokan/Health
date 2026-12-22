@@ -79,35 +79,6 @@
   line-height: 1.5;
   color: var(--arena-ink);
 }
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) {
-    --arena-apron: #091120;
-  }
-  :root:where(:not([data-theme="light"])) .arena {
-    --arena-court: #2c2118;
-    --arena-planks-blend: soft-light;
-    --arena-gloss: rgba(255, 226, 180, 0.07);
-    --arena-ink: #f3e8d6;
-    --arena-ink-2: #cdbba0;
-    --arena-line: rgba(255, 255, 255, 0.34);
-    --arena-panel: #18233a;
-    --arena-panel-2: #22304c;
-    --arena-panel-ink: #eef2f8;
-    --arena-panel-ink-2: #b1bccf;
-    --arena-rule: #2c3a57;
-    --arena-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 24px -14px rgba(0, 0, 0, 0.8);
-    --arena-navy: #0f1b32;
-    --arena-navy-deep: #050b16;
-    --arena-navy-line: #263655;
-    --arena-orange: #f07a3a;
-    --arena-orange-text: #ff9a5c;
-    --arena-cardio: #e9dcc6;
-    --arena-tint-heavy: #7d4620;
-    --arena-tint-gym: #38455f;
-    --arena-tint-cardio: #6d6252;
-    --arena-gym-edge: #6d83ad;
-  }
-}
 :root[data-theme="dark"] {
   --arena-apron: #091120;
 }

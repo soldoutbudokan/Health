@@ -15,6 +15,7 @@ import { FoodCharts } from "@/components/FoodCharts";
 import { FoodDay } from "@/components/FoodDay";
 import { GoalTrendsChart } from "@/components/GoalTrendsChart";
 import { SessionCard } from "@/components/SessionCard";
+import { SleepChart } from "@/components/SleepChart";
 import { TargetCalendar } from "@/components/TargetCalendar";
 import { TrainingSummary } from "@/components/TrainingDay";
 
@@ -121,7 +122,7 @@ export function TodayView({
                 hits={hits.home}
                 date={date}
               />
-              <div className="order-4 min-w-0">
+              <div className="order-4 grows min-w-0">
                 <FoodCharts entries={entries} goals={goals} builtOn={builtOn} breaks={dietBreaks} date={date} />
               </div>
             </div>
@@ -137,7 +138,7 @@ export function TodayView({
               <div className="order-7 min-w-0">
                 <GoalTrendsChart trends={trends} windowStart={trendsFrom} today={builtOn} />
               </div>
-              <div className="order-2 min-w-0">
+              <div className="order-2 grows min-w-0">
                 <TargetCalendar
                   entries={entries}
                   goals={goals}
@@ -149,10 +150,13 @@ export function TodayView({
                 />
               </div>
               {bodyweight.length > 0 && (
-                <div className="order-5 min-w-0">
+                <div className="order-5 grows min-w-0">
                   <BodyweightChart points={bodyweight} target={weightTarget} today={builtOn} date={date} />
                 </div>
               )}
+              <div className="order-8 grows min-w-0">
+                <SleepChart checkins={checkins} breaks={dietBreaks} today={builtOn} date={date} />
+              </div>
             </div>
           </div>
           <p className="iron-foot">Read-only, as of {formatFullDay(builtOn)}.</p>

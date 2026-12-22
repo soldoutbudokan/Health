@@ -36,12 +36,6 @@ main:has(> .iron) {
   /* Carbs on the board, where the orange means calories. */
   --macro-carbs: #b9b7ad;
 }
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) {
-    --board: #0f0f0e;
-    --protein-text: #6fadf5;
-  }
-}
 :root[data-theme="dark"] {
   --board: #0f0f0e;
   --protein-text: #6fadf5;
@@ -455,7 +449,6 @@ main:has(> .iron) {
   .halves {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
     gap: 1.5rem;
   }
   .halves > div {
@@ -466,6 +459,15 @@ main:has(> .iron) {
   }
   .halves > div > * {
     order: 0;
+  }
+  /* The charts take up the difference, so the two columns end level on any day. */
+  .halves > div > .grows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 3 0 auto;
+  }
+  .halves > div > .grows:has(> .cal) {
+    flex-grow: 1;
   }
 }
 
@@ -921,6 +923,8 @@ main:has(> .iron) {
 
 .cal {
   position: relative;
+  display: flex;
+  flex-direction: column;
   padding: 1rem;
   scroll-margin-top: calc(var(--nav-h) + 0.75rem);
 }
@@ -964,6 +968,11 @@ main:has(> .iron) {
   grid-template-columns: 1.625rem repeat(7, minmax(0, 1fr)) 4.375rem;
   gap: 0.25rem;
 }
+/* The weeks standing open. Their rows grow with the card. */
+.cal-weeks {
+  flex: 1;
+  grid-auto-rows: minmax(2rem, 1fr);
+}
 .cal-heads {
   margin-bottom: 0.25rem;
   font-size: 0.8125rem;
@@ -981,7 +990,7 @@ main:has(> .iron) {
 .cal-cell {
   position: relative;
   display: grid;
-  height: 2rem;
+  min-height: 2rem;
   place-items: center;
   border-radius: 2px;
   padding-bottom: 0.3125rem;
@@ -1083,14 +1092,18 @@ button.cal-cell:hover {
   text-align: right;
 }
 .cal-week > span {
+  display: grid;
+  min-height: 2rem;
+  place-content: center end;
   border-bottom: 3px solid;
   border-color: var(--track);
   font-family: var(--font-display);
   font-size: 0.9375rem;
   font-weight: 500;
-  line-height: calc(2rem - 3px);
+  line-height: 1;
 }
 .cal-heads .cal-week > span {
+  min-height: 0;
   border: 0;
   font: inherit;
 }
@@ -1126,6 +1139,15 @@ button.cal-cell:hover {
   color: var(--text-secondary);
   font-weight: 400;
 }
+/* The selected day, when it is one of the folded ones. */
+.cal-older > summary > b {
+  border-radius: 2px;
+  padding: 0.1875rem 0.4375rem 0.25rem;
+  box-shadow: inset 0 0 0 2px var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  line-height: 1;
+}
 .cal-older[open] > summary {
   margin-bottom: 0.625rem;
 }
@@ -1149,7 +1171,7 @@ button.cal-cell:hover {
 }
 .cal-key .cal-cell {
   width: 1.625rem;
-  height: 1.125rem;
+  min-height: 1.125rem;
   flex: none;
 }
 .cal-key .cal-cell > span {
@@ -1257,22 +1279,25 @@ button.cal-cell:hover {
 /* ------------------------------------------------------------- the charts */
 
 .fc,
-.bw {
+.bw,
+.sl {
   --gutter: 2.375rem;
+  display: flex;
+  flex-direction: column;
   padding: 1rem;
 }
-:is(.fc, .bw) > header {
+:is(.fc, .bw, .sl) > header {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 0 0.75rem;
 }
-:is(.fc, .bw) > header p {
+:is(.fc, .bw, .sl) > header p {
   color: var(--text-secondary);
 }
 .fc > header p,
-.bw > header b {
+:is(.bw, .sl) > header b {
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -1280,8 +1305,11 @@ button.cal-cell:hover {
   font-weight: 400;
   color: var(--text-secondary);
 }
-.fc-plots {
+:is(.fc-plots, .sl-plots) {
   position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   margin-top: 0.375rem;
 }
 .fc-line {
@@ -1324,6 +1352,16 @@ button.cal-cell:hover {
 .fc-dates {
   margin-top: 0.125rem;
 }
+/* Past a height that still looks right, the room goes between the rows. */
+.fc-row {
+  display: flex;
+  max-height: 15.5rem;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+.fc-row + .fc-row {
+  margin-top: auto;
+}
 .fc-row > p {
   position: relative;
   display: flex;
@@ -1338,11 +1376,24 @@ button.cal-cell:hover {
 }
 .fc-plot {
   position: relative;
+  flex: 1 0 5.5rem;
   margin-right: var(--gutter);
 }
-.fc-plot svg {
+:is(.fc-plot, .sl-plot, .bw-plot) svg {
+  position: absolute;
+  inset: 0;
   display: block;
+}
+.fc-plot svg {
   overflow: visible;
+}
+.fc-base {
+  stroke: var(--baseline);
+  transform: translateY(-0.5px);
+}
+.fc-empty {
+  fill: var(--track);
+  transform: translateY(-2px);
 }
 .fc-goal line {
   stroke: var(--text-primary);
@@ -1388,24 +1439,38 @@ button.cal-cell:hover {
   background: color-mix(in srgb, var(--series-fat) 38%, transparent);
 }
 
+/* Weight and sleep stand one over the other, so they share an axis's width. */
+.bw,
+.sl {
+  --axis: 2.75rem;
+}
 .bw-plot {
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  margin-top: 0.75rem;
-}
-.bw-plot > div {
   position: relative;
+  flex: 1 0 9.375rem;
+  margin: 0.75rem 0 0 var(--axis);
 }
-.bw-plot > div:first-child > span {
+.sl-plot {
+  position: relative;
+  flex: 1 0 9.375rem;
+}
+.sl-plots {
+  margin-left: var(--axis);
+}
+:is(.bw-plot, .sl-plot) > span {
   position: absolute;
+  right: 100%;
+  width: var(--axis);
   font-family: var(--font-display);
   font-size: 0.9375rem;
   line-height: 1;
   color: var(--text-muted);
   transform: translateY(-50%);
 }
-.bw-plot svg {
-  display: block;
+.sl-bar {
+  fill: color-mix(in oklab, var(--text-primary) 68%, var(--surface-1));
+}
+.sl-bar[data-here] {
+  fill: var(--text-primary);
 }
 .bw-plot i {
   position: absolute;
@@ -1424,20 +1489,24 @@ button.cal-cell:hover {
   box-shadow: 0 0 0 2px var(--surface-1);
   opacity: 1;
 }
-.bw-plot .fc-scrub {
+:is(.bw-plot, .sl-plot) .fc-scrub {
   inset: 0;
+}
+.sl :is(.fc-parts, .fc-dates) {
+  margin-right: 0;
 }
 .bw-dates {
   display: flex;
   justify-content: space-between;
   margin-top: 0.25rem;
-  padding-left: 2rem;
+  padding-left: var(--axis);
   font-size: 0.8125rem;
   color: var(--text-muted);
 }
 @media (min-width: 640px) {
   .fc,
-  .bw {
+  .bw,
+  .sl {
     padding: 1rem 1.25rem 1.25rem;
   }
 }
@@ -2081,19 +2150,15 @@ button.cal-cell:hover {
 .ls-lift {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
   align-items: baseline;
   gap: 0 1rem;
   border-bottom: 1px solid;
   border-color: var(--border);
   padding-block: 0.5rem;
-  break-inside: avoid;
 }
 :is(ol, ul) > .ls-lift:last-child {
   border-bottom: 0;
-}
-/* Level with "From the plan" beside it. */
-.ls-day > .ls-day-body > .ls-written > :first-child {
-  padding-top: 0.125rem;
 }
 .ls-lift strong {
   font-weight: 500;
@@ -2387,19 +2452,20 @@ button.cal-cell:hover {
   .ls-day-body > * + * {
     margin-top: 0;
   }
-  .ls-day-body > .ls-words + .setup {
-    grid-column: 1 / -1;
-  }
-  /* The plan as it was written: beside the checklist, or in columns on its own. */
-  .ls-plan > .ls-day-body[data-halves] {
+  .ls-day-body[data-plan="beside"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .ls-plan > .ls-day-body:not([data-halves]) {
+  .ls-day-body[data-plan="columns"] {
     display: block;
   }
-  .ls-plan > .ls-day-body:not([data-halves]) > ol {
-    columns: 20rem;
+  .ls-day-body[data-plan="columns"] > ol {
+    display: grid;
+    grid-template: repeat(var(--rows), auto) / repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
     column-gap: 2.5rem;
+  }
+  .ls-day-body[data-plan="columns"] > ol > [data-half] {
+    border-bottom: 0;
   }
 }
 

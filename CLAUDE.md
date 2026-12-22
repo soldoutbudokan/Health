@@ -203,7 +203,8 @@ December 14. What's left is buffer.
   and say in the commit what moved and why.
 - When a session stalls or is skipped, the weight repeats and later rows slide.
 - A `full-body`, `conditioning` or `other` day is written out in `DAY_PLANS` in
-  `src/data/lastStretchDays.ts`. Change it in the same commit as its row.
+  `src/data/lastStretchDays.ts`. Change it in the same commit as its row. The note
+  prints above that list, so it says only what the list doesn't.
 - Ticks come from `sessions.csv`. Nothing on the page is clickable to save.
 - The stretch ends January 3, whatever the bench is doing. The daily routine came
   off on December 15; don't put it back unasked.
@@ -332,10 +333,13 @@ Longer reasoning goes in `docs/training-plan.md`.
   `/next-block` schedule; never put a planned session anywhere else.
 - The dark board across the top is the selected day, with the week strip. Under it are
   the tiles, the meals and the trend charts on the left, and the 2027 goals, the
-  calendar and bodyweight on the right. On a phone the calendar stays above the meals,
-  the charts and bodyweight below them, then training, then the goals.
+  calendar, bodyweight and sleep on the right. On a phone the calendar stays above the
+  meals, the charts and bodyweight below them, then training, the goals and sleep last.
+- The two columns end level on every day: the charts and the calendar's rows stretch
+  (`.grows`), so a chart there is drawn in shares of its height, never in pixels.
 - The calendar prints each week's two averages after its Sunday, underlined green or
-  red, and folds everything older than eight weeks.
+  red, and folds everything older than eight weeks. Picking a day in the fold names it
+  on the fold's line and doesn't open it.
 - The trend charts draw 30 to 36 days a bar each and weekly averages before that
   (`recentByDay()`), averaged as the calendar averages a week. They share one card and
   one line across all four, so a drag reads the same day in every row (`useScrub()`).
@@ -351,6 +355,9 @@ Longer reasoning goes in `docs/training-plan.md`.
   2026 lifts.
 - Bodyweight draws the 7-day average, with each morning as a faint dot and 175–178
   shaded.
+- Sleep draws each night as a bar from bed to waking, in weekly averages and then a
+  night each on the food charts' days. It is ink, since every hue on the page belongs to
+  a food or a session, and it has no target.
 - Meals stay where they are on the phone.
 - **Averages divide by logged days**, not calendar days. The 7-day tiles, the
   calendar's weeks and the on-target figures leave out the unfinished build day, and
@@ -360,6 +367,9 @@ Longer reasoning goes in `docs/training-plan.md`.
 - **Dates are local, never UTC.** Use `toDateKey()`, not `toISOString()`.
 - The nav shows Today, Next Block (2027) and Last Stretch (2026). History, Foods,
   Training and Program build but aren't linked; leave them out of the nav.
+- **The site opens light**, whatever the phone or laptop is set to, at the owner's word
+  on December 22, 2026. Dark is only the button in the bar. Don't add a
+  `prefers-color-scheme` rule.
 - The skin is Iron (`src/app/iron.css`) everywhere but `/next-block`, which wears
   `.arena` (`arena.css`). A restyle changes surfaces and type, never content or what a
   colour means. No text under 12px, and text from the data prints through `typeset()`.

@@ -161,6 +161,8 @@ src/
 │  ├─ TargetCalendar.tsx    Client: a week to a row, a colour to a day, two averages
 │  ├─ FoodCharts.tsx        Client: calories, protein, fiber and sodium on one line of days
 │  ├─ BodyweightChart.tsx   Client: the 7-day average over the mornings
+│  ├─ SleepChart.tsx        Client: each night from bed to waking
+│  ├─ TrendAxis.tsx         The dates and the two halves those charts share
 │  ├─ GoalTrendsChart.tsx   Client: the 2027 goals
 │  ├─ History.tsx           Client: range selector, daily table, export
 │  ├─ Meters.tsx            Rings and the macro split — presentational
@@ -198,13 +200,14 @@ src/
    ├─ planLoads.ts          Pure: the weights a planned day prints.
    ├─ dayTraining.ts        Pure: a logged session as the pages show it.
    ├─ foodDays.ts           Pure: the calendar's days and weeks.
+   ├─ sleep.ts              Pure: a check-in's night, and the averages of them.
    ├─ portion.ts            How much was eaten, as a person would say it.
    ├─ setUnits.ts           A day's sets of a lift, written one way everywhere.
    ├─ goalTrends.ts         Pure: the 2027 goals over time.
    ├─ cardioChallenge.ts    Pure: the pace to beat on a cardio card.
    ├─ useDrawer.ts          A day that opens under its week.
    ├─ useScrub.ts           One pointer and one tab stop for a whole chart.
-   ├─ trendWindow.ts        Weekly averages, then the last month by day.
+   ├─ trendWindow.ts        Weekly averages, then the last month by day, and where each bar stands.
    ├─ nutrition.ts          All the maths. Local dates, per-logged-day averages.
    ├─ training.ts           Top sets, pace, compliance, plan comparison.
    ├─ labels.ts             Hydration-safe date labels.

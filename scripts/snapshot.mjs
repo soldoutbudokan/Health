@@ -21,8 +21,8 @@
  * left looking clickable, because a dead button that looks alive reads as a
  * bug.
  *
- * Dark mode survives. Theming is driven by `prefers-color-scheme` in the CSS,
- * and only the manual override needed JavaScript.
+ * It is light, as the site is. Dark is a choice made with the toggle, and that
+ * needs JavaScript.
  *
  * Usage: npm run snapshot   (runs the build first, then this)
  */
@@ -170,8 +170,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Health — snapshot</title>
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f9f7">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0d0d">
+<meta name="theme-color" content="#1c1c1a">
 <style>
 ${css}
 </style>

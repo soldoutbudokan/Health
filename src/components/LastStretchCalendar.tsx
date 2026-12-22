@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { LiftTable } from "@/components/LiftTable";
 import type { DaySession } from "@/lib/dayTraining";
 import { PHASES, tally, type DayStatus, type DayView, type WeekView } from "@/lib/lastStretch";
@@ -192,13 +192,15 @@ function Words({ view }: { view: DayView }) {
 
 /** The session as it was written, with the weight and the last time each lift was done. */
 function Written({ view }: { view: DayView }) {
+  // Down the first column, then the second.
+  const half = Math.ceil(view.lifts.length / 2);
   return (
-    <ol className="ls-written">
+    <ol style={{ "--rows": half } as CSSProperties}>
       {view.lifts.map((l, i) => {
         const dose = l.planned ?? l.prescription;
         const small = [l.planned && l.prescription, l.last && `Last: ${l.last}`].filter(Boolean).join(". ");
         return (
-          <li key={`${l.exercise}-${i}`} className="ls-lift">
+          <li key={`${l.exercise}-${i}`} className="ls-lift" data-half={i === half - 1 ? "" : undefined}>
             <strong>
               {l.exercise}
               {l.optional && <small>, optional</small>}
@@ -235,11 +237,21 @@ function Written({ view }: { view: DayView }) {
   );
 }
 
+/** The plan's own list, in columns, or beside the trap bar's checklist on a day that has one. */
+function PlanBody({ view }: { view: DayView }) {
+  const setup = view.lifts.find((l) => l.setup)?.setup;
+  return (
+    <div className="ls-day-body" data-plan={setup ? "beside" : "columns"}>
+      <Written view={view} />
+      {setup && <TrapBarSetup setup={setup} />}
+    </div>
+  );
+}
+
 /**
- * The opened day: the session on the left and what was said about it on the
- * right. A day that was trained shows each lift's plan beside what was done, and
- * folds the plan as it was written, with the trap bar's ramp and checklist. One
- * still to come is the plan.
+ * The opened day. One that was trained has each lift's plan beside what was done,
+ * then what was said about it, and folds the plan as it was written. One with
+ * nothing logged is the plan: its note, then its list.
  */
 function Detail({
   view,
@@ -254,7 +266,6 @@ function Detail({
 }) {
   const { plan, status, lifts, logged } = view;
   const s = STATUS[status];
-  const setup = lifts.find((l) => l.setup)?.setup;
   const trained = logged.length > 0;
 
   return (
@@ -296,25 +307,20 @@ function Detail({
             </p>
           )
         )}
-        {/* A day off is its note. */}
-        {!trained && lifts.length === 0 && plan.note && <p className="ls-day-note">{typeset(plan.note)}</p>}
+        {!trained && plan.note && <p className="ls-day-note">{typeset(plan.note)}</p>}
       </header>
 
-      {(trained || lifts.length > 0) && (
+      {!trained && lifts.length > 0 && <PlanBody view={view} />}
+      {trained && (
         <div className="ls-day-body">
-          {trained ? (
-            <div className="ls-logged">
-              {logged.map((l, i) => (
-                <Logged key={`${l.type}-${i}`} session={l} named={logged.length > 1 || l.type !== plan.slot} />
-              ))}
-            </div>
-          ) : (
-            <Written view={view} />
-          )}
+          <div className="ls-logged">
+            {logged.map((l, i) => (
+              <Logged key={`${l.type}-${i}`} session={l} named={logged.length > 1 || l.type !== plan.slot} />
+            ))}
+          </div>
           <div className="ls-words">
             <Words view={view} />
           </div>
-          {!trained && setup && <TrapBarSetup setup={setup} />}
         </div>
       )}
       {trained && lifts.length > 0 && (
@@ -323,10 +329,7 @@ function Detail({
             <h4>The plan as it was written</h4>
             <Caret className="fold-caret" size={16} />
           </summary>
-          <div className="ls-day-body" data-halves={setup ? "" : undefined}>
-            <Written view={view} />
-            {setup && <TrapBarSetup setup={setup} />}
-          </div>
+          <PlanBody view={view} />
         </details>
       )}
     </section>

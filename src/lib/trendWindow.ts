@@ -1,5 +1,6 @@
 import type { TrendBreak, TrendPoint } from "@/components/TrendChart";
-import { addDays, parseDateKey } from "@/lib/nutrition";
+import { addDays } from "@/lib/nutrition";
+import { breakAt, mondayOf } from "@/lib/foodDays";
 
 /** At least this many days are drawn one bar each. */
 const RECENT_DAYS = 30;
@@ -7,30 +8,38 @@ const RECENT_DAYS = 30;
 const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
 
 /**
- * Daily points in, and out come weekly averages for the older ones followed by
- * the recent days. A bar a day was too thin to read on a phone by day 140.
- *
- * The days start on a Monday, so there are 30 to 36 of them and every older
- * week is whole. A week averages as it does on the target calendar: logged days
- * outside the breaks, divided by those days, and a week of only break days
- * averages those. One partly recorded day makes its week's average a floor.
+ * Daily points in, and out come the older ones by the Monday they fall under,
+ * then the recent ones. A bar a day was too thin to read on a phone by day 140.
+ * The recent days start on a Monday, so there are 30 to 36 of them and every
+ * older week is whole.
+ */
+export function weeksThenDays<T extends { date: string }>(
+  points: T[],
+  today: string,
+): { weeks: [string, T[]][]; recent: T[] } {
+  const from = mondayOf(addDays(today, 1 - RECENT_DAYS));
+  const weeks = new Map<string, T[]>();
+  for (const p of points) {
+    if (p.date >= from) continue;
+    const key = mondayOf(p.date);
+    weeks.set(key, [...(weeks.get(key) ?? []), p]);
+  }
+  return { weeks: [...weeks], recent: points.filter((p) => p.date >= from) };
+}
+
+/**
+ * The food's points, averaged. A week averages as it does on the target
+ * calendar: logged days outside the breaks, divided by those days, and a week of
+ * only break days averages those. One partly recorded day makes its week's
+ * average a floor.
  */
 export function recentByDay(
   points: TrendPoint[],
   breaks: TrendBreak[],
   today: string,
 ): TrendPoint[] {
-  const monday = (key: string) => addDays(key, -((parseDateKey(key).getDay() + 6) % 7));
-  const from = monday(addDays(today, 1 - RECENT_DAYS));
-
-  const weeks = new Map<string, TrendPoint[]>();
-  for (const p of points) {
-    if (p.date >= from) continue;
-    const key = monday(p.date);
-    weeks.set(key, [...(weeks.get(key) ?? []), p]);
-  }
-
-  const averages = [...weeks].map(([start, days]): TrendPoint => {
+  const { weeks, recent } = weeksThenDays(points, today);
+  const averages = weeks.map(([start, days]): TrendPoint => {
     const logged = days.filter((p) => p.logged);
     const home = logged.filter((p) => !breaks.some((b) => p.date >= b.start && p.date <= b.end));
     const counted = home.length > 0 ? home : logged;
@@ -45,5 +54,52 @@ export function recentByDay(
     };
   });
 
-  return [...averages, ...points.filter((p) => p.date >= from)];
+  return [...averages, ...recent];
+}
+
+/** How many days wide a week's bar is, and the gap where the days take over. */
+const WEEK_W = 1.6;
+const SPLIT_W = 1.5;
+
+/** Where a bar stands across its plot, in percent. */
+export interface Slot {
+  x: number;
+  w: number;
+}
+
+type Spot = Pick<TrendPoint, "date" | "end">;
+
+/** How many of the points are a week's average. They come first. */
+export const weeksIn = (points: Spot[]) => points.filter((p) => p.end !== undefined).length;
+
+/** One slot a point, wider for a week than for a day, with a gap where the days start. */
+export function slotsFor(points: Spot[]): Slot[] {
+  const weekly = weeksIn(points);
+  const split = weekly > 0 && weekly < points.length ? SPLIT_W : 0;
+  const total = weekly * WEEK_W + split + (points.length - weekly);
+  let at = 0;
+  return points.map((p, i) => {
+    if (i === weekly) at += split;
+    const w = p.end ? WEEK_W : 1;
+    const slot = { x: (at / total) * 100, w: (w / total) * 100 };
+    at += w;
+    return slot;
+  });
+}
+
+/** The break a point falls in. A week counts when all of it was away. */
+export const awayAt = (breaks: TrendBreak[], p: Spot) =>
+  breaks.find((b) => p.date >= b.start && (p.end ?? p.date) <= b.end) ?? (p.end ? undefined : breakAt(breaks, p.date));
+
+/** The stretches away, a run of slots to a band, to shade behind the bars. */
+export function awayBands(points: Spot[], slots: Slot[], breaks: TrendBreak[]): Slot[] {
+  const bands: Slot[] = [];
+  points.forEach((p, i) => {
+    const b = awayAt(breaks, p);
+    if (!b) return;
+    const last = bands[bands.length - 1];
+    if (i > 0 && awayAt(breaks, points[i - 1]) === b && last) last.w = slots[i].x + slots[i].w - last.x;
+    else bands.push({ ...slots[i] });
+  });
+  return bands;
 }

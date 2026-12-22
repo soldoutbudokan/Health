@@ -1,5 +1,6 @@
 import { round } from "@/lib/nutrition";
 import { dayName, typeset } from "@/lib/labels";
+import { clockAt, hoursAsleep, nightOf } from "@/lib/sleep";
 import {
   breakOn,
   dailyDaysIn,
@@ -12,41 +13,15 @@ import type { Checkin, Session, TrainingBreak } from "@/lib/trainingTypes";
 import type { DaySession } from "@/lib/dayTraining";
 import { WeekStrip, stripStart } from "@/components/WeekStrip";
 
-/** "23:00" → "11:00 pm". The file stores a local 24-hour clock. */
-function formatClock(hhmm: string): string {
-  const [h, m] = hhmm.split(":").map(Number);
-  const suffix = h < 12 ? "am" : "pm";
-  const hour = h % 12 === 0 ? 12 : h % 12;
-  return `${hour}:${String(m).padStart(2, "0")} ${suffix}`;
-}
-
-/** Minutes slept, with the start on the evening before the end. */
-function sleepMinutes(start: string, end: string): number {
-  const [sh, sm] = start.split(":").map(Number);
-  const [eh, em] = end.split(":").map(Number);
-  const s = sh * 60 + sm;
-  const e = eh * 60 + em;
-  return e >= s ? e - s : e + 24 * 60 - s;
-}
-
-function formatDuration(min: number): string {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return m === 0 ? `${h} h` : `${h} h ${m} m`;
-}
-
 /** The morning's readings as figures. Only what was taken is shown. */
 function CheckinFacts({ checkin }: { checkin: Checkin }) {
   const facts: { what: string; value: string; unit?: string; sub?: string }[] = [];
   if (checkin.bodyweightLbs !== undefined) {
     facts.push({ what: "Weight", value: `${round(checkin.bodyweightLbs, 1)}`, unit: "lb" });
   }
-  if (checkin.sleepStart && checkin.sleepEnd) {
-    facts.push({
-      what: "Sleep",
-      value: formatDuration(sleepMinutes(checkin.sleepStart, checkin.sleepEnd)),
-      sub: `${formatClock(checkin.sleepStart)} to ${formatClock(checkin.sleepEnd)}`,
-    });
+  const night = nightOf(checkin);
+  if (night) {
+    facts.push({ what: "Sleep", value: hoursAsleep(night), sub: `${clockAt(night.bed)} to ${clockAt(night.wake)}` });
   }
   if (checkin.restingHrBpm !== undefined) {
     facts.push({ what: "Resting heart rate", value: `${checkin.restingHrBpm}`, unit: "bpm" });

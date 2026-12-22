@@ -28,13 +28,12 @@ interface Props {
   target: { min: number; max: number };
   /** The page's selected day: the figure starts on the last reading up to it. */
   date?: string;
-  height?: number;
 }
 
 /** At least eight weeks of window, stretched to include every reading. */
 const MIN_WINDOW_DAYS = 56;
 
-export function BodyweightChart({ points, today, target, date = today, height = 150 }: Props) {
+export function BodyweightChart({ points, today, target, date = today }: Props) {
   const averages = useMemo(() => weeklyAverage(points), [points]);
 
   const early = addDays(today, -MIN_WINDOW_DAYS);
@@ -60,7 +59,7 @@ export function BodyweightChart({ points, today, target, date = today, height = 
   const pad = Math.max((hi - lo) * 0.1, 1);
   const yMin = lo - pad;
   const yMax = hi + pad;
-  const y = (v: number) => height - ((v - yMin) / (yMax - yMin)) * height;
+  const y = (v: number) => 100 - ((v - yMin) / (yMax - yMin)) * 100;
 
   // Y axis: round-number ticks inside the padded domain, at most about six.
   const step = [0.5, 1, 2, 5, 10, 20].find((s) => (yMax - yMin) / s <= 6) ?? 50;
@@ -88,52 +87,48 @@ export function BodyweightChart({ points, today, target, date = today, height = 
       </header>
 
       <div className="bw-plot">
-        <div style={{ height }} aria-hidden="true">
-          {ticks.map((t) => (
-            <span key={t} className="tnum" style={{ top: y(t) }}>
-              {t}
-            </span>
-          ))}
-        </div>
-        <div style={{ height }}>
-          <svg width="100%" height={height} viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true">
-            <rect
-              x="0"
-              width="100"
-              y={y(target.max)}
-              height={y(target.min) - y(target.max)}
-              fill="var(--status-good)"
-              fillOpacity="0.2"
-            />
-            {ticks.map((t) => (
-              <line key={t} x1="0" x2="100" y1={y(t)} y2={y(t)} stroke="var(--grid)" vectorEffect="non-scaling-stroke" />
-            ))}
-            <path
-              d={path}
-              fill="none"
-              stroke="var(--text-primary)"
-              strokeWidth="2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          {/* HTML dots, because the stretched SVG would squash circles into ellipses. */}
-          {points.map((p, i) => (
-            <i
-              key={p.date}
-              aria-hidden="true"
-              data-here={i === at ? "" : undefined}
-              style={{ left: `${x(p.date)}%`, top: y(p.lbs) }}
-            />
-          ))}
-          <div
-            {...bind}
-            className="fc-scrub"
-            aria-label="Bodyweight. The arrow keys move a reading at a time."
-            aria-valuetext={`${formatDay(here.date, today)}: ${reading}, ${average}. The cut stops at ${target.min} to ${target.max}.`}
+        {ticks.map((t) => (
+          <span key={t} className="tnum" style={{ top: `${y(t)}%` }} aria-hidden="true">
+            {t}
+          </span>
+        ))}
+        <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <rect
+            x="0"
+            width="100"
+            y={y(target.max)}
+            height={y(target.min) - y(target.max)}
+            fill="var(--status-good)"
+            fillOpacity="0.2"
           />
-        </div>
+          {ticks.map((t) => (
+            <line key={t} x1="0" x2="100" y1={y(t)} y2={y(t)} stroke="var(--grid)" vectorEffect="non-scaling-stroke" />
+          ))}
+          <path
+            d={path}
+            fill="none"
+            stroke="var(--text-primary)"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        {/* HTML dots, because the stretched SVG would squash circles into ellipses. */}
+        {points.map((p, i) => (
+          <i
+            key={p.date}
+            aria-hidden="true"
+            data-here={i === at ? "" : undefined}
+            style={{ left: `${x(p.date)}%`, top: `${y(p.lbs)}%` }}
+          />
+        ))}
+        <div
+          {...bind}
+          className="fc-scrub"
+          aria-label="Bodyweight. The arrow keys move a reading at a time."
+          aria-valuetext={`${formatDay(here.date, today)}: ${reading}, ${average}. The cut stops at ${target.min} to ${target.max}.`}
+        />
       </div>
       <p className="bw-dates" aria-hidden="true">
         <span>{monthDay(windowStart)}</span>

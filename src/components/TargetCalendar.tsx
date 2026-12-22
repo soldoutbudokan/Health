@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { Goals, LogEntry, MealSlot } from "@/lib/types";
 import {
   addDays,
@@ -20,7 +20,7 @@ import {
   type DayTotals,
   type WeekTotals,
 } from "@/lib/foodDays";
-import { dateRange, formatDay, formatFullDay } from "@/lib/labels";
+import { dateRange, formatDay, formatFullDay, monthDay } from "@/lib/labels";
 import { Caret } from "@/components/Marks";
 import type { TrendBreak } from "@/components/TrendChart";
 
@@ -45,7 +45,8 @@ import type { TrendBreak } from "@/components/TrendChart";
  * those days, never by seven. A week of only break days averages those.
  *
  * Standing, like the charts: the weeks don't move with the selected day. It is
- * outlined, and any day since the log began can be picked. The line under the
+ * outlined, and any day since the log began can be picked. A day in the folded
+ * weeks is named on the fold, which stays as it was left. The line under the
  * heading reads the day, since on a phone the rings are a screen away, and a
  * mouse or the keyboard also gets a card with the day's meters and its meals.
  */
@@ -105,11 +106,6 @@ export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected
   const mondays: string[] = [];
   for (let m = mondayOf(first); m <= builtOn; m = addDays(m, 7)) mondays.push(m);
   const openFrom = mondays[Math.max(0, mondays.length - OPEN_WEEKS)];
-
-  // A day picked from the bar can be in the folded weeks, and the outline with it.
-  useEffect(() => {
-    if (selected < openFrom) setUnfolded(true);
-  }, [selected, openFrom]);
 
   if (entries.length === 0) return null;
 
@@ -248,8 +244,8 @@ export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected
     );
   };
 
-  const grid = (shown: string[]) => (
-    <div className="cal-grid">
+  const grid = (shown: string[], standing = false) => (
+    <div className={standing ? "cal-grid cal-weeks" : "cal-grid"}>
       {shown.flatMap((monday, i) => {
         const days = Array.from({ length: 7 }, (_, k) => addDays(monday, k));
         // Named on the row its first falls in, and on the top row whatever that holds.
@@ -310,6 +306,11 @@ export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected
           <summary>
             {plural(older.length, "earlier week")}
             <span>from {parseDateKey(first).toLocaleDateString("en-US", { month: "long", day: "numeric" })}</span>
+            {selected < openFrom && !unfolded && (
+              <b className="tnum" title="The selected day is in these weeks">
+                {monthDay(selected)}
+              </b>
+            )}
             <Caret className="fold-caret" />
           </summary>
           {heads}
@@ -317,7 +318,7 @@ export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected
         </details>
       )}
       {heads}
-      {grid(mondays.filter((m) => m >= openFrom))}
+      {grid(mondays.filter((m) => m >= openFrom), true)}
 
       <ul className="cal-key">
         {(Object.keys(STATUS) as TargetStatus[]).map((s) => (
