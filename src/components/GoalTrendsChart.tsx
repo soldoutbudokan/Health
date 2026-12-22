@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
-import { parseDateKey } from "@/lib/nutrition";
-import { formatDay } from "@/lib/labels";
+import { dayNumber } from "@/lib/nutrition";
+import { formatDay, monthDay } from "@/lib/labels";
+import { useScrub } from "@/lib/useScrub";
 import type { GoalTrend } from "@/lib/goalTrends";
 
 /**
@@ -10,9 +10,9 @@ import type { GoalTrend } from "@/lib/goalTrends";
  * heart rate, the longest run, the incline press on each tool and the approach
  * jump. It charted the trap bar, squat and bench until December 21, 2026.
  *
- * Each goal gets its own y-scale. The same HTML-marker trick as the other
- * charts keeps the dots round under the stretched SVG. A goal with nothing
- * logged is one line of text, not an empty plot.
+ * Each goal gets its own y-scale. The dots are HTML, which keeps them round
+ * over the stretched SVG. A goal is plotted from its second reading: a lone dot
+ * in an empty box said less than its number.
  */
 
 interface Props {
@@ -22,8 +22,6 @@ interface Props {
   /** Height of each goal's plot. */
   height?: number;
 }
-
-const day = (key: string) => parseDateKey(key).getTime() / 86_400_000;
 
 function TrendRow({
   trend,
@@ -36,150 +34,104 @@ function TrendRow({
   today: string;
   height: number;
 }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const clipId = useId();
-
-  const t0 = day(windowStart);
-  const span = day(today) - t0 || 1;
-  const W = 100;
-  const x = (key: string) => ((day(key) - t0) / span) * W;
+  const { points, target } = trend;
+  const t0 = dayNumber(windowStart);
+  const span = dayNumber(today) - t0 || 1;
+  // A sliver of room at each end, so the first and last dots aren't cut in half.
+  const x = (key: string) => 1.5 + ((dayNumber(key) - t0) / span) * 97;
+  const { at, live, bind } = useScrub(
+    points.map((p) => x(p.date) / 100),
+    points.length - 1,
+    trend.id,
+  );
 
   // The target sits in the scale so the gap to it is always in frame.
-  const { target } = trend;
-  const values = trend.points.map((p) => p.value).concat(target ?? []);
+  const values = points.map((p) => p.value).concat(target ?? []);
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const pad = Math.max((hi - lo) * 0.15, 2);
-  const yMin = lo - pad;
-  const yMax = hi + pad;
-  const y = (v: number) => height - ((v - yMin) / (yMax - yMin)) * height;
+  const y = (v: number) => height - ((v - lo + pad) / (hi - lo + 2 * pad)) * height;
 
-  const path = trend.points
-    .map((p, i) => `${i === 0 ? "M" : "L"}${x(p.date).toFixed(2)},${y(p.value).toFixed(2)}`)
-    .join(" ");
-
-  const latest = trend.points[trend.points.length - 1];
-  const active = hover !== null ? trend.points[hover] : null;
+  const here = points[at];
 
   return (
-    <div>
-      <div className="mb-1 flex items-baseline justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-ink-2">
-          <span
-            aria-hidden
-            className="inline-block h-2 w-2 shrink-0 rounded-full"
-            style={{ background: trend.colour }}
-          />
-          <span className="truncate">{trend.name}</span>
-        </span>
-        <span className="tnum shrink-0 text-xs text-muted">
-          {active
-            ? `${formatDay(active.date, today)} · ${active.label}`
-            : [latest ? latest.label : "none logged yet", trend.targetLabel].filter(Boolean).join(" · ")}
-        </span>
-      </div>
+    <li className="goal-row">
+      <span>{trend.name}</span>
+      <b className="tnum" data-none={here ? undefined : ""}>
+        {here ? here.label : "None logged yet"}
+      </b>
+      <small className="tnum">
+        <span>{trend.targetLabel}</span>
+        {here && <span data-live={live ? "" : undefined}>{formatDay(here.date, today)}</span>}
+      </small>
 
-      {trend.points.length > 0 && (
-      <div className="relative" style={{ height }} onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}>
-        <svg
-          width="100%"
-          height={height}
-          viewBox={`0 0 ${W} ${height}`}
-          preserveAspectRatio="none"
-          role="img"
-          aria-label={[
-            `${trend.name}: ${trend.points.length} reading${trend.points.length === 1 ? "" : "s"}`,
-            latest && `latest ${latest.label} on ${latest.date}`,
-            trend.targetLabel,
-          ]
-            .filter(Boolean)
-            .join(", ")}
-        >
-          <defs>
-            <clipPath id={clipId}>
-              <rect x="0" y="0" width={W} height={height} />
-            </clipPath>
-          </defs>
-
-          <g clipPath={`url(#${clipId})`}>
+      {points.length > 1 && (
+        <div className="goal-plot" style={{ height }}>
+          <svg width="100%" height={height} viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true">
             {target !== undefined && (
               <line
                 x1="0"
-                x2={W}
+                x2="100"
                 y1={y(target)}
                 y2={y(target)}
-                stroke="var(--baseline)"
+                stroke="var(--text-primary)"
                 strokeWidth="1.5"
-                strokeDasharray="3 3"
                 vectorEffect="non-scaling-stroke"
               />
             )}
-            {path && (
-              <path
-                d={path}
-                fill="none"
-                stroke={trend.colour}
-                strokeWidth="2"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-            )}
-          </g>
-        </svg>
-
-        {trend.points.map((p, i) => {
-          return (
-            <button
+            <path
+              d={points.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.date).toFixed(2)},${y(p.value).toFixed(2)}`).join(" ")}
+              fill="none"
+              stroke={trend.colour}
+              strokeWidth="2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          {points.map((p, i) => (
+            <i
               key={p.date}
-              type="button"
-              className="absolute grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full"
-              style={{ left: `${x(p.date)}%`, top: `${(y(p.value) / height) * 100}%` }}
-              onMouseEnter={() => setHover(i)}
-              onFocus={() => setHover(i)}
-              onBlur={() => setHover(null)}
-              onClick={() => setHover(i)}
-              aria-label={`${trend.name}, ${formatDay(p.date, today)}: ${p.label}`}
-            >
-              <span
-                className="block rounded-full transition-transform"
-                style={{
-                  width: hover === i ? 11 : 8,
-                  height: hover === i ? 11 : 8,
-                  background: trend.colour,
-                  border: `2px solid ${trend.colour}`,
-                }}
-              />
-            </button>
-          );
-        })}
-      </div>
+              aria-hidden="true"
+              data-here={i === at ? "" : undefined}
+              style={{ left: `${x(p.date)}%`, top: y(p.value), background: trend.colour }}
+            />
+          ))}
+          <div
+            {...bind}
+            className="fc-scrub"
+            aria-label={`${trend.name}. The arrow keys move a reading at a time.`}
+            aria-valuetext={`${formatDay(here.date, today)}: ${here.label}`}
+          />
+        </div>
       )}
-    </div>
+    </li>
   );
 }
 
 export function GoalTrendsChart({ trends, windowStart, today, height = 56 }: Props) {
-  return (
-    <figure className="card p-4">
-      <figcaption className="mb-3 flex items-baseline justify-between gap-2">
-        <h3 className="shrink-0 text-sm font-semibold">2027 goals</h3>
-        <span className="min-w-0 truncate text-xs text-muted">from the log</span>
-      </figcaption>
+  const drawn = trends.some((t) => t.points.length > 1);
 
-      <div className="space-y-3">
+  return (
+    <section className="card goals">
+      <h2>2027 goals</h2>
+      <ul>
         {trends.map((t) => (
           <TrendRow key={t.id} trend={t} windowStart={windowStart} today={today} height={height} />
         ))}
-      </div>
-
-      <div className="mt-2 flex justify-between text-[10px] text-muted">
-        <span>{formatDay(windowStart, today)}</span>
-        <span>{formatDay(today, today)}</span>
-      </div>
-      <p className="mt-1.5 text-[11px] leading-snug text-muted">
-        Dashed: the target. The run is each week&rsquo;s longest. The jump is height from air time on film, against what a dunk needs.
-      </p>
-    </figure>
+      </ul>
+      {drawn && (
+        <>
+          <p className="goal-dates" aria-hidden="true">
+            <span>{monthDay(windowStart)}</span>
+            <span>{monthDay(today)}</span>
+          </p>
+          <p className="chart-note">
+            The flat line is the target. The run is each week&rsquo;s longest, and the jump is height from air time on
+            film.
+          </p>
+        </>
+      )}
+    </section>
   );
 }

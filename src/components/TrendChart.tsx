@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { parseDateKey, round } from "@/lib/nutrition";
-import { formatDay } from "@/lib/labels";
+import { round } from "@/lib/nutrition";
+import { dateRange, formatDay, monthDay } from "@/lib/labels";
 
 export interface TrendPoint {
   date: string;
@@ -58,9 +58,7 @@ interface Props {
    */
   caption?: string;
   /**
-   * Accessible name, when the displayed title is an abbreviation. Sodium's
-   * chart is titled "Na" to keep the heading on one line; a screen reader
-   * should still hear the word.
+   * Accessible name, when the displayed title is an abbreviation.
    */
   label?: string;
   /**
@@ -72,14 +70,7 @@ interface Props {
   height?: number;
 }
 
-const monthDay = (key: string) =>
-  parseDateKey(key).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-
-/** "Nov 2–8", or "Sep 28 – Oct 4" across a month. */
-const range = (from: string, to: string) =>
-  from.slice(0, 7) === to.slice(0, 7)
-    ? `${monthDay(from)}–${Number(to.slice(8))}`
-    : `${monthDay(from)} – ${monthDay(to)}`;
+const count = (n: number) => round(n).toLocaleString("en-US");
 
 /**
  * Daily totals over time. Deliberately two separate charts rather than one
@@ -137,7 +128,7 @@ export function TrendChart({
   const weekly = points.filter((p) => p.end !== undefined).length;
   const split = weekly > 0 && weekly < points.length;
   const slots = points.length + (split ? 1 : 0);
-  const gap = Math.min(1.6, W / slots / 2);
+  const gap = Math.min(1.6, (W / slots) * 0.4);
   const barW = (W - gap * (slots - 1)) / slots;
   const xAt = (i: number) => (i + (split && i >= weekly ? 1 : 0)) * (barW + gap);
 
@@ -168,11 +159,11 @@ export function TrendChart({
   // would put the floor caveat in front of sighted readers only.
   const readout = (p: TrendPoint) =>
     p.logged
-      ? `${p.partial ? "≥" : ""}${round(p.value)} ${unit}`
+      ? `${p.partial ? "≥\u2009" : ""}${count(p.value)} ${unit}`
       : "not logged";
 
   const name = (p: TrendPoint) =>
-    p.end ? `${range(p.date, p.end)} average` : formatDay(p.date, today);
+    p.end ? `${dateRange(p.date, p.end)} average` : formatDay(p.date, today);
   const breakOf = (p: TrendPoint) =>
     breaks.find((b) => p.date >= b.start && (p.end ?? p.date) <= b.end);
 
@@ -180,14 +171,17 @@ export function TrendChart({
   const activeBreak = active && breakOf(active);
 
   return (
-    <figure className="card p-4">
-      <figcaption className="mb-3 flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold">{title}</h3>
-        <span className="tnum text-xs text-muted">
+    <figure className="card chart">
+      <figcaption className="chart-head">
+        <h3>{title}</h3>
+        {/* The figure first: this line is cut short where it doesn't fit. */}
+        <span className="tnum" data-live={active ? "" : undefined}>
           {active
-            ? `${name(active)} · ${readout(active)}${activeBreak ? ` · ${activeBreak.label}` : ""}`
+            ? [readout(active), active.end ? dateRange(active.date, active.end) : formatDay(active.date, today), activeBreak?.label]
+                .filter(Boolean)
+                .join(", ")
             : shownGoal
-              ? `target ${round(shownGoal)} ${unit}`
+              ? `target ${count(shownGoal)} ${unit}`
               : band
                 ? `target ${band.min}–${band.max} ${unit}`
                 : (caption ?? "")}
@@ -250,7 +244,7 @@ export function TrendChart({
               y="0"
               width={b.width}
               height={height}
-              fill="var(--track)"
+              fill="var(--away)"
             />
           ))}
 
@@ -262,7 +256,7 @@ export function TrendChart({
               width={W}
               height={Math.max(0, y(band.min) - y(band.max))}
               fill={color}
-              opacity={0.1}
+              opacity={0.16}
             />
           )}
 
@@ -275,8 +269,8 @@ export function TrendChart({
               y1={y(r.goal)}
               y2={y(r.goal)}
               stroke="var(--baseline)"
-              strokeWidth="0.5"
-              strokeDasharray="2 2"
+              strokeWidth="1.25"
+              strokeDasharray="4 3"
               vectorEffect="non-scaling-stroke"
             />
           ))}
@@ -287,8 +281,8 @@ export function TrendChart({
               y1={y(goal)}
               y2={y(goal)}
               stroke="var(--baseline)"
-              strokeWidth="0.5"
-              strokeDasharray="2 2"
+              strokeWidth="1.25"
+              strokeDasharray="4 3"
               vectorEffect="non-scaling-stroke"
             />
           )}
@@ -299,8 +293,8 @@ export function TrendChart({
               y1={y(band.min)}
               y2={y(band.min)}
               stroke="var(--baseline)"
-              strokeWidth="0.5"
-              strokeDasharray="2 2"
+              strokeWidth="1.25"
+              strokeDasharray="4 3"
               vectorEffect="non-scaling-stroke"
             />
           )}
@@ -328,8 +322,10 @@ export function TrendChart({
                       x={x}
                       y={height - h}
                       width={barW}
-                      height={h}
-                      rx={1.4}
+                      // Runs past the baseline, so the clip squares its foot.
+                      height={h + 6}
+                      rx={barW * 0.4}
+                      ry={3}
                       fill={p.partial ? `url(#${hatchId})` : color}
                       opacity={hover === null || isHover ? 1 : 0.45}
                       className="transition-opacity duration-150"
@@ -376,7 +372,7 @@ export function TrendChart({
         </div>
       </div>
 
-      <div className="mt-2 flex justify-between text-[10px] text-muted">
+      <div className="axis">
         {split ? (
           <>
             <span className="shrink-0" style={{ width: `${xAt(weekly)}%` }}>

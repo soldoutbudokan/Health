@@ -2,19 +2,12 @@ import { PROGRAM, exerciseOn } from "@/data/program";
 import { DAY_PLANS } from "@/data/lastStretchDays";
 import { addDays } from "./nutrition";
 import { formatDay } from "./labels";
-import {
-  bestReps,
-  bestWeight,
-  byExercise,
-  sameExercise,
-  sessionSets,
-  setLabel,
-  topSet,
-} from "./training";
+import { daySession, type DaySession } from "./dayTraining";
+import { benchMaxReps, plannedLoad, prescriptionOn } from "./planLoads";
+import { bestReps, bestWeight, sameExercise, setLabel, topSet } from "./training";
 import {
   CARDIO_SESSIONS,
   GYM_SESSIONS,
-  SESSION_LABELS,
   type Session,
   type SessionType,
   type TrainingGoals,
@@ -129,7 +122,7 @@ export interface PlanDay {
 
 export const PHASES: Record<string, { label: string; blurb: string }> = {
   break: {
-    label: "The break",
+    label: "Away in BC",
     blurb: "BC, and the first deload in the log. The away routine plus the trunk block, daily.",
   },
   return: {
@@ -156,9 +149,9 @@ export const PHASES: Record<string, { label: string; blurb: string }> = {
       "Where the goals close. Trap bar 290 and squat 220 on Nov 17, then Mexico, then 290 and 220 again on Dec 1, 295 and the squat's 225 × 5 on Dec 9, and the trap bar's 300 × 5 on Dec 14. Ten pullups came early, on Oct 25.",
   },
   contingency: {
-    label: "Contingency",
+    label: "Buffer",
     blurb:
-      "Buffer after the goals, to Jan 3. Both lifts closed, so the rest of the week of Dec 14 is off and the triples at 300 came out: the trap bar stays at 240 or under from here. Dec 21 was skipped for the right wrist, so Dec 29, at a gym in BC, is the first try at the next block's heavy day. BC runs from Dec 24 on one gym day a week, with the bike on every other day, about four hours a week with two hard rides, and pushups, rows, curls and calf raises at the house twice a week; the ceiling there is too low for jumps. The daily routine came off the calendar on Dec 15. The next block starts Jan 4.",
+      "The goals are closed, so the trap bar stays at 240 or under from here. BC from Dec 24: one gym day a week, the bike on every other day with two hard rides, and pushups, rows, curls and calf raises at the house twice a week.",
   },
 };
 
@@ -223,34 +216,22 @@ export interface RampStep {
   perSide: string;
 }
 
-export interface LoggedLift {
-  exercise: string;
-  sets: string;
-  /** "125", or "120 × 6" where the plan sets the reps. */
-  planned?: string;
-  verdict?: "hit" | "under" | "over";
-}
-
 export interface DayView {
   plan: PlanDay;
   status: DayStatus;
   /**
    * What the cell shows under the session name, one entry per line:
    * "270 / 185" (trap bar, squat — top sets only; the back-offs are in the
-   * day's detail) on a lower day, "165 / 150" (top set, back-offs) on a heavy
-   * upper, "135 ×8" then "test" on a light upper with a pullup test. A phone
-   * splits the "a / b" line in two.
+   * day's detail) on a lower day, "bar 240" once the squat had closed,
+   * "165 / 150" (top set, back-offs) on a heavy upper, "135 × 8" then "pullup
+   * test" on a light upper with one. A phone splits the "a / b" line in two.
    */
   summary: string[];
   lifts: PlannedLift[];
-  logged?: {
-    type: SessionType;
-    label: string;
-    fatigue?: number;
-    flags: string[];
-    note?: string;
-    lifts: LoggedLift[];
-  };
+  /** What the log has for the date, in the order it was done. */
+  logged: DaySession[];
+  /** The session that speaks for the tile. */
+  lead?: SessionType;
 }
 
 export interface WeekView {
@@ -371,81 +352,6 @@ function trapBarSetup(plan: PlanDay, sets: WorkoutSet[]): SetupCue | undefined {
   };
 }
 
-/** The curl column holds whichever curl the slot carried on that date. */
-const isCurl = (exercise: string) =>
-  sameExercise(exercise, "Bayesian cable curl") || sameExercise(exercise, "Preacher curl");
-
-/** Which plan column an exercise on the program reads its load from. */
-function plannedLoad(plan: PlanDay, exercise: string): string | undefined {
-  const fmt = (n: number | undefined) => (n === undefined ? undefined : `${n} lbs`);
-  const withBackoff = (top: number | undefined, backoff: number | undefined) =>
-    top !== undefined && backoff !== undefined ? `${top} lbs, back-off ${backoff}` : fmt(top);
-  if (sameExercise(exercise, "Trap bar deadlift")) return withBackoff(plan.trapBar, plan.trapBarBackoff);
-  if (sameExercise(exercise, "Smith machine squat")) return withBackoff(plan.squat, plan.squatBackoff);
-  if (sameExercise(exercise, "Bulgarian split squat")) {
-    return plan.splitSquat === undefined ? undefined : `${plan.splitSquat} lbs a hand`;
-  }
-  if (sameExercise(exercise, "Lying leg curl")) return fmt(plan.legCurl);
-  if (sameExercise(exercise, "Weighted jumps")) {
-    return plan.weightedJumps === undefined ? undefined : `${plan.weightedJumps} lbs a hand`;
-  }
-  if (sameExercise(exercise, "Bench press")) {
-    if (plan.bench === undefined) return undefined;
-    return plan.benchBackoff !== undefined
-      ? `${plan.bench} lbs, back-offs ${plan.benchBackoff}`
-      : `${plan.bench} lbs`;
-  }
-  if (sameExercise(exercise, "Pullups")) return plan.pullups;
-  if (sameExercise(exercise, "Cable row")) return fmt(plan.cableRow);
-  if (sameExercise(exercise, "Lat pulldown")) return fmt(plan.latPulldown);
-  if (isCurl(exercise)) {
-    if (plan.curl === undefined) return undefined;
-    return plan.curlBackup === undefined
-      ? `${plan.curl} lbs`
-      : `${plan.curl} lbs, or ${plan.curlBackup} a hand on the incline curl`;
-  }
-  if (sameExercise(exercise, "Incline dumbbell curl")) return fmt(plan.curlBackup);
-  if (sameExercise(exercise, "Seated Y raise")) return fmt(plan.yRaise);
-  if (sameExercise(exercise, "Cable fly")) {
-    if (plan.cableFly === undefined) return undefined;
-    return `${plan.cableFly} lbs, ${plan.cableFly / 2} a hand`;
-  }
-  if (sameExercise(exercise, "Dips")) return plan.dips;
-  return undefined;
-}
-
-/** The number a logged top set is graded against, if the plan has one. */
-function plannedNumber(plan: PlanDay, exercise: string): number | undefined {
-  if (sameExercise(exercise, "Trap bar deadlift")) return plan.trapBar;
-  if (sameExercise(exercise, "Smith machine squat")) return plan.squat;
-  if (sameExercise(exercise, "Bulgarian split squat")) return plan.splitSquat;
-  if (sameExercise(exercise, "Lying leg curl")) return plan.legCurl;
-  if (sameExercise(exercise, "Weighted jumps")) return plan.weightedJumps;
-  if (sameExercise(exercise, "Bench press")) return plan.bench;
-  if (sameExercise(exercise, "Cable row")) return plan.cableRow;
-  if (sameExercise(exercise, "Lat pulldown")) return plan.latPulldown;
-  if (isCurl(exercise)) return plan.curl;
-  if (sameExercise(exercise, "Incline dumbbell curl")) return plan.curlBackup;
-  if (sameExercise(exercise, "Seated Y raise")) return plan.yRaise;
-  if (sameExercise(exercise, "Cable fly")) return plan.cableFly;
-  return undefined;
-}
-
-/** Reps the plan sets for a lift, where it overrides the program's. */
-function plannedReps(plan: PlanDay, exercise: string): number | undefined {
-  if (sameExercise(exercise, "Trap bar deadlift")) return plan.trapBarReps;
-  if (sameExercise(exercise, "Lying leg curl")) return plan.legCurlReps;
-  if (sameExercise(exercise, "Cable row")) return plan.cableRowReps;
-  if (sameExercise(exercise, "Lat pulldown")) return plan.latPulldownReps;
-  // The split squat steps on reps, so a 2 × 5 at the planned weight is short.
-  if (sameExercise(exercise, "Bulgarian split squat") && plan.splitSquat !== undefined) {
-    return PROGRAM.find((p) => p.id === plan.slot)?.exercises.find((e) =>
-      sameExercise(e.name, exercise),
-    )?.reps;
-  }
-  return undefined;
-}
-
 /**
  * The most recent logged top set of an exercise strictly before a date —
  * "270 × 5 on Aug 28" — so the day's card shows where the lift last was
@@ -473,19 +379,9 @@ export function lastPerformed(
       undefined,
     ) ??
     onDay[0];
-  return `${setLabel(best)} on ${formatDay(lastDate, today)}`;
-}
-
-/**
- * From November 20, 2026, by request, every bench day is the planned weight
- * (155) for as many sets as the day has, each to max reps over the full range:
- * the bar to the chest with the blades pinned, no hard lockout. The program's
- * sets × reps no longer describe those days, so the card says this instead.
- */
-const BENCH_MAX_REPS_FROM = "2026-11-20";
-
-function benchMaxReps(plan: PlanDay): boolean {
-  return plan.bench !== undefined && plan.date >= BENCH_MAX_REPS_FROM;
+  // The sled and the warmups are often logged as done with no figure.
+  const set = setLabel(best);
+  return set === "—" ? formatDay(lastDate, today) : `${set} on ${formatDay(lastDate, today)}`;
 }
 
 function summaryOf(plan: PlanDay): string[] {
@@ -493,16 +389,16 @@ function summaryOf(plan: PlanDay): string[] {
   const written = DAY_PLANS[plan.date];
   if (written) return written.summary;
   const lines: string[] = [];
-  if (plan.trapBar !== undefined || plan.squat !== undefined) {
-    const trap = plan.trapBarReps !== undefined ? `${plan.trapBar} ×${plan.trapBarReps}` : `${plan.trapBar ?? "–"}`;
-    lines.push(`${trap} / ${plan.squat ?? "–"}`);
+  if (plan.trapBar !== undefined) {
+    const trap = plan.trapBarReps !== undefined ? `${plan.trapBar} × ${plan.trapBarReps}` : `${plan.trapBar}`;
+    lines.push(plan.squat !== undefined ? `${trap} / ${plan.squat}` : `bar ${trap}`);
   }
   if (plan.bench !== undefined) {
     lines.push(
       benchMaxReps(plan)
         ? `${plan.bench} max reps`
         : plan.slot === "light-upper"
-        ? `${plan.bench} ×8`
+        ? `${plan.bench} × 8`
         : plan.benchBackoff !== undefined
           ? `${plan.bench} / ${plan.benchBackoff}`
           : `${plan.bench}`,
@@ -517,18 +413,13 @@ const answers = (type: SessionType, slot: PlanSlot): boolean =>
   type === slot || (slot === "conditioning" && CARDIO_SESSIONS.includes(type));
 
 /**
- * The session logged on a date. Two can share a day — Aug 22 carried a light
- * upper and a basketball row — so the planned type wins, then a lifting day,
- * then whatever is there.
+ * Two sessions can share a day: August 22 carried a light upper and a
+ * basketball row, and a day in BC is pushups and then a ride. The one that
+ * speaks for the tile is the planned type, then a lifting day, then whatever
+ * is there.
  */
-function loggedOn(sessions: Session[], date: string, slot: PlanSlot): Session | undefined {
-  const onDay = sessions.filter((s) => s.date === date);
-  return (
-    onDay.find((s) => answers(s.type, slot)) ??
-    onDay.find((s) => GYM_SESSIONS.includes(s.type)) ??
-    onDay[0]
-  );
-}
+const leadOf = (onDay: Session[], slot: PlanSlot): Session | undefined =>
+  onDay.find((s) => answers(s.type, slot)) ?? onDay.find((s) => GYM_SESSIONS.includes(s.type)) ?? onDay[0];
 
 export function statusOf(
   plan: PlanDay,
@@ -549,24 +440,17 @@ export function dayView(
   sets: WorkoutSet[],
   today: string,
 ): DayView {
-  const logged = loggedOn(sessions, plan.date, plan.slot);
-  const status = statusOf(plan, logged, today);
+  const onDay = sessions.filter((s) => s.date === plan.date);
+  const lead = leadOf(onDay, plan.slot);
+  const status = statusOf(plan, lead, today);
   const program = plan.slot === "rest" ? undefined : PROGRAM.find((p) => p.id === plan.slot);
 
   // A day before a swap shows the lift it was planned with, not its successor.
   const lifts: PlannedLift[] = (program?.exercises ?? []).map((slot) => {
     const e = exerciseOn(slot, plan.date);
-    const reps = plannedReps(plan, e.name);
     return {
       exercise: e.name,
-      prescription:
-        sameExercise(e.name, "Bench press") && benchMaxReps(plan)
-          ? "Sets to max reps, full range"
-          : sameExercise(e.name, "Trap bar deadlift") && reps !== undefined && plan.trapBarBackoff !== undefined
-          ? `Top set of ${reps}, then a back-off of 5`
-          : reps !== undefined && reps !== e.reps && e.sets !== undefined
-          ? `${e.sets} × ${reps}`
-          : e.prescription,
+      prescription: prescriptionOn(plan, e),
       planned: plannedLoad(plan, e.name),
       last: lastPerformed(sets, e.name, plan.date, today),
       optional: e.optional,
@@ -584,64 +468,9 @@ export function dayView(
     }
   }
 
-  const view: DayView = { plan, status, summary: summaryOf(plan), lifts };
+  const logged = onDay.map((session) => daySession(session, sets, plan));
 
-  if (logged) {
-    const daySets = sessionSets(sets, plan.date, logged.type);
-    const loggedLifts: LoggedLift[] = byExercise(daySets)
-      .filter((g) =>
-        g.sets.some(
-          (s) =>
-            s.kind === "compound" ||
-            s.kind === "isolation" ||
-            s.kind === "jump" ||
-            // The cable fly closes the light upper as a finisher but still has
-            // a number on the plan; the sled, a timed finisher, has none.
-            (s.kind === "finisher" && plannedNumber(plan, g.exercise) !== undefined),
-        ),
-      )
-      .map((g) => {
-        const top = topSet(g.sets, g.exercise);
-        const planned = plannedNumber(plan, g.exercise);
-        const reps = plannedReps(plan, g.exercise);
-        const weight = top?.weightLbs;
-        let verdict: LoggedLift["verdict"];
-        if (planned !== undefined && weight !== undefined) {
-          if (weight !== planned) verdict = weight > planned ? "over" : "under";
-          else {
-            // Same pin as planned: where the plan sets reps, every set at that
-            // pin has to reach them, the way a set that is not clean repeats.
-            const done = g.sets
-              .filter((s) => s.weightLbs === weight && s.reps !== undefined)
-              .map((s) => s.reps!);
-            const fewest = done.length > 0 ? Math.min(...done) : undefined;
-            verdict =
-              reps === undefined || fewest === undefined || fewest === reps
-                ? "hit"
-                : fewest > reps
-                  ? "over"
-                  : "under";
-          }
-        }
-        return {
-          exercise: g.exercise,
-          sets: g.sets.map(setLabel).join("  "),
-          planned:
-            planned === undefined ? undefined : reps !== undefined ? `${planned} × ${reps}` : `${planned}`,
-          verdict,
-        };
-      });
-    view.logged = {
-      type: logged.type,
-      label: SESSION_LABELS[logged.type],
-      fatigue: logged.fatigue,
-      flags: logged.flags,
-      note: logged.note,
-      lifts: loggedLifts,
-    };
-  }
-
-  return view;
+  return { plan, status, summary: summaryOf(plan), lifts, logged, lead: lead?.type };
 }
 
 /* --------------------------------------------------------------- weeks */
@@ -700,6 +529,10 @@ export interface GoalTrack {
   hitOn?: string;
   /** Bench is tracked but not a condition of finishing. */
   rider: boolean;
+  /** Reps the weight has to be done for. Absent for a rep goal. */
+  reps?: number;
+  /** The August baseline, then every session that beat the best before it. */
+  steps: { date: string; value: number }[];
 }
 
 const MILESTONE_KEY: Record<string, RegExp> = {
@@ -749,6 +582,24 @@ export function goalTracks(
         }
       }
 
+      const steps = [{ date: goals.baselineOn, value: g.baseline }];
+      const since = sets
+        .filter((s) => s.date > goals.baselineOn && s.kind !== "warmup" && sameExercise(s.exercise, g.exercise))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      for (const s of since) {
+        const value = isReps
+          ? s.weightLbs === undefined
+            ? s.reps
+            : undefined
+          : (s.reps ?? 0) >= (g.reps ?? 5)
+            ? s.weightLbs
+            : undefined;
+        const last = steps[steps.length - 1];
+        if (value === undefined || value <= last.value) continue;
+        if (last.date === s.date) last.value = value;
+        else steps.push({ date: s.date, value });
+      }
+
       return {
         id: g.id,
         name: g.name,
@@ -759,11 +610,13 @@ export function goalTracks(
         plannedOn,
         hitOn,
         rider: g.id === "bench",
+        reps: isReps ? undefined : (g.reps ?? 5),
+        steps,
       };
     });
 }
 
-/** Planned sessions that have passed, and how many were logged as planned. */
+/** Planned sessions that have passed, and how many were done. An optional one isn't counted. */
 export function tally(views: DayView[], today: string): { done: number; due: number } {
   let done = 0;
   let due = 0;

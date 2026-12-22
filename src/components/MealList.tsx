@@ -1,92 +1,117 @@
 import type { LogEntry } from "@/lib/types";
 import { MEAL_LABELS, MEAL_SLOTS } from "@/lib/types";
 import { entryMacros, groupBySlot, round, sumEntries } from "@/lib/nutrition";
-import { SourceBadge } from "./SourceBadge";
+import { typeset } from "@/lib/labels";
+import { plain, portion, unsaid } from "@/lib/portion";
+import { Caret } from "./Marks";
+import { sourceSentence } from "./SourceBadge";
 
 /**
  * The day's log, grouped by meal. Read-only: there is nothing to add, remove,
  * re-portion or move, because the only way anything gets in here is a row in
  * `data/log.csv` and a rebuild.
  *
+ * One panel since December 22, 2026, not a card a meal. The units are named
+ * once at the top and every number under them, an item's, a meal's or the
+ * day's, sits in the same two columns. Names wrap instead of being cut.
+ *
  * Empty slots are not rendered. A row of four headers with nothing under them
- * was scaffolding for the "+ Add" buttons that used to live in them, and with
- * those gone it is just noise between the reader and the food.
+ * was scaffolding for the "+ Add" buttons that used to live in them.
  */
+const kcal = (n: number) => round(n).toLocaleString("en-US");
+
 export function MealList({ entries }: { entries: LogEntry[] }) {
   const bySlot = groupBySlot(entries);
   const slots = MEAL_SLOTS.filter((s) => bySlot[s].length > 0);
 
   if (slots.length === 0) return null;
+  const day = sumEntries(entries);
 
   return (
-    <div className="space-y-3">
+    <section className="card meals">
+      <div className="meals-line meals-head">
+        <h2>Meals</h2>
+        <span>kcal</span>
+        <span>protein, g</span>
+      </div>
       {slots.map((slot) => {
-        const items = bySlot[slot];
-        const totals = sumEntries(items);
+        const rows = bySlot[slot];
+        const totals = sumEntries(rows);
         return (
-          <section key={slot} className="card overflow-hidden">
-            <header className="flex items-baseline gap-2 px-4 py-3">
-              <h2 className="text-sm font-semibold">{MEAL_LABELS[slot]}</h2>
-              <span className="tnum text-xs text-muted">
-                {round(totals.calories)} kcal · {round(totals.protein, 1)}g P
-              </span>
-              <span className="ml-auto text-xs text-muted">
-                {items.length} item{items.length === 1 ? "" : "s"}
-              </span>
-            </header>
-
-            <ul className="border-t border-hairline">
-              {items.map((e) => (
+          <section key={slot}>
+            <div className="meals-line meal-head tnum">
+              <h3>{MEAL_LABELS[slot]}</h3>
+              {/* One item's total is the item. */}
+              {rows.length > 1 && (
+                <>
+                  <span>{kcal(totals.calories)}</span>
+                  <span className="prot">{round(totals.protein)}</span>
+                </>
+              )}
+            </div>
+            <ul>
+              {rows.map((e) => (
                 <EntryRow key={e.id} entry={e} />
               ))}
             </ul>
           </section>
         );
       })}
-    </div>
+      <p className="meals-line meals-day tnum">
+        <strong>The day</strong>
+        <span>{kcal(day.calories)}</span>
+        <span className="prot">{round(day.protein)}</span>
+      </p>
+    </section>
   );
 }
 
+/**
+ * One thing eaten. The variant says what it was up to its first semicolon and
+ * how the numbers were worked out after it, so the second half folds away
+ * behind the row with the rest of the label and where the numbers came from.
+ */
 function EntryRow({ entry }: { entry: LogEntry }) {
   const m = entryMacros(entry);
-  const name = entry.variant ? `${entry.name} — ${entry.variant}` : entry.name;
+  const [first, ...rest] = (entry.variant ?? "").split(/;\s*/);
+  const amount = portion(entry.servings, entry.per);
+  const what = unsaid(first, `${entry.name}, ${entry.per}, ${amount}`);
+  const working = rest.join("; ");
+  const brand = entry.brand && !plain(entry.name).includes(plain(entry.brand)) ? `, ${entry.brand}` : "";
 
   return (
-    <li className="flex items-center gap-3 border-b border-hairline px-4 py-2.5 last:border-b-0">
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <span className="truncate text-[15px]">{name}</span>
-          <SourceBadge source={entry.source} />
+    <li>
+      <details className="fold">
+        <summary className="meals-line tnum">
+          <div>
+            <p>
+              <span className="meal-name">{entry.name}</span>
+              {what && <span className="text-ink-2">, {typeset(what)}</span>}
+            </p>
+            <p className="meal-sub">
+              {typeset(amount)}
+              {brand}
+            </p>
+          </div>
+          <span>{kcal(m.calories)}</span>
+          <span className="prot">{round(m.protein)}</span>
+          <Caret className="fold-caret meal-caret" size={12} />
+        </summary>
+        <div className="meal-more">
+          <p className="tnum">
+            {[
+              `${round(m.carbs)} g carbs`,
+              `${round(m.fat)} g fat`,
+              m.fiber !== undefined && `${round(m.fiber)} g fiber`,
+              m.sodium !== undefined && `${kcal(m.sodium)} mg sodium`,
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </p>
+          {working && <p>{working[0].toUpperCase() + typeset(working.slice(1)).replace(/\.$/, "")}.</p>}
+          <p>{sourceSentence(entry.source)}</p>
         </div>
-        <div className="tnum truncate text-xs text-muted">
-          {entry.servings !== 1 && `${round(entry.servings, 2)} × `}
-          {entry.per}
-          {entry.brand && ` · ${entry.brand}`}
-        </div>
-      </div>
-
-      <div className="tnum hidden shrink-0 gap-4 text-right text-xs text-muted sm:flex">
-        <span className="w-14">
-          <span className="block font-semibold text-ink">{round(m.calories)}</span>
-          kcal
-        </span>
-        <span className="w-12">
-          <span
-            className="block font-semibold"
-            style={{ color: "var(--series-protein)" }}
-          >
-            {round(m.protein, 1)}
-          </span>
-          prot
-        </span>
-      </div>
-
-      <div className="tnum shrink-0 text-right sm:hidden">
-        <div className="text-sm font-semibold">{round(m.calories)}</div>
-        <div className="text-[11px]" style={{ color: "var(--series-protein)" }}>
-          {round(m.protein, 1)}g P
-        </div>
-      </div>
+      </details>
     </li>
   );
 }

@@ -5,14 +5,20 @@ import type { Anim, Joint, P, Pose, Prop } from "@/data/exerciseAnims/types";
  * A stick figure doing one exercise, beside its line on a `/next-block`
  * card. SVG and SMIL only: no hooks and no script, so the server page, the
  * client calendar and the snapshot all draw the same moving figure.
+ *
+ * Each does a rep and stands still for a moment before the next, and no two
+ * start together, so a page of a dozen reads as print with something moving in
+ * it. `StillFigures` stops the ones off the screen.
  */
 
 const EASE = "0.45 0 0.55 1";
+/** Seconds between reps. */
+const REST = 2;
 
-/** The order the frames play in: out and back, or round. Ends where it starts. */
+/** The order the frames play in: out and back, or twice round. Ends where it starts. */
 function sequence(anim: Anim): Pose[] {
   const f = anim.frames;
-  if (anim.loop === "cycle") return [...f, f[0]];
+  if (anim.loop === "cycle") return [...f, ...f, f[0]];
   return [...f, ...f.slice(0, -1).reverse()];
 }
 
@@ -20,28 +26,27 @@ function Animate({
   attr,
   vals,
   dur,
+  begin,
   linear,
 }: {
   attr: string;
   vals: number[];
   dur: number;
+  begin: number;
   linear: boolean;
 }) {
   if (vals.every((v) => v === vals[0])) return null;
   const n = vals.length - 1;
+  const all = dur + REST;
   return (
     <animate
       attributeName={attr}
-      values={vals.join(";")}
-      dur={`${dur}s`}
+      values={[...vals, vals[n]].join(";")}
+      keyTimes={[...vals.map((_, i) => ((i / n) * (dur / all)).toFixed(4)), 1].join(";")}
+      dur={`${all}s`}
+      begin={`${begin}s`}
       repeatCount="indefinite"
-      {...(linear
-        ? {}
-        : {
-            calcMode: "spline",
-            keyTimes: vals.map((_, i) => (i / n).toFixed(4)).join(";"),
-            keySplines: Array.from({ length: n }, () => EASE).join(";"),
-          })}
+      {...(linear ? {} : { calcMode: "spline", keySplines: Array.from({ length: n + 1 }, () => EASE).join(";") })}
     />
   );
 }
@@ -58,8 +63,10 @@ export function ExerciseAnim({
   const anim: Anim | undefined = EXERCISE_ANIMS[id];
   if (!anim) return null;
   const seq = sequence(anim);
-  const dur = anim.dur;
   const linear = anim.loop === "cycle";
+  const dur = linear ? anim.dur * 2 : anim.dur;
+  // Each lift starts at its own moment in the first three seconds.
+  const begin = ([...id].reduce((n, c) => n + c.charCodeAt(0), 0) % 13) / 4;
   const at = (j: Joint, dx = 0, dy = 0): P[] =>
     seq.map((p) => [p[j][0] + dx, p[j][1] + dy]);
   const fixed = (x: number, y: number): P[] => seq.map(() => [x, y]);
@@ -73,16 +80,16 @@ export function ExerciseAnim({
       y2={b[0][1]}
       className={cls}
     >
-      <Animate attr="x1" vals={a.map((p) => p[0])} dur={dur} linear={linear} />
-      <Animate attr="y1" vals={a.map((p) => p[1])} dur={dur} linear={linear} />
-      <Animate attr="x2" vals={b.map((p) => p[0])} dur={dur} linear={linear} />
-      <Animate attr="y2" vals={b.map((p) => p[1])} dur={dur} linear={linear} />
+      <Animate attr="x1" vals={a.map((p) => p[0])} dur={dur} begin={begin} linear={linear} />
+      <Animate attr="y1" vals={a.map((p) => p[1])} dur={dur} begin={begin} linear={linear} />
+      <Animate attr="x2" vals={b.map((p) => p[0])} dur={dur} begin={begin} linear={linear} />
+      <Animate attr="y2" vals={b.map((p) => p[1])} dur={dur} begin={begin} linear={linear} />
     </line>
   );
   const circle = (key: string, c: P[], r: number, cls: string) => (
     <circle key={key} cx={c[0][0]} cy={c[0][1]} r={r} className={cls}>
-      <Animate attr="cx" vals={c.map((p) => p[0])} dur={dur} linear={linear} />
-      <Animate attr="cy" vals={c.map((p) => p[1])} dur={dur} linear={linear} />
+      <Animate attr="cx" vals={c.map((p) => p[0])} dur={dur} begin={begin} linear={linear} />
+      <Animate attr="cy" vals={c.map((p) => p[1])} dur={dur} begin={begin} linear={linear} />
     </circle>
   );
   const limb = (key: string, a: Joint, b: Joint, cls: string) =>

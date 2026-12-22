@@ -8,8 +8,8 @@
  * it" — one file, no server, no network, opens from a phone or a laptop.
  *
  * It deliberately does NOT recompute anything. Every number here was rendered
- * by the real app during `next build`; this script only inlines the stylesheet,
- * drops the JavaScript and stitches the pages together. That matters —
+ * by the real app during `next build`; this script only inlines the stylesheets
+ * and the fonts, drops the JavaScript and stitches the pages together. That matters —
  * a snapshot that did its own arithmetic would be a second implementation of
  * the maths, and this repo has already learned what two copies of the truth
  * cost. If a figure is wrong here, it is wrong on the site too.
@@ -102,6 +102,21 @@ function rewriteLinks(html) {
   });
 }
 
+/**
+ * The Latin cuts of the fonts, folded in as data. Both looks are drawn around
+ * condensed type, and without it a title runs off a phone. `next/font` marks the
+ * cuts the pages need with `.p.`; the rest cover other alphabets and are dropped.
+ */
+function inlineFonts(css) {
+  return css.replace(/@font-face\{[^}]*\}/g, (face) => {
+    const url = /url\((\/Health\/[^)]+)\)/.exec(face)?.[1];
+    if (!url) return face;
+    if (!url.includes(".p.")) return "";
+    const data = readFileSync(join(outDir, url.slice("/Health/".length))).toString("base64");
+    return face.replace(url, `data:font/woff2;base64,${data}`);
+  });
+}
+
 /** Controls that need JavaScript are inert here; say so rather than imply otherwise. */
 function disableControls(html) {
   return html
@@ -114,12 +129,19 @@ function disableControls(html) {
 
 const first = readFileSync(join(outDir, PAGES[0].file), "utf8");
 
-// One stylesheet, shared by every page — inline it once.
-const cssHrefs = [...first.matchAll(/href="(\/Health[^"]*\.css)"/g)].map((m) => m[1]);
-if (cssHrefs.length === 0) throw new Error("no stylesheet link found in the export");
-const css = cssHrefs
-  .map((href) => readFileSync(join(outDir, href.slice("/Health/".length)), "utf8"))
-  .join("\n");
+// The shared stylesheet, and the one a page brings for its own fonts, once each.
+const cssHrefs = new Set(
+  PAGES.map((p) => join(outDir, p.file))
+    .filter((path) => existsSync(path))
+    .flatMap((path) => [...readFileSync(path, "utf8").matchAll(/href="(\/Health[^"]*\.css)"/g)].map((m) => m[1])),
+);
+if (cssHrefs.size === 0) throw new Error("no stylesheet link found in the export");
+const css = inlineFonts(
+  [...cssHrefs].map((href) => readFileSync(join(outDir, href.slice("/Health/".length)), "utf8")).join("\n"),
+);
+
+// The classes on <html> carry the font names the stylesheet asks for.
+const htmlClass = /<html\b[^>]*\bclass="([^"]*)"/.exec(first)?.[1] ?? "";
 
 const sections = PAGES.map(({ file, id, label }) => {
   const path = join(outDir, file);
@@ -143,7 +165,7 @@ const stampText = stamp.toLocaleString("en-CA", {
 });
 
 const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="${htmlClass}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -174,9 +196,10 @@ ${css}
   .snapshot-navlink:hover { background: var(--surface, #fff); color: var(--ink, #111); }
   .snapshot-page + .snapshot-page { border-top: 1px solid var(--hairline, rgba(0,0,0,.1)); }
   .snapshot-page { scroll-margin-top: 3.5rem; }
-  /* Anything that needed JavaScript. Dimmed so it reads as switched off
-     rather than broken. */
-  [data-snapshot-inert] { opacity: .45; cursor: not-allowed; }
+  /* Anything that needed JavaScript. Dimmed so it reads as switched off rather
+     than broken, except a calendar's days: those are the picture itself. */
+  [data-snapshot-inert] { cursor: not-allowed; }
+  [data-snapshot-inert]:where(:not(.nb-tile, .ls-tile, .cal-cell)) { opacity: .45; }
 </style>
 </head>
 <body>

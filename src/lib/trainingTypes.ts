@@ -63,17 +63,17 @@ export type SessionType =
   | "other";
 
 export const SESSION_LABELS: Record<SessionType, string> = {
-  "heavy-lower": "Heavy Lower",
-  "light-lower": "Light Lower",
-  "heavy-upper": "Heavy Upper",
-  "light-upper": "Light Upper",
-  "off-a": "Off Day A — Jump Support",
-  "off-b": "Off Day B — Upper Support",
-  stretch: "Stretch Under Tension",
-  daily: "Daily — Brace and Hinge",
-  "full-body": "Full Body",
-  "chest-arms": "Chest and Arms",
-  "paused-press": "Paused Press and Arms",
+  "heavy-lower": "Heavy lower",
+  "light-lower": "Light lower",
+  "heavy-upper": "Heavy upper",
+  "light-upper": "Light upper",
+  "off-a": "Off day A, jump support",
+  "off-b": "Off day B, upper support",
+  stretch: "Stretch under tension",
+  daily: "Daily, brace and hinge",
+  "full-body": "Full body",
+  "chest-arms": "Chest and arms",
+  "paused-press": "Paused press and arms",
   jumps: "Jumps",
   intervals: "Intervals",
   "zone-2": "Zone 2",
@@ -83,21 +83,24 @@ export const SESSION_LABELS: Record<SessionType, string> = {
   other: "Other",
 };
 
-/** Short form for the week strip, where there is room for about six letters. */
+/**
+ * A session in a calendar tile or a week-strip chip, about 40px wide on a phone
+ * and two lines tall, so a name breaks at its space.
+ */
 export const SESSION_SHORT: Record<SessionType, string> = {
-  "heavy-lower": "H·Low",
-  "light-lower": "L·Low",
-  "heavy-upper": "H·Up",
-  "light-upper": "L·Up",
-  "off-a": "Off A",
-  "off-b": "Off B",
+  "heavy-lower": "Heavy lower",
+  "light-lower": "Light lower",
+  "heavy-upper": "Heavy upper",
+  "light-upper": "Light upper",
+  "off-a": "Off day A",
+  "off-b": "Off day B",
   stretch: "Stretch",
   daily: "Daily",
-  "full-body": "Full",
-  "chest-arms": "Chest",
-  "paused-press": "Press",
+  "full-body": "Full body",
+  "chest-arms": "Chest, arms",
+  "paused-press": "Paused press",
   jumps: "Jumps",
-  intervals: "Intvls",
+  intervals: "Inter\u00advals",
   "zone-2": "Zone 2",
   run: "Run",
   basketball: "Ball",

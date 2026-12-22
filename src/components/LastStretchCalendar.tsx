@@ -1,332 +1,393 @@
 "use client";
 
-import { useState } from "react";
-import { PHASES, tally, type DayStatus, type DayView, type GoalTrack, type WeekView } from "@/lib/lastStretch";
-import { formatDay, formatFullDay } from "@/lib/labels";
+import type { ReactNode } from "react";
+import { LiftTable } from "@/components/LiftTable";
+import type { DaySession } from "@/lib/dayTraining";
+import { PHASES, tally, type DayStatus, type DayView, type WeekView } from "@/lib/lastStretch";
+import { dateRange, formatFullDay, monthDay, typeset } from "@/lib/labels";
+import { parseDateKey, round } from "@/lib/nutrition";
 import { GYM_SESSIONS, SESSION_LABELS, SESSION_SHORT } from "@/lib/trainingTypes";
+import { useDrawer } from "@/lib/useDrawer";
+import { Caret, Check, Cross, Star, Swap } from "./Marks";
 import { TrapBarSetup } from "./TrapBarSetup";
 
 /**
  * The Last Stretch calendar. Every value is a prop computed on the build
  * machine; the only state is which day is open. Nothing here reads the
- * clock — `today` arrives from the server component — and nothing here
- * writes anywhere: a tick is what the log says, not what was clicked.
+ * clock, `today` arrives from the server component, and nothing here writes
+ * anywhere: a tick is what the log says, not what was clicked.
  *
- * Visual grammar: an outlined cell is planned, a filled cell happened, a
- * faded cell with a cross was missed. Status is never colour alone — every
- * state has a glyph, and the open day spells it out in words.
+ * Consecutive weeks of one phase fold together, and a finished stretch starts
+ * shut, so a phone opens on this week and not on September. Each folded one
+ * shows a mark a day, so the fifteen weeks still read at a glance. The marks
+ * and the tiles share their hues and the one key above them; a tile adds the
+ * session's name and a tick, a cross or a swap, so colour never stands alone.
+ *
+ * The days a goal closed are the only solid green tiles. Every finished lift
+ * was one until December 22, 2026, and thirty of them outshouted the four
+ * results at the top of the page.
  */
 
-const STATUS: Record<DayStatus, { glyph: string; word: string; colour: string }> = {
-  done: { glyph: "✓", word: "Done — logged as planned", colour: "var(--success-text)" },
-  swapped: { glyph: "↔", word: "Something else was logged", colour: "var(--status-warning)" },
-  missed: { glyph: "×", word: "Missed — nothing logged", colour: "var(--status-serious)" },
-  skipped: { glyph: "–", word: "Skipped — it was optional", colour: "var(--text-muted)" },
-  rest: { glyph: "", word: "Nothing planned", colour: "var(--text-muted)" },
-  upcoming: { glyph: "", word: "Upcoming", colour: "var(--text-muted)" },
+const STATUS: Record<DayStatus, { mark?: ReactNode; word: string }> = {
+  done: { mark: <Check size={11} />, word: "Done" },
+  swapped: { mark: <Swap size={12} />, word: "Something else was done" },
+  missed: { mark: <Cross size={10} />, word: "Nothing logged" },
+  skipped: { mark: "–", word: "Skipped, it was optional" },
+  rest: { word: "Nothing planned" },
+  upcoming: { word: "Planned" },
 };
 
-const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-/** "Sep 14", from a local date key. */
-const monthDay = (date: string) =>
-  new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+/** What a tile and a mark are filled for. The last three are still to come. */
+type Look = "lifted" | "rode" | "other" | "missed" | "skipped" | "rest" | "to-lift" | "to-ride" | "to-do";
 
-function tone(view: DayView): { colour: string; on: string } | undefined {
-  const slot = view.plan.slot;
-  if (slot === "rest") return undefined;
-  if (GYM_SESSIONS.includes(slot)) return { colour: "var(--series-protein)", on: "#ffffff" };
-  // A ride in BC is `conditioning`: it took the daily routine's days on
-  // December 15, 2026, when the routine came off the calendar, and its teal.
-  if (slot === "stretch" || slot === "daily" || slot === "conditioning")
-    return { colour: "var(--series-stretch)", on: "var(--on-stretch)" };
-  return undefined; // off-a, off-b: neutral surface
+/**
+ * A finished lifting session is green, whichever gym day it turned out to be,
+ * asked for on September 7, 2026. A ride or the old daily routine is teal: it
+ * counts, but it isn't the thing being chased. A ride in BC is `conditioning`,
+ * which took the daily routine's days and its colour on December 15, 2026.
+ */
+function lookOf({ plan, status, lead }: DayView): Look {
+  const lift = plan.slot !== "rest" && GYM_SESSIONS.includes(plan.slot);
+  const ride = plan.slot === "stretch" || plan.slot === "daily" || plan.slot === "conditioning";
+  if (status === "rest") return "rest";
+  if (status === "missed" || status === "skipped") return status;
+  if (status === "upcoming") return lift ? "to-lift" : ride ? "to-ride" : "to-do";
+  if (lead && GYM_SESSIONS.includes(lead)) return "lifted";
+  return ride && status === "done" ? "rode" : "other";
 }
 
-function Cell({
+/** A phone tile is about 45px wide: "270 / 185" takes two lines there, and "max reps" one word. */
+const narrow = (lines: string[]) =>
+  lines.flatMap((l) => (l === "pullup test" ? ["test"] : l.replace(" max reps", " max").split(" / ")));
+
+function Tile({
   view,
   today,
   selected,
-  labelMonth,
+  goal,
   onSelect,
 }: {
   view: DayView;
   today: string;
   selected: boolean;
-  /** Mondays and the first of a month carry the month: "Sep 14". */
-  labelMonth: boolean;
-  onSelect: (date: string) => void;
+  /** "Trap bar deadlift 300 × 5", on the day it closed. */
+  goal?: string;
+  onSelect: (date: string, tile: HTMLElement) => void;
 }) {
-  const { plan, status, logged } = view;
-  const t = tone(view);
-  const filled = status === "done" || status === "swapped";
-  const faded = status === "missed" || status === "skipped";
-  // A finished lifting session shades green, whichever gym day it turned out
-  // to be — asked for on September 7, 2026. Off days and the away routine
-  // keep their own fill: they count, but they are not the thing being chased.
-  const lifted =
-    filled && logged !== undefined && GYM_SESSIONS.includes(logged.type) &&
-    plan.slot !== "rest" && GYM_SESSIONS.includes(plan.slot);
-  const isToday = plan.date === today;
-  const day = Number(plan.date.slice(8, 10));
-  const dayLabel = labelMonth
-    ? monthDay(plan.date)
-    : String(day);
-  // A phone cell is about 44px wide, so "270 / 185" becomes two lines there.
-  const phoneLines = view.summary.flatMap((l) => (l === "pullup test" ? ["test"] : l.split(" / ")));
-
-  const style: React.CSSProperties = {};
-  let cls =
-    "relative flex min-h-[5.5rem] w-full flex-col items-stretch rounded-lg px-0.5 pb-1 pt-0.5 text-left transition-colors sm:min-h-[5.25rem] sm:px-1 ";
-  if (plan.slot === "rest") {
-    cls += "border border-dashed border-hairline text-muted";
-  } else if (t) {
-    if (lifted) {
-      style.background = "var(--status-good)";
-      style.color = "#0b0b0b";
-    } else if (filled) {
-      style.background = t.colour;
-      style.color = t.on;
-    } else {
-      style.boxShadow = `inset 0 0 0 2px ${t.colour}`;
-      style.color = t.colour;
-      cls += "bg-surface ";
-    }
-  } else {
-    cls += filled ? "bg-surface-2 text-ink" : "bg-surface-2/60 text-ink-2 ";
-  }
-  if (faded) style.opacity = 0.55;
-  if (selected) style.outline = "2px solid var(--text-primary)";
-  if (selected) style.outlineOffset = "2px";
-
+  const { plan, status, lead } = view;
   const s = STATUS[status];
+  const first = plan.date.endsWith("-01");
+  // Something done on a day off is named for what it was.
+  const name = plan.slot !== "rest" ? SESSION_SHORT[plan.slot] : lead && SESSION_SHORT[lead];
+  const light = plan.deload && plan.slot !== "rest" && GYM_SESSIONS.includes(plan.slot);
 
   return (
     <button
       type="button"
-      onClick={() => onSelect(plan.date)}
-      aria-pressed={selected}
-      aria-label={`${formatFullDay(plan.date)}: ${plan.slot === "rest" ? "rest" : SESSION_LABELS[plan.slot]}. ${s.word}.`}
-      className={cls}
-      style={style}
+      onClick={(e) => onSelect(plan.date, e.currentTarget)}
+      aria-expanded={selected}
+      aria-label={`${formatFullDay(plan.date)}: ${plan.slot === "rest" ? "rest" : SESSION_LABELS[plan.slot]}. ${s.word}.${goal ? ` Goal closed: ${goal}.` : ""}`}
+      className="ls-tile"
+      data-look={lookOf(view)}
+      data-goal={goal && ""}
+      data-today={plan.date === today ? "" : undefined}
     >
-      <span className="flex items-baseline justify-between text-[10px] leading-tight">
-        <span className={`tnum truncate ${isToday ? "font-bold underline underline-offset-2" : "opacity-80"}`}>
-          {dayLabel}
+      <span className="ls-tile-top tnum">
+        <span className="ls-tile-date">
+          {plan.date === today ? (
+            "Today"
+          ) : (
+            <>
+              {(first || parseDateKey(plan.date).getDay() === 1) && (
+                <span data-first={first ? "" : undefined}>{monthDay(plan.date).slice(0, 3)} </span>
+              )}
+              {Number(plan.date.slice(8))}
+            </>
+          )}
         </span>
-        <span aria-hidden className="font-bold" style={filled ? undefined : { color: s.colour }}>
-          {s.glyph}
-          {plan.milestone && <span title={plan.milestone}> ★</span>}
+        <span className="ls-tile-mark" aria-hidden="true">
+          {goal ? <Star size={12} /> : s.mark}
         </span>
       </span>
-      <span className="mt-auto truncate text-[9px] font-semibold leading-tight sm:text-[11px]">
-        {plan.slot === "rest" ? "rest" : SESSION_SHORT[plan.slot]}
-        {plan.deload && plan.slot !== "rest" && GYM_SESSIONS.includes(plan.slot) && (
-          <span className="ml-0.5 text-[9px] font-normal opacity-80">DL</span>
-        )}
-      </span>
-      <span className="hidden sm:block">
-        {view.summary.map((l) => (
-          <span key={l} className="tnum block truncate text-[10px] leading-tight opacity-90">
-            {l}
-          </span>
-        ))}
-      </span>
-      <span className="sm:hidden">
-        {phoneLines.map((l, i) => (
-          <span key={`${l}-${i}`} className="tnum block truncate text-[10px] leading-tight opacity-90">
-            {l}
-          </span>
-        ))}
-      </span>
-      {view.summary.length === 0 && plan.optional && (
-        <span className="text-[10px] leading-tight opacity-90">optional</span>
+      {name && (
+        <span className="ls-tile-words tnum">
+          <span className="ls-tile-name">{name}</span>
+          {light && <span>deload</span>}
+          {view.summary.map((l) => (
+            <span key={l} className="ls-wide">
+              {typeset(l)}
+            </span>
+          ))}
+          {narrow(view.summary).map((l, i) => (
+            <span key={`${l}-${i}`} className="ls-narrow">
+              {l.replace(/ ?× ?/, "\u200a×\u200a")}
+            </span>
+          ))}
+          {view.summary.length === 0 && plan.optional && <span>optional</span>}
+        </span>
       )}
     </button>
   );
 }
 
-function GoalTile({ g, today }: { g: GoalTrack; today: string }) {
-  const hit = g.hitOn !== undefined;
+/** One logged session against its plan: the same table as Today's. */
+function Logged({ session: s, named }: { session: DaySession; named: boolean }) {
+  const { verdict, lines } = s.check;
+  // One line of the table says what a ride was.
+  const facts = lines.length === 1 ? s.feel : s.facts;
   return (
-    <div className="card px-4 py-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-sm font-medium">{g.name}</span>
-        {g.rider && <span className="text-[10px] uppercase tracking-wide text-muted">rider</span>}
-      </div>
-      <div className="tnum mt-1 font-display text-3xl font-bold leading-tight">
-        {g.current !== undefined ? g.current : "—"}
-        <span className="text-sm font-normal text-muted"> → {g.target} {g.unit}</span>
-      </div>
-      <p className="mt-0.5 text-xs text-muted">
-        {hit ? (
-          <span style={{ color: "var(--success-text)" }}>✓ Hit {formatDay(g.hitOn!, today)}</span>
-        ) : g.plannedOn ? (
-          <>Planned {formatDay(g.plannedOn, today)}</>
-        ) : (
-          <>Assumed rate; not a condition of finishing</>
+    <section>
+      <header>
+        <h4>{named ? s.label : "What happened"}</h4>
+        {verdict && (
+          <p className="tnum" data-good={verdict === "As planned" ? "" : undefined}>
+            {verdict}
+          </p>
         )}
-        {g.currentOn && !hit && <> · best {formatDay(g.currentOn, today)}</>}
-      </p>
-    </div>
+        {facts && <p className="tnum ls-facts">{facts}</p>}
+      </header>
+      <LiftTable check={s.check} />
+    </section>
   );
 }
 
-function Detail({ view, today }: { view: DayView; today: string }) {
+/** What the log and the plan each said about the day, in sentences. */
+function Words({ view }: { view: DayView }) {
+  const { plan, logged } = view;
+  const said = logged.filter((s) => s.note || s.flags.length > 0 || s.sweat || s.bodyweightLbs !== undefined);
+  return (
+    <>
+      {said.map((s, i) => {
+        const about = [s.sweat, s.bodyweightLbs !== undefined && `Bodyweight ${round(s.bodyweightLbs, 1)} lb`]
+          .filter(Boolean)
+          .join(". ");
+        return (
+          <section key={i}>
+            <h4>{logged.length > 1 ? `${s.label}, the log` : "From the log"}</h4>
+            {(about || s.flags.length > 0) && (
+              <p className="tnum">
+                {about && <span>{about}</span>}
+                {s.flags.map((f) => (
+                  <span key={f} className="flag">
+                    {f.replace(/-/g, " ")}
+                  </span>
+                ))}
+              </p>
+            )}
+            {s.note && <p>{typeset(s.note)}</p>}
+          </section>
+        );
+      })}
+      {plan.note && (
+        <section>
+          <h4>From the plan</h4>
+          <p>{typeset(plan.note)}</p>
+        </section>
+      )}
+    </>
+  );
+}
+
+/** The session as it was written, with the weight and the last time each lift was done. */
+function Written({ view }: { view: DayView }) {
+  return (
+    <ol className="ls-written">
+      {view.lifts.map((l, i) => {
+        const dose = l.planned ?? l.prescription;
+        const small = [l.planned && l.prescription, l.last && `Last: ${l.last}`].filter(Boolean).join(". ");
+        return (
+          <li key={`${l.exercise}-${i}`} className="ls-lift">
+            <strong>
+              {l.exercise}
+              {l.optional && <small>, optional</small>}
+            </strong>
+            <b className="tnum">{typeset(l.optional ? dose.replace(/, optional$/, "") : dose)}</b>
+            {small && <span className="tnum">{typeset(small)}</span>}
+            {l.ramp && (
+              <div className="ls-ramp tnum">
+                <p>
+                  <span>The ramp</span>
+                  <span>Plates a side, 60 lb bar</span>
+                </p>
+                <ul>
+                  {l.ramp.map((r, j) => (
+                    <li key={j} data-top={r.label === "Top set" ? "" : undefined}>
+                      <span>{r.label}</span>
+                      <span>
+                        {r.weight} × {r.reps}
+                      </span>
+                      <span>{r.perSide}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  A minute after the first two, 2&ndash;3 after the double, 4&ndash;5 after the single and again before
+                  the back-off. One try at the top set.
+                </p>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/**
+ * The opened day: the session on the left and what was said about it on the
+ * right. A day that was trained shows each lift's plan beside what was done, and
+ * folds the plan as it was written, with the trap bar's ramp and checklist. One
+ * still to come is the plan.
+ */
+function Detail({
+  view,
+  today,
+  goal,
+  onClose,
+}: {
+  view: DayView;
+  today: string;
+  goal?: string;
+  onClose: () => void;
+}) {
   const { plan, status, lifts, logged } = view;
   const s = STATUS[status];
-  const phase = PHASES[plan.phase];
+  const setup = lifts.find((l) => l.setup)?.setup;
+  const trained = logged.length > 0;
 
   return (
-    <section className="card overflow-hidden">
-      <header className="border-b border-hairline px-4 py-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-          <h3 className="text-base font-semibold">
-            {formatFullDay(plan.date)}
-            {plan.date === today && <span className="ml-2 text-xs font-normal text-muted">today</span>}
-          </h3>
-          <span className="text-xs text-muted">
-            {phase?.label ?? "Outside the plan"}
-            {plan.deload && " · deload"}
+    <section className="slab ls-day" aria-label={formatFullDay(plan.date)}>
+      <header>
+        <div className="ls-day-meta">
+          <span>
+            {PHASES[plan.phase]?.label ?? "Outside the plan"}
+            {plan.deload && ", deload"}
+            {plan.date === today && ", today"}
           </span>
-        </div>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <span className="text-[15px]">
-            {plan.slot === "rest" ? "Rest" : SESSION_LABELS[plan.slot]}
-            {plan.optional && <span className="ml-1.5 text-xs text-muted">optional</span>}
-          </span>
-          <span className="text-xs font-medium" style={{ color: s.colour }}>
-            {s.glyph && <span aria-hidden>{s.glyph} </span>}
+          <span data-status={status}>
+            {s.mark && <span aria-hidden="true">{s.mark}</span>}
             {s.word}
           </span>
+          <button type="button" className="ls-close" onClick={onClose} aria-label="Close the day">
+            <Cross size={16} />
+          </button>
         </div>
-        {plan.milestone && (
-          <p className="mt-1 text-sm font-medium">★ {plan.milestone}</p>
+        <h3>
+          {/* "December 30" stays on one line. */}
+          {parseDateKey(plan.date)
+            .toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })
+            .replace(/ (?=\d)/, "\u00a0")}
+        </h3>
+        <p className="ls-day-name">
+          {plan.slot === "rest" ? "Rest" : SESSION_LABELS[plan.slot]}
+          {plan.optional && ", optional"}
+        </p>
+        {goal ? (
+          <p className="ls-day-goal">
+            <Star size={16} />
+            <strong>Goal closed: {typeset(goal)}</strong>
+          </p>
+        ) : (
+          plan.milestone && (
+            <p className="ls-day-goal">
+              <strong>{typeset(plan.milestone.replace(/ — .*$/, ""))}</strong>
+            </p>
+          )
         )}
-        {plan.note && <p className="mt-1 text-xs leading-snug text-muted">{plan.note}</p>}
+        {/* A day off is its note. */}
+        {!trained && lifts.length === 0 && plan.note && <p className="ls-day-note">{typeset(plan.note)}</p>}
       </header>
 
-      {lifts.length > 0 && (
-        <div className="px-4 py-3">
-          <h4 className="text-[11px] font-semibold uppercase tracking-wide text-muted">The plan</h4>
-          <ol className="mt-1.5 divide-y divide-[color:var(--border)]">
-            {lifts.map((l, i) => (
-              <li key={`${l.exercise}-${i}`} className="py-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                  <span className="text-[15px]">
-                    <span className="tnum mr-2 text-xs text-muted">{i + 1}</span>
-                    {l.exercise}
-                    {l.optional && <span className="ml-1.5 text-xs text-muted">optional</span>}
-                  </span>
-                  <span className="tnum text-sm">
-                    {l.planned ? <strong>{l.planned}</strong> : <span className="text-ink-2">{l.prescription}</span>}
-                  </span>
-                </div>
-                <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-muted">
-                  <span>{l.planned ? l.prescription : ""}</span>
-                  {l.last && <span className="tnum">last: {l.last}</span>}
-                </div>
-                {l.ramp && (
-                  <div className="mt-2 rounded-md bg-surface-2/60 px-2.5 py-2">
-                    <div className="flex items-baseline justify-between text-[10px] font-semibold uppercase tracking-wide text-muted">
-                      <span>The ramp</span>
-                      <span>plates a side, 60 lb bar</span>
-                    </div>
-                    <ul className="tnum mt-1 space-y-0.5 text-xs">
-                      {l.ramp.map((r, j) => (
-                        <li
-                          key={j}
-                          className={`flex items-baseline justify-between gap-x-3 ${r.label === "Top set" ? "font-semibold text-ink" : "text-ink-2"}`}
-                        >
-                          <span>
-                            <span className="inline-block w-16 text-muted">{r.label}</span>
-                            {r.weight} × {r.reps}
-                          </span>
-                          <span>{r.perSide}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="mt-1.5 text-[11px] leading-snug text-muted">
-                      A minute after the first two, 2&ndash;3 after the double, 4&ndash;5 after the
-                      single and again before the back-off. One try at the top set.
-                    </p>
-                  </div>
-                )}
-                {l.setup && <TrapBarSetup setup={l.setup} />}
-              </li>
-            ))}
-          </ol>
+      {(trained || lifts.length > 0) && (
+        <div className="ls-day-body">
+          {trained ? (
+            <div className="ls-logged">
+              {logged.map((l, i) => (
+                <Logged key={`${l.type}-${i}`} session={l} named={logged.length > 1 || l.type !== plan.slot} />
+              ))}
+            </div>
+          ) : (
+            <Written view={view} />
+          )}
+          <div className="ls-words">
+            <Words view={view} />
+          </div>
+          {!trained && setup && <TrapBarSetup setup={setup} />}
         </div>
       )}
-
-      {logged && (
-        <div className="border-t border-hairline px-4 py-3">
-          <h4 className="text-[11px] font-semibold uppercase tracking-wide text-muted">What happened</h4>
-          <p className="mt-1 text-sm">
-            {logged.label}
-            {logged.fatigue !== undefined && (
-              <span className="text-muted"> · fatigue {logged.fatigue}/5</span>
-            )}
-            {logged.flags.length > 0 && (
-              <span className="text-muted"> · {logged.flags.join(", ")}</span>
-            )}
-          </p>
-          {logged.lifts.length > 0 && (
-            <ul className="mt-1.5 divide-y divide-[color:var(--border)]">
-              {logged.lifts.map((l) => (
-                <li key={l.exercise} className="flex flex-wrap items-baseline justify-between gap-x-3 py-1.5">
-                  <span className="text-[15px]">{l.exercise}</span>
-                  <span className="tnum text-sm">
-                    {l.sets}
-                    {l.verdict && (
-                      <span
-                        className="ml-2 text-xs font-medium"
-                        style={{
-                          color:
-                            l.verdict === "under" ? "var(--status-warning)" : "var(--success-text)",
-                        }}
-                      >
-                        {l.verdict === "hit" ? "✓ as planned" : l.verdict === "over" ? `+ over ${l.planned}` : `! under ${l.planned}`}
-                      </span>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {logged.note && <p className="mt-1.5 text-xs leading-snug text-muted">{logged.note}</p>}
-        </div>
+      {trained && lifts.length > 0 && (
+        <details className="fold ls-plan">
+          <summary>
+            <h4>The plan as it was written</h4>
+            <Caret className="fold-caret" size={16} />
+          </summary>
+          <div className="ls-day-body" data-halves={setup ? "" : undefined}>
+            <Written view={view} />
+            {setup && <TrapBarSetup setup={setup} />}
+          </div>
+        </details>
       )}
     </section>
   );
 }
 
+/** The marks' key, at the marks' own size. The tiles share its colours and carry their names. */
+function Legend({ goals, planned }: { goals: boolean; planned: boolean }) {
+  const keys: [Look, string][] = [
+    ["lifted", "Lifted"],
+    ["rode", "Ride or daily routine"],
+    ["other", "Something else"],
+    ["missed", "Nothing logged"],
+    ["rest", "Rest"],
+  ];
+  return (
+    <ul className="legend ls-legend">
+      {keys.map(([look, word]) => (
+        <li key={look}>
+          <i className="ls-mark" data-look={look} />
+          {word}
+        </li>
+      ))}
+      {goals && (
+        <li>
+          <Star size={12} /> Goal closed
+        </li>
+      )}
+      {planned && (
+        <li>
+          <span>
+            <i className="ls-mark" data-look="to-lift" />
+            <i className="ls-mark" data-look="to-ride" />
+          </span>
+          Still to come
+        </li>
+      )}
+    </ul>
+  );
+}
+
 export function LastStretchCalendar({
   weeks,
-  goals,
   today,
-  done,
-  due,
+  goals,
 }: {
   weeks: WeekView[];
-  goals: GoalTrack[];
   /** Local calendar date of the build. Stands in for "today". */
   today: string;
-  done: number;
-  due: number;
+  /** The goals that closed, by the day they did. */
+  goals: Record<string, string>;
 }) {
   const all = weeks.flatMap((w) => w.days);
-  const initial =
-    all.find((d) => d.plan.date === today)?.plan.date ??
-    all.find((d) => d.plan.date > today)?.plan.date ??
-    all[all.length - 1]?.plan.date ??
-    "";
-  const [selected, setSelected] = useState(initial);
+  const { selected, select, close } = useDrawer(all.some((d) => d.plan.date === today) ? today : "");
   const open = all.find((d) => d.plan.date === selected);
+  const { done, due } = tally(all, today);
+  const lifts = tally(
+    all.filter((d) => d.plan.slot !== "rest" && GYM_SESSIONS.includes(d.plan.slot)),
+    today,
+  );
 
-  // Consecutive weeks of one phase fold together, and a finished stretch starts
-  // shut, so a phone opens on this week rather than on September. Asked for on
-  // December 21, 2026. The last one stays open once the plan is over.
   const stretches: { phase: string; weeks: WeekView[] }[] = [];
   for (const w of weeks) {
     const run = stretches[stretches.length - 1];
@@ -335,100 +396,97 @@ export function LastStretchCalendar({
   }
 
   return (
-    <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {goals.map((g) => (
-          <GoalTile key={g.id} g={g} today={today} />
-        ))}
+    <section className="card ls-cal">
+      <div className="panel-head">
+        <h2>The calendar</h2>
+        {due > 0 && (
+          <span className="tnum">
+            {done} of {due} planned sessions done, {lifts.done} of {lifts.due} lifting
+          </span>
+        )}
       </div>
+      <Legend goals={Object.keys(goals).length > 0} planned={all.some((d) => d.status === "upcoming")} />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-        <section className="card px-4 py-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <h2 className="text-sm font-semibold">The calendar</h2>
-            {due > 0 && (
-              <span className="tnum text-xs text-muted">
-                {done} of {due} planned sessions logged so far
+      {stretches.map((run, r) => {
+        const days = run.weeks.flatMap((w) => w.days);
+        const first = days[0].plan.date;
+        const last = days[days.length - 1].plan.date;
+        const count = tally(days, today);
+        const pairs = days.some((d) => d.summary.some((l) => l.includes(" / ")));
+        return (
+          <details
+            key={run.weeks[0].start}
+            className="fold ls-phase"
+            // The last one stays open once the plan is over.
+            open={last >= today}
+          >
+            <summary>
+              <span className="ls-phase-name">
+                <strong>
+                  {PHASES[run.phase]?.label ?? "Outside the plan"}
+                  {stretches.findIndex((x) => x.phase === run.phase) < r && ", continued"}
+                </strong>
+                <span className="tnum">{dateRange(first, last)}</span>
               </span>
+              <span className="ls-marks" aria-hidden="true">
+                {run.weeks.map((w) => (
+                  <span key={w.start}>
+                    {w.days.map((d) => (
+                      <i key={d.plan.date} className="ls-mark" data-look={lookOf(d)}>
+                        {goals[d.plan.date] && <Star size={10} />}
+                      </i>
+                    ))}
+                  </span>
+                ))}
+              </span>
+              {count.due > 0 && (
+                <span className="ls-phase-count tnum">
+                  {count.done} of {count.due}
+                  <span> done</span>
+                </span>
+              )}
+              <Caret className="fold-caret" size={16} />
+            </summary>
+            {PHASES[run.phase] && <p className="ls-phase-note">{typeset(PHASES[run.phase].blurb)}</p>}
+            {pairs && (
+              <p className="ls-phase-note ls-phase-key">
+                Two weights on a tile: trap bar / squat on a lower day, top set / back-offs on an upper.
+              </p>
             )}
-          </div>
-          <p className="mt-0.5 text-[11px] leading-snug text-muted">
-            Outlined is planned, green is a finished lifting session, faded with a cross was
-            missed. Blue is a lifting day, teal the daily routine or a ride, grey an old off day.
-            Heavy days are weekdays; the fasted weekend gets the light days. Tap a day, or a
-            finished block to open it.
-          </p>
-
-          <div className="mt-3 grid grid-cols-7 gap-0.5 sm:gap-1.5">
-            {WEEKDAYS.map((w, i) => (
-              <span key={`${w}-${i}`} className="text-center text-[10px] text-muted">
-                {w}
-              </span>
-            ))}
-          </div>
-
-          {stretches.map((run, r) => {
-            const days = run.weeks.flatMap((w) => w.days);
-            const first = days[0].plan.date;
-            const last = days[days.length - 1].plan.date;
-            const count = tally(days, today);
-            return (
-              <details
-                key={run.weeks[0].start}
-                className="fold mt-3 border-t border-hairline pt-1"
-                open={last >= today || r === stretches.length - 1}
-              >
-                <summary className="flex items-baseline justify-between gap-3 py-1.5">
-                  <span className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="text-xs font-semibold">
-                      {PHASES[run.phase]?.label ?? "Outside the plan"}
-                    </span>
-                    <span className="tnum text-[11px] text-muted">
-                      {monthDay(first)} – {monthDay(last)}
-                      {count.due > 0 && ` · ${count.done} of ${count.due} logged`}
-                    </span>
-                  </span>
-                  <span aria-hidden className="fold-caret text-base leading-none text-muted transition-transform">
-                    ›
-                  </span>
-                </summary>
-                <p className="text-[11px] leading-snug text-muted">{PHASES[run.phase]?.blurb}</p>
-                {run.weeks.map((w) => {
-                  const holdsOpen = w.days.some((d) => d.plan.date === selected);
-                  return (
-                    <div key={w.start}>
-                      <div className="mt-1.5 grid grid-cols-7 gap-0.5 sm:gap-1.5">
-                        {w.days.map((d, i) => (
-                          <Cell
-                            key={d.plan.date}
-                            view={d}
-                            today={today}
-                            selected={d.plan.date === selected}
-                            labelMonth={i === 0 || d.plan.date.endsWith("-01")}
-                            onSelect={setSelected}
-                          />
-                        ))}
-                      </div>
-                      {/* On a phone the detail opens under the week that was tapped,
-                          so it lands where the eye already is instead of at the foot
-                          of a fifteen-week column. Wide screens use the side panel. */}
-                      {holdsOpen && open && (
-                        <div className="mt-2 lg:hidden">
-                          <Detail view={open} today={today} />
-                        </div>
-                      )}
+            <div className="ls-week ls-weekdays" aria-hidden="true">
+              {WEEKDAYS.map((w) => (
+                <span key={w}>{w}</span>
+              ))}
+            </div>
+            {run.weeks.map((w) => {
+              const col = w.days.findIndex((d) => d.plan.date === selected);
+              return (
+                <div key={w.start}>
+                  <div className="ls-week">
+                    {w.days.map((d) => (
+                      <Tile
+                        key={d.plan.date}
+                        view={d}
+                        today={today}
+                        selected={d.plan.date === selected}
+                        goal={goals[d.plan.date]}
+                        onSelect={select}
+                      />
+                    ))}
+                  </div>
+                  {/* The day opens under the week that was tapped, where the eye
+                      already is, and points up at its tile. */}
+                  {col >= 0 && open && (
+                    <div className="ls-under" data-drawer style={{ "--col": col } as React.CSSProperties}>
+                      <Detail view={open} today={today} goal={goals[open.plan.date]} onClose={close} />
                     </div>
-                  );
-                })}
-              </details>
-            );
-          })}
-        </section>
-
-        <div className="hidden lg:sticky lg:top-20 lg:block">
-          {open && <Detail view={open} today={today} />}
-        </div>
-      </div>
-    </div>
+                  )}
+                </div>
+              );
+            })}
+          </details>
+        );
+      })}
+    </section>
   );
 }

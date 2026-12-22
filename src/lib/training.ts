@@ -1,4 +1,4 @@
-import { addDays, parseDateKey, round } from "./nutrition";
+import { addDays, dayNumber, round } from "./nutrition";
 import { PROGRAM, exerciseOn, type PlannedExercise, type PlannedSession } from "@/data/program";
 import {
   GYM_SESSIONS,
@@ -317,9 +317,9 @@ export interface GoalProgress {
 /** Fraction of the run from baseline day to deadline that has elapsed. */
 function elapsed(goals: TrainingGoals, today: string): number {
   if (!goals.baselineOn || !goals.deadline) return 0;
-  const start = parseDateKey(goals.baselineOn).getTime();
-  const end = parseDateKey(goals.deadline).getTime();
-  const now = parseDateKey(today).getTime();
+  const start = dayNumber(goals.baselineOn);
+  const end = dayNumber(goals.deadline);
+  const now = dayNumber(today);
   if (end <= start) return 1;
   return Math.min(1, Math.max(0, (now - start) / (end - start)));
 }
@@ -488,7 +488,7 @@ export function weeksSinceDeload(
   ].sort();
   const last = dates.at(-1);
   if (!last) return undefined;
-  const days = (parseDateKey(today).getTime() - parseDateKey(last).getTime()) / 86_400_000;
+  const days = dayNumber(today) - dayNumber(last);
   return Math.floor(days / 7);
 }
 
@@ -678,7 +678,11 @@ export function setLabel(s: WorkoutSet): string {
   if (s.durationMin !== undefined || s.distanceKm !== undefined) {
     return [
       s.distanceKm !== undefined ? `${round(s.distanceKm, 2)} km` : undefined,
-      s.durationMin !== undefined ? `${round(s.durationMin, 1)} min` : undefined,
+      s.durationMin === undefined
+        ? undefined
+        : s.durationMin < 1
+          ? `${round(s.durationMin * 60)} sec`
+          : `${round(s.durationMin, 1)} min`,
       s.level !== undefined
         ? /walk|treadmill/i.test(s.exercise)
           ? `${round(s.level, 1)}%`
@@ -690,8 +694,36 @@ export function setLabel(s: WorkoutSet): string {
       .join(" · ");
   }
   if (s.reps !== undefined) return `${s.reps} rep${s.reps === 1 ? "" : "s"}`;
-  if (s.weightLbs !== undefined) return `${round(s.weightLbs, 1)} lbs`;
+  if (s.weightLbs !== undefined) return `${round(s.weightLbs, 1)} lb`;
   return "—";
+}
+
+/** "130 × 6 · 115 × 9, 8": a day's sets, the ones at one weight sharing it. */
+export function setsLine(sets: WorkoutSet[], scale = 1, unit = ""): string {
+  const groups: { weight?: number; sets: WorkoutSet[] }[] = [];
+  for (const s of sets) {
+    const last = groups[groups.length - 1];
+    if (last && last.weight === s.weightLbs) last.sets.push(s);
+    else groups.push({ weight: s.weightLbs, sets: [s] });
+  }
+  return groups
+    .map((g) => {
+      const reps = g.sets.filter((s) => s.reps !== undefined).map((s) => s.reps!);
+      if (g.weight !== undefined && reps.length === g.sets.length) {
+        return `${round(g.weight * scale, 1)}${unit}\u00a0×\u00a0${reps.join(", ")}`;
+      }
+      if (g.weight === undefined && reps.length === g.sets.length) {
+        return reps.every((r) => r === reps[0]) && reps.length > 1
+          ? `${reps.length} × ${reps[0]}`
+          : `${reps.join(", ")} rep${reps.length === 1 && reps[0] === 1 ? "" : "s"}`;
+      }
+      // "2 × 30 sec", the way the plan writes a hold.
+      const said = g.sets.map(setLabel);
+      return said.length > 1 && said[0] !== "—" && said.every((t) => t === said[0])
+        ? `${said.length} × ${said[0]}`
+        : said.join(", ");
+    })
+    .join(" · ");
 }
 
 export function workingSets(sets: WorkoutSet[]): WorkoutSet[] {

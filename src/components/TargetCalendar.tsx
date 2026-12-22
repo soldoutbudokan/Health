@@ -1,432 +1,406 @@
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { Goals, LogEntry, MealSlot } from "@/lib/types";
 import {
   addDays,
-  entryMacros,
   goalsOn,
-  goalsOver,
   parseDateKey,
   round,
   targetStatus,
-  toDateKey,
+  type HitRate,
   type TargetStatus,
 } from "@/lib/nutrition";
-import { formatDay, formatFullDay } from "@/lib/labels";
+import {
+  breakAt,
+  dayTotals,
+  metTargets,
+  mondayOf,
+  weekTotals,
+  type DayTotals,
+  type WeekTotals,
+} from "@/lib/foodDays";
+import { dateRange, formatDay, formatFullDay } from "@/lib/labels";
+import { Caret } from "@/components/Marks";
 import type { TrendBreak } from "@/components/TrendChart";
 
 /**
- * Every month since the first logged day as a small calendar, each day
- * coloured by which targets it met. Asked for on October 20, 2026, beside the
- * on-target tiles.
+ * Every day since the log began, a row a week, each coloured by which targets
+ * it met. Asked for on October 20, 2026. It was a small calendar a month until
+ * December 22, 2026: on a phone the days came out 14 px wide and a week that
+ * crossed two months was split between them.
  *
  * Two yes/no readings make four states, so it wears the status scale rather
  * than a ramp: green for both, yellow for protein alone (calories went over),
- * orange for calories alone (protein came up short), red for neither. A
- * diet-break day follows the same rule, faded, because the tiles leave it out.
- * A day nobody logged is a dashed outline, missing data rather than a miss,
- * and the build day stays unfilled until it's over, as it does in the tiles.
+ * orange for calories alone (protein came up short), red for neither. The two
+ * marks in the foot of a cell say the same without the colour, calories then
+ * protein, solid where the target was met. A diet-break day follows the same
+ * rule, paler, because the tiles leave it out. A day nobody logged is a dashed
+ * outline, missing data rather than a miss, and the build day stays unfilled
+ * until it's over, as it does in the tiles.
  *
- * Standing, like the tiles: the months don't move with the selected day. The
- * selected day is ringed, and any logged-range cell selects its day. Hovering
- * or focusing a cell opens a card with the day's two meters and where its
- * calories went, so a yellow day says how far over it ran.
+ * Each week ends in its two averages, calories then protein, underlined green
+ * where they met the target and red where they missed. Asked for on November 9,
+ * 2026. The average is the tile's: logged days outside the breaks, divided by
+ * those days, never by seven. A week of only break days averages those.
  *
- * Each week ends in two thin bars after its Sunday, calories then protein,
- * green where the week's average met that target and red where it missed.
- * Asked for on November 9, 2026. The average is the tile's: logged days
- * outside the breaks, divided by those days, never by seven. A week of only
- * break days averages those and fades, like its days. The bars sit in the
- * month that holds the Sunday, so a week split across two months shows once,
- * and the week still running stays an outline until its Sunday is over.
+ * Standing, like the charts: the weeks don't move with the selected day. It is
+ * outlined, and any day since the log began can be picked. The line under the
+ * heading reads the day, since on a phone the rings are a screen away, and a
+ * mouse or the keyboard also gets a card with the day's meters and its meals.
  */
 
 const STATUS: Record<TargetStatus, { color: string; label: string; detail: string }> = {
-  both: { color: "var(--status-good)", label: "Both", detail: "both targets hit" },
-  protein: {
-    color: "var(--status-warning)",
-    label: "Protein only",
-    detail: "protein hit, calories over",
-  },
-  calories: {
-    color: "var(--status-serious)",
-    label: "Calories only",
-    detail: "calories under, protein short",
-  },
-  neither: {
-    color: "var(--status-critical)",
-    label: "Neither",
-    detail: "calories over, protein short",
-  },
+  both: { color: "var(--status-good)", label: "Both met", detail: "Both targets met" },
+  protein: { color: "var(--status-warning)", label: "Protein only", detail: "Protein met, calories over" },
+  calories: { color: "var(--status-serious)", label: "Calories only", detail: "Calories met, protein short" },
+  neither: { color: "var(--status-critical)", label: "Neither", detail: "Calories over, protein short" },
 };
 
 const SLOTS: MealSlot[] = ["breakfast", "lunch", "dinner", "snack"];
-
-/** The hover card's width, so it can be kept inside the calendar. */
-const CARD_W = 232;
-
-interface DayTotals {
-  calories: number;
-  protein: number;
-  meals: Record<MealSlot, number>;
-  /** The single biggest item by calories. */
-  top: { name: string; calories: number };
-}
-
-interface WeekTotals {
-  /** Averages over the days counted, never divided by seven. */
-  calories: number;
-  protein: number;
-  /** Days in the average. */
-  days: number;
-  /** Logged break days left out of the average. */
-  skipped: number;
-  /** Every logged day was a break day, so those are averaged and the bars fade. */
-  breakOnly: boolean;
-  /** The same days' goals, with the calorie goal their mean (`goalsOver`). */
-  goals: Goals;
-}
-
-/** How much of the status colour a break day keeps. */
-const BREAK_MIX = 50;
-
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
-const mondayOf = (key: string) =>
-  addDays(key, -((parseDateKey(key).getDay() + 6) % 7));
+/** The hover card's width, so it can be kept inside the panel. */
+const CARD_W = 256;
 
-/** "Nov 2–8", or "Sep 28 – Oct 4" across a month. */
-const weekRange = (monday: string) => {
-  const sunday = addDays(monday, 6);
-  const mon = (k: string) => parseDateKey(k).toLocaleDateString("en-US", { month: "short" });
-  const day = (k: string) => Number(k.slice(8));
-  return mon(monday) === mon(sunday)
-    ? `${mon(monday)} ${day(monday)}–${day(sunday)}`
-    : `${mon(monday)} ${day(monday)} – ${mon(sunday)} ${day(sunday)}`;
-};
+/** Weeks that stand open. The ones before them fold, so a phone's meals don't start lower every week. */
+const OPEN_WEEKS = 8;
 
-/** Which of the two targets a total met, from the one definition of each. */
-const metTargets = (t: { calories: number; protein: number }, goals: Goals) => {
-  const s = targetStatus(t, goals);
-  return { calories: s === "both" || s === "calories", protein: s === "both" || s === "protein" };
-};
-
-/** The first of the next month, from a first of the month. */
-const nextMonth = (key: string) => {
-  const d = parseDateKey(key);
-  d.setMonth(d.getMonth() + 1);
-  return toDateKey(d);
-};
+const kcal = (n: number) => round(n).toLocaleString("en-US");
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 interface Props {
   entries: LogEntry[];
   goals: Goals;
   /** Build day: unfinished, so never scored. Nothing after it is drawn. */
   builtOn: string;
-  /** The diet breaks, faded rather than left out. */
+  /** The diet breaks, paler rather than left out. */
   breaks: TrendBreak[];
+  /** Days and weeks on target, without the breaks and with them. */
+  hits: Record<"home" | "all", { days: HitRate; weeks: HitRate }>;
   selected: string;
   onSelect: (date: string) => void;
 }
 
-export function TargetCalendar({
-  entries,
-  goals,
-  builtOn,
-  breaks,
-  selected,
-  onSelect,
-}: Props) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [hover, setHover] = useState<{
-    /** A day, or a week's Monday when `week` is set. */
-    date: string;
-    week: boolean;
-    x: number;
-    top: number;
-    bottom: number;
-    width: number;
-  } | null>(null);
+interface Spot {
+  /** A day, or a week's Monday when `week` is set. */
+  date: string;
+  week: boolean;
+}
 
-  const totals = useMemo(() => {
-    const out = new Map<string, DayTotals>();
-    for (const e of entries) {
-      const m = entryMacros(e);
-      const t = out.get(e.date) ?? {
-        calories: 0,
-        protein: 0,
-        meals: { breakfast: 0, lunch: 0, dinner: 0, snack: 0 },
-        top: { name: "", calories: -1 },
-      };
-      t.calories += m.calories;
-      t.protein += m.protein;
-      t.meals[e.slot] += m.calories;
-      if (m.calories > t.top.calories) t.top = { name: e.name, calories: m.calories };
-      out.set(e.date, t);
-    }
-    return out;
-  }, [entries]);
+export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected, onSelect }: Props) {
+  const section = useRef<HTMLElement>(null);
+  /** What the line under the heading reads, while it isn't the selected day. */
+  const [spot, setSpot] = useState<Spot | null>(null);
+  /** Where the card goes. Never set by a finger. */
+  const [card, setCard] = useState<{ x: number; top: number; bottom: number; width: number } | null>(null);
+  /** The day the arrow keys are on. */
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [unfolded, setUnfolded] = useState(false);
 
-  // Finished days only, keyed by Monday, as `hitRate()` groups them.
-  const weeks = useMemo(() => {
-    type Day = { date: string; t: DayTotals };
-    const acc = new Map<string, { home: Day[]; away: Day[] }>();
-    for (const [date, t] of totals) {
-      if (date >= builtOn) continue;
-      const monday = mondayOf(date);
-      const w = acc.get(monday) ?? { home: [], away: [] };
-      (breaks.some((b) => date >= b.start && date <= b.end) ? w.away : w.home).push({ date, t });
-      acc.set(monday, w);
-    }
-    const out = new Map<string, WeekTotals>();
-    for (const [monday, { home, away }] of acc) {
-      const days = home.length > 0 ? home : away;
-      out.set(monday, {
-        calories: days.reduce((s, d) => s + d.t.calories, 0) / days.length,
-        protein: days.reduce((s, d) => s + d.t.protein, 0) / days.length,
-        days: days.length,
-        skipped: home.length > 0 ? away.length : 0,
-        breakOnly: home.length === 0,
-        goals: goalsOver(goals, days.map((d) => d.date)),
-      });
-    }
-    return out;
-  }, [totals, builtOn, breaks, goals]);
+  const totals = useMemo(() => dayTotals(entries), [entries]);
+  const weeks = useMemo(() => weekTotals(totals, goals, breaks, builtOn), [totals, goals, breaks, builtOn]);
+  const first = useMemo(() => [...totals.keys()].sort()[0] ?? builtOn, [totals, builtOn]);
+
+  const mondays: string[] = [];
+  for (let m = mondayOf(first); m <= builtOn; m = addDays(m, 7)) mondays.push(m);
+  const openFrom = mondays[Math.max(0, mondays.length - OPEN_WEEKS)];
+
+  // A day picked from the bar can be in the folded weeks, and the outline with it.
+  useEffect(() => {
+    if (selected < openFrom) setUnfolded(true);
+  }, [selected, openFrom]);
 
   if (entries.length === 0) return null;
-  const first = [...totals.keys()].sort()[0];
 
-  const show = (date: string, el: HTMLElement, week = false) => {
-    const box = sectionRef.current?.getBoundingClientRect();
+  const show = (next: Spot, el: HTMLElement) => {
+    const box = section.current?.getBoundingClientRect();
     if (!box) return;
     const r = el.getBoundingClientRect();
-    setHover({
-      date,
-      week,
+    setSpot(next);
+    setCard({
       x: r.left + r.width / 2 - box.left,
       top: r.top - box.top,
       bottom: r.bottom - box.top,
       width: box.width,
     });
   };
+  const hide = () => {
+    setSpot(null);
+    setCard(null);
+  };
+  const hover = (next: Spot) => ({
+    onPointerEnter: (e: PointerEvent<HTMLElement>) => {
+      if (e.pointerType === "mouse") show(next, e.currentTarget);
+    },
+  });
 
-  // Oldest month first, so time runs left to right like the trend charts.
-  const months: string[] = [];
-  for (let m = `${first.slice(0, 7)}-01`; m <= builtOn; m = nextMonth(m)) {
-    months.push(m);
-  }
+  /** One tab stop for the whole grid, and the arrow keys from there. */
+  const keys = (e: KeyboardEvent, date: string) => {
+    const col = (parseDateKey(date).getDay() + 6) % 7;
+    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -col, End: 6 - col, PageUp: -28, PageDown: 28 }[
+      e.key
+    ];
+    if (by === undefined) return;
+    e.preventDefault();
+    const moved = addDays(date, by);
+    const to = moved < first ? first : moved > builtOn ? builtOn : moved;
+    if (to < openFrom) setUnfolded(true);
+    setCursor(to);
+    // After the fold has opened, if it had to.
+    requestAnimationFrame(() =>
+      section.current?.querySelector<HTMLElement>(`[data-date="${to}"]`)?.focus({ preventScroll: false }),
+    );
+  };
+  const wanted = cursor ?? selected;
+  const stop = wanted >= first && wanted <= builtOn && (unfolded || wanted >= openFrom) ? wanted : builtOn;
 
-  const cell = (date: string, month: string) => {
-    if (date.slice(0, 7) !== month.slice(0, 7)) return <div key={date} />;
-
+  const cell = (date: string, topRow: boolean) => {
     const day = Number(date.slice(8));
-    const ring: CSSProperties | undefined =
-      date === selected
-        ? { outline: "2px solid var(--text-primary)", outlineOffset: 1 }
-        : undefined;
-    const base =
-      "tnum flex h-[22px] items-center justify-center rounded-[4px] text-[10px] leading-none";
+    const monday = mondayOf(date) === date;
+    // The line between two months steps through the grid.
+    const line = { "data-top": !topRow && day <= 7 ? "" : undefined, "data-left": day === 1 && !monday ? "" : undefined };
 
     if (date < first || date > builtOn) {
       return (
-        <div key={date} className={`${base} text-muted opacity-50`}>
+        <span key={date} className="cal-cell tnum" data-state="out" {...line}>
           {day}
-        </div>
+        </span>
       );
     }
 
     const t = totals.get(date);
-    const brk = breaks.find((b) => date >= b.start && date <= b.end);
-    let className = base;
-    let style: CSSProperties = { ...ring };
-    // The card is for the eye; the label carries the same day for a reader.
-    let label = formatFullDay(date);
-
-    if (t === undefined) {
-      className += " border border-dashed border-hairline text-muted";
-      label += " · nothing logged";
-    } else {
-      label += ` · ${round(t.calories).toLocaleString("en-US")} kcal · ${round(t.protein, 1)} g protein`;
-      if (date === builtOn) {
-        className += " border border-hairline text-ink";
-        label += " · in progress";
-      } else {
-        const s = STATUS[targetStatus(t, goalsOn(goals, date))];
-        style = {
-          ...style,
-          // A faded fill takes the theme's ink, since what sits under it
-          // flips between light and dark; a full fill keeps a fixed dark one,
-          // which reads on all four status colours in both themes.
-          background: brk
-            ? `color-mix(in srgb, ${s.color} ${BREAK_MIX}%, transparent)`
-            : s.color,
-          color: brk ? "var(--text-primary)" : "#0b0b0b",
-        };
-        label += ` · ${s.detail}`;
-      }
-      if (brk) label += ` · ${brk.label}`;
-    }
+    const away = breakAt(breaks, date);
+    const goal = goalsOn(goals, date);
+    const status = t && date < builtOn ? targetStatus(t, goal) : undefined;
+    const met = t && metTargets(t, goal);
 
     return (
       <button
         key={date}
         type="button"
-        onClick={() => onSelect(date)}
-        onMouseEnter={(e) => show(date, e.currentTarget)}
-        onFocus={(e) => show(date, e.currentTarget)}
-        onBlur={() => setHover(null)}
-        aria-label={label}
-        className={className}
-        style={style}
+        data-date={date}
+        data-state={status ?? (t ? "open" : "blank")}
+        data-away={away ? "" : undefined}
+        aria-pressed={date === selected}
+        tabIndex={date === stop ? 0 : -1}
+        aria-label={[
+          formatFullDay(date),
+          t ? `${kcal(t.calories)} kcal, ${round(t.protein)} g protein` : "nothing logged",
+          status ? STATUS[status].detail.toLowerCase() : t && "in progress",
+          away?.label,
+        ]
+          .filter(Boolean)
+          .join(", ")}
+        className="cal-cell tnum"
+        onClick={() => {
+          setCursor(null);
+          onSelect(date);
+        }}
+        onKeyDown={(e) => keys(e, date)}
+        onFocus={(e) => {
+          setCursor(date);
+          if (e.currentTarget.matches(":focus-visible")) show({ date, week: false }, e.currentTarget);
+        }}
+        onBlur={hide}
+        {...hover({ date, week: false })}
+        {...line}
       >
         {day}
+        {met && (
+          <span aria-hidden="true">
+            <i data-met={met.calories ? "" : undefined} />
+            <i data-met={met.protein ? "" : undefined} />
+          </span>
+        )}
       </button>
     );
   };
 
-  const weekBars = (monday: string, month: string) => {
-    const sunday = addDays(monday, 6);
-    const key = `week-${monday}`;
-    if (sunday.slice(0, 7) !== month.slice(0, 7) || sunday < first || monday > builtOn) {
-      return <div key={key} />;
-    }
-
+  const average = (monday: string) => {
     const w = weeks.get(monday);
-    const bar = "h-full w-[4px] rounded-[2px]";
-    let label = `Week of ${weekRange(monday)}`;
-    let cal: { className: string; style?: CSSProperties };
-    let prot: typeof cal;
-
-    if (sunday >= builtOn) {
-      cal = prot = { className: `${bar} border border-hairline` };
-      label += " · in progress";
-    } else if (w === undefined) {
-      cal = prot = { className: `${bar} border border-dashed border-hairline` };
-      label += " · nothing logged";
-    } else {
-      const met = metTargets(w, w.goals);
-      const fill = (ok: boolean) => {
-        const c = ok ? "var(--status-good)" : "var(--status-critical)";
-        return {
-          className: bar,
-          style: { background: w.breakOnly ? `color-mix(in srgb, ${c} ${BREAK_MIX}%, transparent)` : c },
-        };
-      };
-      cal = fill(met.calories);
-      prot = fill(met.protein);
-      label += ` · averaged ${round(w.calories).toLocaleString("en-US")} kcal, ${met.calories ? "met" : "over"} · ${round(w.protein, 1)} g protein, ${met.protein ? "met" : "short"} · ${w.days} day${w.days === 1 ? "" : "s"}`;
-      if (w.breakOnly) label += " · break days";
-    }
-
+    const done = addDays(monday, 6) < builtOn;
+    const met = w && done ? metTargets(w, w.goals) : undefined;
+    const one = (which: "calories" | "protein") => {
+      const says = w ? (which === "calories" ? kcal(w.calories) : `${round(w.protein)}`) : "";
+      return (
+        <span data-met={met ? (met[which] ? "yes" : "no") : undefined}>
+          {says}
+          {met && (
+            <span className="sr-only">{met[which] ? " met" : which === "calories" ? " over" : " short"}</span>
+          )}
+        </span>
+      );
+    };
     return (
       <div
-        key={key}
-        role="img"
-        tabIndex={0}
-        aria-label={label}
-        onMouseEnter={(e) => show(monday, e.currentTarget, true)}
-        onFocus={(e) => show(monday, e.currentTarget, true)}
-        onBlur={() => setHover(null)}
-        className="flex h-[22px] justify-end gap-[2px] rounded-[2px]"
+        key={`week-${monday}`}
+        className="cal-week tnum"
+        data-away={w?.breakOnly ? "" : undefined}
+        data-open={done ? undefined : ""}
+        // A tap reads the week in the line above; the card needs a mouse.
+        onClick={() => setSpot({ date: monday, week: true })}
+        {...hover({ date: monday, week: true })}
       >
-        <span className={cal.className} style={cal.style} />
-        <span className={prot.className} style={prot.style} />
+        {one("calories")}
+        {one("protein")}
       </div>
     );
   };
 
+  const grid = (shown: string[]) => (
+    <div className="cal-grid">
+      {shown.flatMap((monday, i) => {
+        const days = Array.from({ length: 7 }, (_, k) => addDays(monday, k));
+        // Named on the row its first falls in, and on the top row whatever that holds.
+        const named = days.find((d) => d.endsWith("-01")) ?? (i === 0 ? monday : undefined);
+        return [
+          <span key={`month-${monday}`} className="cal-month">
+            {named && parseDateKey(named).toLocaleDateString("en-US", { month: "short" })}
+          </span>,
+          ...days.map((d) => cell(d, i === 0)),
+          average(monday),
+        ];
+      })}
+    </div>
+  );
+
+  const heads = (
+    <div className="cal-grid cal-heads" aria-hidden="true">
+      <span />
+      {WEEKDAYS.map((w, i) => (
+        <span key={i}>{w}</span>
+      ))}
+      <div className="cal-week">
+        <span>kcal</span>
+        <span>prot.</span>
+      </div>
+    </div>
+  );
+
+  const older = mondays.filter((m) => m < openFrom);
+  const place: CSSProperties | undefined = card
+    ? {
+        width: CARD_W,
+        left: Math.max(4, Math.min(card.x - CARD_W / 2, card.width - CARD_W - 4)),
+        // Above the cell when there's room, which keeps the pointer off it.
+        ...(card.top > 220 ? { top: card.top - 8, transform: "translateY(-100%)" } : { top: card.bottom + 8 }),
+      }
+    : undefined;
+  const { home, all } = hits;
+
   return (
-    <section
-      ref={sectionRef}
-      className="card relative p-4"
-      onMouseLeave={() => setHover(null)}
-    >
-      <h2 className="text-sm font-semibold">Calendar</h2>
+    <section ref={section} id="calendar" className="card cal" onMouseLeave={hide}>
+      <h2>Calendar</h2>
+      <Readout
+        spot={spot ?? { date: selected, week: false }}
+        totals={totals}
+        weeks={weeks}
+        goals={goals}
+        breaks={breaks}
+        builtOn={builtOn}
+      />
 
-      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3">
-        {months.map((month) => {
-          const lastSunday = addDays(mondayOf(addDays(nextMonth(month), -1)), 6);
-          const days: string[] = [];
-          for (let d = mondayOf(month); d <= lastSunday; d = addDays(d, 1)) days.push(d);
-          return (
-            <div key={month} className="min-w-0">
-              <div className="mb-1 text-xs font-medium text-ink-2">
-                {parseDateKey(month).toLocaleDateString("en-US", { month: "long" })}
-              </div>
-              <div
-                className="grid gap-[2px]"
-                style={{ gridTemplateColumns: "repeat(7, minmax(0, 1fr)) 12px" }}
-              >
-                {WEEKDAYS.map((w, i) => (
-                  <div key={i} className="text-center text-[9px] text-muted">
-                    {w}
-                  </div>
-                ))}
-                <div />
-                {days.flatMap((d, i) =>
-                  i % 7 === 6 ? [cell(d, month), weekBars(addDays(d, -6), month)] : [cell(d, month)],
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
-        {Object.values(STATUS).map((s) => (
-          <span key={s.label} className="flex items-center gap-1.5">
-            <span className="h-[10px] w-[10px] rounded-[2px]" style={{ background: s.color }} />
-            {s.label}
-          </span>
-        ))}
-        <span className="flex items-center gap-1.5">
-          <span
-            className="h-[10px] w-[10px] rounded-[2px]"
-            style={{
-              background: `color-mix(in srgb, var(--status-good) ${BREAK_MIX}%, transparent)`,
-            }}
-          />
-          Break, faded
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-[10px] w-[10px] rounded-[2px] border border-dashed border-hairline" />
-          Not logged
-        </span>
-      </div>
-
-      {hover?.week && (
-        <WeekCard
-          monday={hover.date}
-          w={weeks.get(hover.date)}
-          done={addDays(hover.date, 6) < builtOn}
-          style={{
-            width: CARD_W,
-            left: Math.max(4, Math.min(hover.x - CARD_W / 2, hover.width - CARD_W - 4)),
-            ...(hover.top > 180
-              ? { top: hover.top - 8, transform: "translateY(-100%)" }
-              : { top: hover.bottom + 8 }),
-          }}
-        />
+      {older.length > 0 && (
+        <details
+          className="fold cal-older"
+          open={unfolded}
+          onToggle={(e) => setUnfolded(e.currentTarget.open)}
+        >
+          <summary>
+            {plural(older.length, "earlier week")}
+            <span>from {parseDateKey(first).toLocaleDateString("en-US", { month: "long", day: "numeric" })}</span>
+            <Caret className="fold-caret" />
+          </summary>
+          {heads}
+          {grid(older)}
+        </details>
       )}
+      {heads}
+      {grid(mondays.filter((m) => m >= openFrom))}
 
-      {hover && !hover.week && (
+      <ul className="cal-key">
+        {(Object.keys(STATUS) as TargetStatus[]).map((s) => (
+          <li key={s}>
+            <span className="cal-cell" data-state={s} aria-hidden="true">
+              <span>
+                <i data-met={s === "both" || s === "calories" ? "" : undefined} />
+                <i data-met={s === "both" || s === "protein" ? "" : undefined} />
+              </span>
+            </span>
+            {STATUS[s].label}
+          </li>
+        ))}
+        <li>
+          <span className="cal-cell" data-state="both" data-away="" aria-hidden="true" />
+          Away
+        </li>
+        <li>
+          <span className="cal-cell" data-state="blank" aria-hidden="true" />
+          Not logged
+        </li>
+      </ul>
+      <p className="cal-foot tnum">
+        On target at home: {home.days.hit} of {home.days.of} days and {home.weeks.hit} of {home.weeks.of} weeks.
+        Counting trips: {all.days.hit} of {all.days.of} and {all.weeks.hit} of {all.weeks.of}.
+      </p>
+
+      {card && spot?.week && (
+        <WeekCard monday={spot.date} w={weeks.get(spot.date)} done={addDays(spot.date, 6) < builtOn} style={place!} />
+      )}
+      {card && spot && !spot.week && (
         <DayCard
-          date={hover.date}
-          t={totals.get(hover.date)}
-          goals={goalsOn(goals, hover.date)}
+          date={spot.date}
+          t={totals.get(spot.date)}
+          goals={goalsOn(goals, spot.date)}
           builtOn={builtOn}
-          brk={breaks.find((b) => hover.date >= b.start && hover.date <= b.end)}
-          style={{
-            width: CARD_W,
-            left: Math.max(4, Math.min(hover.x - CARD_W / 2, hover.width - CARD_W - 4)),
-            // Above the cell when there's room, which keeps the finger or
-            // pointer off it; below on the top row.
-            ...(hover.top > 180
-              ? { top: hover.top - 8, transform: "translateY(-100%)" }
-              : { top: hover.bottom + 8 }),
-          }}
+          brk={breakAt(breaks, spot.date)}
+          style={place!}
         />
       )}
     </section>
+  );
+}
+
+/** The day or the week being pointed at, or else the selected day, in two short lines. */
+function Readout({
+  spot,
+  totals,
+  weeks,
+  goals,
+  breaks,
+  builtOn,
+}: {
+  spot: Spot;
+  totals: Map<string, DayTotals>;
+  weeks: Map<string, WeekTotals>;
+  goals: Goals;
+  breaks: TrendBreak[];
+  builtOn: string;
+}) {
+  const t = spot.week ? weeks.get(spot.date) : totals.get(spot.date);
+  const running = spot.week ? addDays(spot.date, 6) >= builtOn : spot.date >= builtOn;
+  const goal = spot.week ? weeks.get(spot.date)?.goals : goalsOn(goals, spot.date);
+  const away = spot.week ? undefined : breakAt(breaks, spot.date);
+
+  return (
+    <div className="cal-read tnum">
+      <p>
+        <b>{spot.week ? dateRange(spot.date, addDays(spot.date, 6)) : formatDay(spot.date, builtOn)}</b>{" "}
+        {t ? `${kcal(t.calories)} kcal, ${round(t.protein)} g protein` : "nothing logged"}
+      </p>
+      <p>
+        {[
+          t && goal && !running && STATUS[targetStatus(t, goal)].detail,
+          t && running && "Still going",
+          spot.week && "week’s average",
+          away?.label,
+        ]
+          .filter(Boolean)
+          .join(", ")}
+        {!spot.week && <a href="#day">See the day</a>}
+      </p>
+    </div>
   );
 }
 
@@ -449,40 +423,22 @@ function DayCard({
   const meals = t ? SLOTS.filter((s) => t.meals[s] > 0) : [];
 
   return (
-    <div
-      aria-hidden
-      className="card pointer-events-none absolute z-20 p-3 text-xs"
-      style={{ ...style, boxShadow: "0 6px 24px rgba(0,0,0,0.18)" }}
-    >
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="font-semibold">{formatDay(date, builtOn)}</span>
-        {brk && <span className="truncate text-[11px] text-muted">{brk.label}</span>}
-      </div>
-
+    <div aria-hidden className="card absolute cal-card" style={style}>
+      <p>
+        <b>{formatDay(date, builtOn)}</b>
+        <span>{brk?.label}</span>
+      </p>
       {t === undefined ? (
-        <p className="mt-1.5 text-muted">Nothing logged.</p>
+        <p>Nothing logged.</p>
       ) : (
         <>
-          <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-ink-2">
-            <span
-              className="h-[10px] w-[10px] shrink-0 rounded-[2px]"
-              style={{
-                background: status
-                  ? brk
-                    ? `color-mix(in srgb, ${status.color} ${BREAK_MIX}%, transparent)`
-                    : status.color
-                  : undefined,
-                border: status ? undefined : "1px solid var(--hairline)",
-              }}
-            />
-            {status
-              ? status.detail[0].toUpperCase() + status.detail.slice(1)
-              : "In progress"}
-          </div>
-
+          <p>
+            <i style={status && { background: status.color }} />
+            {status ? status.detail : "Still going"}
+          </p>
           <Meter
             label="Calories"
-            value={`${round(t.calories).toLocaleString("en-US")} / ${goals.calories.toLocaleString("en-US")}`}
+            value={`${kcal(t.calories)} of ${kcal(goals.calories)}`}
             amount={t.calories}
             scale={Math.max(goals.calories, t.calories) * 1.08}
             color="var(--series-carbs)"
@@ -490,43 +446,33 @@ function DayCard({
           />
           <Meter
             label="Protein"
-            value={`${round(t.protein)}g / ${goals.proteinMin}–${goals.proteinMax}g`}
+            value={`${round(t.protein)} of ${goals.proteinMin}–${goals.proteinMax} g`}
             amount={t.protein}
             scale={Math.max(goals.proteinMax, t.protein) * 1.08}
             color="var(--series-protein)"
-            band={[goals.proteinMin, goals.proteinMax]}
+            ticks={[goals.proteinMin, goals.proteinMax]}
           />
-
           {meals.length > 0 && (
-            <div className="mt-2.5 border-t border-hairline pt-2 text-[11px]">
-              <div
-                className="grid gap-1"
-                style={{ gridTemplateColumns: `repeat(${meals.length}, minmax(0, 1fr))` }}
-              >
-                {meals.map((s) => (
-                  <div key={s} className="min-w-0">
-                    <div className="truncate text-[10px] text-muted">
-                      {s[0].toUpperCase() + s.slice(1)}
-                    </div>
-                    <div className="tnum">{round(t.meals[s]).toLocaleString("en-US")}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-1.5 flex justify-between gap-2 text-ink-2">
-                <span className="truncate">Biggest: {t.top.name}</span>
-                <span className="tnum shrink-0">
-                  {round(t.top.calories).toLocaleString("en-US")} kcal
-                </span>
-              </div>
-            </div>
+            <dl className="tnum" style={{ gridTemplateColumns: `repeat(${meals.length}, minmax(0, 1fr))` }}>
+              {meals.map((s) => (
+                <div key={s}>
+                  <dt>{s[0].toUpperCase() + s.slice(1)}</dt>
+                  <dd>{kcal(t.meals[s])}</dd>
+                </div>
+              ))}
+            </dl>
           )}
+          <p className="tnum">
+            <span className="truncate">Biggest: {t.top.name}</span>
+            <span className="shrink-0">{kcal(t.top.calories)}</span>
+          </p>
         </>
       )}
     </div>
   );
 }
 
-/** The week's two averages against their targets, for the bars after a Sunday. */
+/** The week's two averages against their targets, for the figures after a Sunday. */
 function WeekCard({
   monday,
   w,
@@ -539,45 +485,24 @@ function WeekCard({
   style: CSSProperties;
 }) {
   const status = w && done ? STATUS[targetStatus(w, w.goals)] : undefined;
-  const days = w ? `${w.days} day${w.days === 1 ? "" : "s"}` : "";
 
   return (
-    <div
-      aria-hidden
-      className="card pointer-events-none absolute z-20 p-3 text-xs"
-      style={{ ...style, boxShadow: "0 6px 24px rgba(0,0,0,0.18)" }}
-    >
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="font-semibold">{weekRange(monday)}</span>
-        <span className="text-[11px] text-muted">Week average</span>
-      </div>
-
+    <div aria-hidden className="card absolute cal-card" style={style}>
+      <p>
+        <b>{dateRange(monday, addDays(monday, 6))}</b>
+        <span>Week’s average</span>
+      </p>
       {w === undefined ? (
-        <p className="mt-1.5 text-muted">
-          {done ? "Nothing logged." : "In progress, no finished days yet."}
-        </p>
+        <p>{done ? "Nothing logged." : "No finished days yet."}</p>
       ) : (
         <>
-          <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-ink-2">
-            <span
-              className="h-[10px] w-[10px] shrink-0 rounded-[2px]"
-              style={{
-                background: status
-                  ? w.breakOnly
-                    ? `color-mix(in srgb, ${status.color} ${BREAK_MIX}%, transparent)`
-                    : status.color
-                  : undefined,
-                border: status ? undefined : "1px solid var(--hairline)",
-              }}
-            />
-            {status
-              ? status.detail[0].toUpperCase() + status.detail.slice(1)
-              : "In progress"}
-          </div>
-
+          <p>
+            <i style={status && { background: status.color }} />
+            {status ? status.detail : "Still going"}
+          </p>
           <Meter
             label="Calories"
-            value={`${round(w.calories).toLocaleString("en-US")} / ${round(w.goals.calories).toLocaleString("en-US")}`}
+            value={`${kcal(w.calories)} of ${kcal(w.goals.calories)}`}
             amount={w.calories}
             scale={Math.max(w.goals.calories, w.calories) * 1.08}
             color="var(--series-carbs)"
@@ -585,21 +510,15 @@ function WeekCard({
           />
           <Meter
             label="Protein"
-            value={`${round(w.protein)}g / ${w.goals.proteinMin}–${w.goals.proteinMax}g`}
+            value={`${round(w.protein)} of ${w.goals.proteinMin}–${w.goals.proteinMax} g`}
             amount={w.protein}
             scale={Math.max(w.goals.proteinMax, w.protein) * 1.08}
             color="var(--series-protein)"
-            band={[w.goals.proteinMin, w.goals.proteinMax]}
+            ticks={[w.goals.proteinMin, w.goals.proteinMax]}
           />
-
-          <p className="mt-2.5 border-t border-hairline pt-2 text-[11px] text-ink-2">
-            {done ? `Over ${days} logged` : `${days} so far`}
-            {w.breakOnly
-              ? ", all break days"
-              : w.skipped > 0
-                ? `, leaving out ${w.skipped} break day${w.skipped === 1 ? "" : "s"}`
-                : ""}
-            .
+          <p>
+            Over {plural(w.days, "logged day")}
+            {w.breakOnly ? ", all of them away" : w.skipped > 0 ? `, leaving out ${w.skipped} away` : ""}
           </p>
         </>
       )}
@@ -607,52 +526,33 @@ function WeekCard({
   );
 }
 
-/** A thin bar against its target: a tick at a goal, a shaded band for a range. */
+/** A thin bar against its target, with a tick at the goal or at both ends of a band. */
 function Meter({
   label,
   value,
   amount,
   scale,
   color,
-  ticks = [],
-  band,
+  ticks,
 }: {
   label: string;
   value: string;
   amount: number;
   scale: number;
   color: string;
-  ticks?: number[];
-  band?: [number, number];
+  ticks: number[];
 }) {
   const pct = (n: number) => `${Math.min(100, (n / scale) * 100)}%`;
   return (
-    <div className="mt-2">
-      <div className="flex items-baseline justify-between text-[11px]">
-        <span className="text-muted">{label}</span>
-        <span className="tnum">{value}</span>
-      </div>
-      <div className="relative mt-1 h-[6px] rounded-full bg-surface-2">
-        {band && (
-          <div
-            className="absolute inset-y-0"
-            style={{
-              left: pct(band[0]),
-              width: `calc(${pct(band[1])} - ${pct(band[0])})`,
-              background: `color-mix(in srgb, ${color} 25%, transparent)`,
-            }}
-          />
-        )}
-        <div
-          className="absolute inset-y-0 left-0 rounded-full"
-          style={{ width: pct(amount), background: color }}
-        />
-        {[...ticks, ...(band ?? [])].map((v) => (
-          <div
-            key={v}
-            className="absolute -top-[2px] h-[10px] w-[2px] rounded-full"
-            style={{ left: `calc(${pct(v)} - 1px)`, background: "var(--text-secondary)" }}
-          />
+    <div className="cal-meter tnum">
+      <p>
+        <span>{label}</span>
+        <span>{value}</span>
+      </p>
+      <div>
+        <i style={{ width: pct(amount), background: color }} />
+        {ticks.map((v) => (
+          <u key={v} style={{ left: pct(v) }} />
         ))}
       </div>
     </div>

@@ -6,8 +6,10 @@ import {
   readSessions,
   readWorkouts,
 } from "@/lib/trainingFile";
-import { hitRate, proteinStreak, toDateKey } from "@/lib/nutrition";
+import { readLastStretch } from "@/lib/lastStretchFile";
+import { hitRate, toDateKey } from "@/lib/nutrition";
 import { dietBreaks } from "@/lib/training";
+import { trainingByDay } from "@/lib/dayTraining";
 import { goalTrends } from "@/lib/goalTrends";
 import { CUT_TARGET } from "@/data/nextBlock";
 import { TodayView } from "@/components/TodayView";
@@ -23,10 +25,12 @@ const TRENDS_FROM = "2026-08-01";
  * only ever run on the build machine; what ships to the browser is JSON baked
  * into the HTML. The client half owns nothing but which day you are looking at.
  *
- * The clock-derived values are computed here rather than in the browser.
- * `proteinStreak` calls `toDateKey()` internally, `hitRate` needs to know
- * which day is unfinished, and anything that reads the clock during render
+ * "Today" is worked out here rather than in the browser. `hitRate` needs to
+ * know which day is unfinished, and anything that reads the clock during render
  * produces one answer while pre-rendering and a different one on hydration.
+ *
+ * The sessions are laid against their plan here too, so the sets file and the
+ * 2026 program stay out of the page.
  */
 export default function Page() {
   const entries = readLog();
@@ -34,6 +38,7 @@ export default function Page() {
   const breaks = readBreaks();
   const diet = dietBreaks(breaks);
   const sets = readWorkouts();
+  const sessions = readSessions();
   const checkins = readCheckins();
   const now = new Date();
   const today = toDateKey(now);
@@ -47,13 +52,12 @@ export default function Page() {
       goals={goals}
       builtOn={today}
       builtHour={now.getHours()}
-      streak={proteinStreak(entries, goals)}
       hits={{
         home: hitRate(entries, goals, today, diet),
         all: hitRate(entries, goals, today, []),
       }}
-      sets={sets}
-      sessions={readSessions()}
+      training={trainingByDay(sessions, sets, readLastStretch())}
+      sessions={sessions.map(({ date, type, deload, bodyweightLbs }) => ({ date, type, deload, bodyweightLbs, flags: [] }))}
       breaks={breaks}
       dietBreaks={diet}
       checkins={checkins}

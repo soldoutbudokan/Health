@@ -105,29 +105,38 @@ const RULE: Record<"Z" | "I", string> = {
   I: "The same level as last time, about 1% faster across the hard efforts. At 5% over your first go there, take the next level.",
 };
 
-/** The challenge lines for one of a day's sessions. */
-export function challengeFor(slot: Slot, day: BlockDay, sets: WorkoutSet[], today: string): string[] | undefined {
-  if (slot.id !== "Z" && slot.id !== "I") return undefined;
-  if (day.deload) return ["None in a deload week. Go easy."];
-  const house = day.date <= BC_ENDS;
-  if (house && slot.id === "Z" && slot.minutes === 30) return ["None the day after the gym. Very easy, or a walk."];
+/** What a day's card prints of it. */
+export interface Challenge {
+  /** The run's speed, on a day with one. */
+  run?: string;
+  /** A target a machine, or the rule while the log holds no pace. */
+  ride: string[];
+}
 
-  const lines: string[] = [];
+/** The pace to beat for one of a day's sessions. */
+export function challengeFor(slot: Slot, day: BlockDay, sets: WorkoutSet[], today: string): Challenge | undefined {
+  if (slot.id !== "Z" && slot.id !== "I") return undefined;
+  if (day.deload) return { ride: ["None in a deload week. Go easy."] };
+  const house = day.date <= BC_ENDS;
+  if (house && slot.id === "Z" && slot.minutes === 30) return { ride: ["None the day after the gym. Very easy, or a walk."] };
+
   const mph = [...RUN_SPEED].reverse().find((s) => s.from <= day.date)?.mph;
-  const runMin = slot.id === "Z" ? Number(slot.dose?.match(/^\d+/)?.[0] ?? 0) : 0;
-  if (runMin > 0 && mph !== undefined) {
-    lines.push(`Run: ${mph.toFixed(1)} mph at 1% on the treadmill, or ${pace(mph)} a km outside.`);
-  }
+  const run =
+    slot.run !== undefined && mph !== undefined
+      ? `${mph.toFixed(1)} mph at 1% on the treadmill, or ${pace(mph)}\u00a0a\u00a0km outside.`
+      : undefined;
 
   const near = day.date <= addDays(today, DAYS_AHEAD);
-  const left = slot.id === "Z" && slot.minutes !== undefined ? slot.minutes - runMin : undefined;
+  const left = slot.id === "Z" && slot.minutes !== undefined ? slot.minutes - (slot.run ?? 0) : undefined;
   const targets = near
     ? MACHINES[slot.id]
         .filter((m) => (m.house === true) === house)
         .map((m) => nextTarget(sets, m, left))
         .filter((t) => t !== undefined)
     : [];
-  lines.push(...(targets.length > 0 ? targets : [RULE[slot.id]]));
-  if (slot.id === "Z") lines.push("It only counts if you can still talk in full sentences. If not, slow down and repeat it next time.");
-  return lines;
+  // The house has one machine, so its rule doesn't list three.
+  const rule = house ? RULE[slot.id].replace("Bike, elliptical or walk: the", "The") : RULE[slot.id];
+  const ride = targets.length > 0 ? targets : [rule];
+  if (slot.id === "Z") ride.push("It only counts if you can still talk in full sentences. If not, slow down and repeat it next time.");
+  return { run, ride };
 }

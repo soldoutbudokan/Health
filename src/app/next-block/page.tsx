@@ -1,11 +1,14 @@
-import { Fragment } from "react";
-import Link from "next/link";
-import { Barlow, Big_Shoulders } from "next/font/google";
+import { Barlow, Barlow_Condensed, Big_Shoulders } from "next/font/google";
 import {
   BEFORE,
+  BLOCK_END,
+  BLOCK_START,
   CUT,
+  CUT_TARGET,
+  DUNK,
   GOALS,
   HYPERMOBILITY,
+  JUMP_TESTS,
   KEY_DATES,
   LOADS,
   LOAD_GROUPS,
@@ -14,31 +17,33 @@ import {
   PRESS_LINES,
   PRESS_TOOLS,
   PROGRESSION,
+  RESTING_HR,
   RULES,
+  RUN_TOP,
   SHORT_WEEKS,
   VISIT_ORDER,
+  cellWord,
+  dunkVerticalIn,
   leadSlot,
   pieceById,
   pressWeight,
+  verticalFromAirTime,
   type LoadId,
-  type PieceKind,
   type Slot,
   type WeekDay,
-  DUNK,
-  JUMP_TESTS,
-  dunkVerticalIn,
-  verticalFromAirTime,
 } from "@/data/nextBlock";
 import { NextBlockCalendar } from "@/components/NextBlockCalendar";
-import { SessionCard, type LatestMap } from "@/components/NextBlockSession";
-import { TrapBarSetup } from "@/components/TrapBarSetup";
-import { parseDateKey, toDateKey } from "@/lib/nutrition";
-import { bestWeight, canonical } from "@/lib/training";
-import type { WorkoutSet } from "@/lib/trainingTypes";
-import { readCheckins, readSessions, readTrainingGoals, readWorkouts } from "@/lib/trainingFile";
-import { readLastStretch } from "@/lib/lastStretchFile";
-import { goalTracks, trapBarRampFor, type GoalTrack, type RampStep } from "@/lib/lastStretch";
-import { blockPhases, latestLoads } from "@/lib/nextBlockCalendar";
+import { Caret, Check } from "@/components/Marks";
+import { NextBlockSeason } from "@/components/NextBlockSeason";
+import { StillFigures } from "@/components/StillFigures";
+import { Part, hueOf, type HeavyExtras, type LatestMap } from "@/components/NextBlockSession";
+import { typeset } from "@/lib/labels";
+import { parseDateKey, round, toDateKey } from "@/lib/nutrition";
+import { bestWeight, bodyweightSeries, canonical, sameExercise, weeklyAverage } from "@/lib/training";
+import type { Checkin, WorkoutSet } from "@/lib/trainingTypes";
+import { readCheckins, readSessions, readWorkouts } from "@/lib/trainingFile";
+import { trapBarRampFor } from "@/lib/lastStretch";
+import { blockPhases, blockSeason, latestLoads } from "@/lib/nextBlockCalendar";
 
 /**
  * Next Block (2027), rendered from `src/data/nextBlock.ts`: the block's
@@ -52,247 +57,81 @@ import { blockPhases, latestLoads } from "@/lib/nextBlockCalendar";
  * day from `data/sessions.csv`; each lift's weight is a row of `LOADS`, with
  * its last logged sets read from `data/workouts.csv` beside it.
  *
- * The look — a hardwood court and a navy scoreboard — was picked on November
- * 4, 2026 from four samples, and lives in globals.css under `.arena`. The
- * progress bars read the log through `goalTracks()`, so they show the same
- * figures `/last-stretch` does. The header's old three tiles, a countdown and
- * the trap bar and squat top sets, came out on December 15, 2026, by request,
- * and three took their place the same day: resting heart rate, the vertical a
- * dunk needs and the best incline press on each tool, each with its date. A day in the week opens to
- * its sessions, asked for on November 29, 2026: each tile is the `<summary>`
- * of a `<details>`, and the seven share a name so one closes when another
- * opens. Reference material sits in closed `<details>` too. Both work without
- * JavaScript, so the snapshot keeps them.
+ * The look, a hardwood court and a navy scoreboard, was picked on November 4,
+ * 2026 from four samples, and lives in `arena.css` under `.arena`. It was
+ * redrawn to that idea on December 22, 2026: the page fills the window, the
+ * floor is boards, and the scoreboard carries the half-year as a chart, so the
+ * far blocks of the calendar can start folded. The header's three boxes are
+ * the owner's: resting heart rate, the vertical a dunk needs and the best
+ * incline press on each tool, each with its date.
+ *
+ * A second pass the same day took the page from eleven phone screens to about
+ * six. The week was drawn three times, so the normal week and the short ones
+ * share a section; each goal keeps its two numbers in view and folds the how
+ * away; and the dates went under Reference, since the chart, the calendar and
+ * the goals already carry all but one of them.
+ *
+ * A day in the week opens to its sessions, asked for on November 29, 2026:
+ * each tile is the `<summary>` of a `<details>`, and the seven share a name so
+ * one closes when another opens. Reference material sits in closed
+ * `<details>` too. Both work without JavaScript, so the snapshot keeps them.
  */
 
 export const metadata = { title: "Next Block (2027) · Health" };
 
 const display = Big_Shoulders({ subsets: ["latin"], variable: "--font-arena-display" });
-const body = Barlow({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-arena-body" });
+const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-arena-body" });
+const condensed = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-arena-condensed" });
 
-const TILE: Record<PieceKind, string> = {
-  heavy: "arena-tile-heavy",
-  bench: "arena-tile-gym",
-  jump: "arena-tile-gym",
-  cardio: "arena-tile-cardio",
-  joint: "arena-tile-joint",
-};
+/* ------------------------------------------------------------ the header */
 
-function slotLabel(slot: Slot): string {
-  const p = pieceById(slot.id);
-  return slot.minutes !== undefined ? `${p.short} ${slot.minutes}` : p.short;
+/** "Sep 5", with its year only once that isn't the build's own. */
+function shortDay(date: string): string {
+  const year = date.slice(0, 4) === toDateKey(new Date()).slice(0, 4) ? undefined : "numeric";
+  return typeset(parseDateKey(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year }));
 }
 
-function Chip({ slot }: { slot: Slot }) {
-  const p = pieceById(slot.id);
-  return (
-    <span className={`${TILE[p.kind]} inline-flex shrink-0 items-center rounded-md px-2 py-1 text-xs font-bold leading-none`}>
-      {slotLabel(slot)}
-    </span>
-  );
-}
-
-function Chips({ slots }: { slots: Slot[] }) {
-  return (
-    <span className="flex flex-wrap items-center gap-1">
-      {slots.map((s, i) => (
-        <Chip key={`${s.id}-${i}`} slot={s} />
-      ))}
-    </span>
-  );
-}
-
-/** What the heavy day's panel reads from the log and the plate table. */
-interface HeavyExtras {
-  ramp?: RampStep[];
-  best?: { weight: number; reps: number };
+/** The best standing jump of the last filmed day, which is the jump the header's figure is for. */
+function filmed(): { inches: string; date: string } | undefined {
+  const last = JUMP_TESTS.map((j) => j.date).sort().at(-1);
+  if (!last) return undefined;
+  const best = (kind: "approach" | "standing") =>
+    Math.max(0, ...JUMP_TESTS.filter((j) => j.date === last && j.kind === kind).map((j) => j.airTimeS));
+  const air = best("approach") || best("standing");
+  return { inches: verticalFromAirTime(air).toFixed(1), date: last };
 }
 
 /**
- * The trap bar's set on the heavy day: one warmup and one easy set of 5 at
- * 240, last and beltless, by the owner's call on December 14, 2026. Until
- * then this card was the ramp to 300 × 3.
+ * A header box: where the figure stands and where it is meant to get to, in
+ * the goals' two colours. Each number has its own caption, so neither can be
+ * taken for the other.
  */
-function TrapBarLast({ heavy }: { heavy: HeavyExtras }) {
-  if (!heavy.ramp) return null;
-  return (
-    <section className="arena-panel grid gap-5 p-5 md:col-span-2 md:grid-cols-2">
-      <div className="space-y-4">
-        <div className="space-y-1">
-          <p className="arena-eyebrow text-[color:var(--arena-orange-text)]">
-            Heavy day · one warmup set, then one easy set
-          </p>
-          <h3 className="arena-display text-3xl">The trap bar, last</h3>
-        </div>
-        <Ramp title="No belt" steps={heavy.ramp} />
-        <p className="text-sm leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-          Capped at 240 since Dec 14, to keep the movement without chasing the number. Two or
-          three minutes after the warmup set, then five easy reps. The bar takes one 45, one 35,
-          one 25 and one 10 a side, so 240 is the 45, the 35 and the 10. With no belt the breath
-          goes into the belly. Stop at the first rep that changes shape, and leave the bar alone
-          on a day the back isn&apos;t quiet. The checklist beside this still sets the feet and
-          the brace; only the weight is easy.
-        </p>
-      </div>
-      <TrapBarSetup setup={{ top: 240, best: heavy.best }} />
-    </section>
-  );
-}
-
-/** A day's sessions, in the order they're done. */
-function DayPanel({ day, heavy, latest }: { day: WeekDay; heavy: HeavyExtras; latest: LatestMap }) {
-  return (
-    <div className="arena-day-panel grid gap-4 pt-3 md:grid-cols-2">
-      {day.slots.map((slot) => (
-        <Fragment key={slot.id}>
-          <SessionCard piece={pieceById(slot.id)} latest={latest} wide={slot.id === "H"} minutes={slot.minutes} />
-          {slot.id === "H" && <TrapBarLast heavy={heavy} />}
-        </Fragment>
-      ))}
-    </div>
-  );
-}
-
-function DayTile({
-  day,
-  index,
-  heavy,
-  latest,
+function Stat({
+  label,
+  now,
+  under,
+  goal,
+  goalUnder,
 }: {
-  day: WeekDay;
-  index: number;
-  heavy: HeavyExtras;
-  latest: LatestMap;
+  label: string;
+  now?: string;
+  under: string;
+  goal: string;
+  goalUnder: string;
 }) {
-  if (day.slots.length === 0) {
-    return (
-      <li className="flex items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1.5">
-        <span className="arena-eyebrow w-10 shrink-0 sm:w-auto sm:text-center">{day.day}</span>
-        <span className="arena-tile-rest flex-1 rounded-xl px-3 py-3 text-sm font-bold sm:flex sm:min-h-32 sm:items-center sm:justify-center">
-          Off
-        </span>
-      </li>
-    );
-  }
-  const lead = leadSlot(day.slots, day.lead)!;
-  const piece = pieceById(lead.id);
-  const sub = lead.minutes !== undefined ? `${lead.minutes} min` : piece.tile.sub;
-  const extras = day.slots
-    .filter((s) => s !== lead)
-    .map((s) => (s.minutes !== undefined ? `Zone 2 ${s.minutes} min` : pieceById(s.id).short.toLowerCase()));
   return (
-    <li style={{ "--i": index } as React.CSSProperties}>
-      <details name="week" className="arena-day group">
-        <summary className="flex items-center gap-3 sm:h-full sm:flex-col sm:items-stretch sm:gap-1.5">
-          <span className="arena-eyebrow w-10 shrink-0 sm:w-auto sm:text-center">{day.day}</span>
-          <span className={`arena-day-tile ${TILE[piece.kind]} relative flex flex-1 items-baseline gap-2 rounded-xl px-3 py-2.5 sm:min-h-32 sm:flex-col sm:items-center sm:justify-center sm:gap-0.5 sm:px-1.5 sm:text-center`}>
-            <span className="arena-display text-3xl">{piece.tile.big}</span>
-            {sub && <span className="text-xs font-bold">{sub}</span>}
-            {extras.length > 0 && (
-              <span className="text-xs leading-tight opacity-85">+ {extras.join(", ")}</span>
-            )}
-            {day.note && <span className="text-xs leading-tight opacity-85">{day.note}</span>}
-            <span aria-hidden className="ml-auto self-center text-xl font-bold leading-none sm:absolute sm:right-2 sm:top-1.5">
-              <span className="group-open:hidden">+</span>
-              <span className="hidden group-open:inline">&minus;</span>
-            </span>
-          </span>
-        </summary>
-        <DayPanel day={day} heavy={heavy} latest={latest} />
-      </details>
-    </li>
-  );
-}
-
-function Ramp({ title, steps }: { title: string; steps: RampStep[] }) {
-  return (
-    <div>
-      <div className="arena-eyebrow flex items-baseline justify-between gap-3 text-[color:var(--arena-panel-ink-2)]">
-        <span>{title}</span>
-        <span>plates a side, 60 lb bar</span>
-      </div>
-      <ul className="tnum mt-1.5 divide-y text-sm">
-        {steps.map((r, i) => (
-          <li
-            key={i}
-            className={`flex items-baseline justify-between gap-x-3 py-1.5 ${r.label === "Top set" ? "font-bold" : "text-[color:var(--arena-panel-ink-2)]"}`}
-          >
-            <span>
-              <span className="inline-block w-16">{r.label}</span>
-              {r.weight} × {r.reps}
-            </span>
-            <span>{r.perSide}</span>
-          </li>
-        ))}
-      </ul>
+    <div className="nb-stat">
+      <dt>{label}</dt>
+      <dd className="nb-stat-now">
+        <b className="tnum">{now ?? "–"}</b>
+        <span>{under}</span>
+      </dd>
+      <dd>
+        <b className="tnum">{goal}</b>
+        <span>{goalUnder}</span>
+      </dd>
     </div>
   );
-}
-
-function Bar({ track }: { track: GoalTrack }) {
-  const current = track.current ?? 0;
-  const done = current >= track.target;
-  const pct = Math.max(4, Math.min(100, (current / track.target) * 100));
-  const colour = done
-    ? "var(--arena-done-bar)"
-    : track.rider
-      ? "var(--arena-bench-bar)"
-      : "var(--arena-orange-bright)";
-  const label = track.unit === "reps" ? track.name : `${track.name} × 5`;
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-baseline justify-between gap-3 text-sm font-semibold">
-        <span>{label}</span>
-        <span className="tnum">
-          {current} / {track.target}
-          {done && " ✓"}
-        </span>
-      </div>
-      <div className="h-2 rounded bg-[var(--arena-track)]">
-        <div className="h-full rounded" style={{ width: `${pct}%`, background: colour }} />
-      </div>
-    </div>
-  );
-}
-
-function Heading({ children, sub }: { children: React.ReactNode; sub?: React.ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <h2 className="arena-display text-3xl">{children}</h2>
-      {sub && <p className="max-w-prose text-[15px] font-medium leading-relaxed text-[color:var(--arena-ink-2)]">{sub}</p>}
-    </div>
-  );
-}
-
-function Reference({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <details className="arena-details arena-panel">
-      <summary className="flex items-center justify-between gap-3 px-5 py-4">
-        <span className="arena-display text-xl">{title}</span>
-        <span aria-hidden className="arena-caret text-xl transition-transform">›</span>
-      </summary>
-      <div className="border-t px-5 py-4">{children}</div>
-    </details>
-  );
-}
-
-/** A header box: a label, a big figure and the date under it. */
-function Stat({ label, value, unit, under }: { label: string; value: string; unit?: string; under: string }) {
-  return (
-    <div className="arena-stat">
-      <span className="arena-eyebrow arena-stat-label text-[color:var(--arena-on-navy-2)]">{label}</span>
-      <span className="arena-display tnum text-4xl leading-none text-[color:var(--arena-orange-bright)] sm:text-5xl">
-        {value}
-      </span>
-      {unit && <span className="arena-eyebrow arena-stat-label text-[color:var(--arena-on-navy-2)]">{unit}</span>}
-      <span className="arena-stat-label text-[color:var(--arena-on-navy-2)]">{under}</span>
-    </div>
-  );
-}
-
-/** "Sep 5, 2026", from a local date key. */
-function shortDay(date: string): string {
-  return parseDateKey(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
 /** The heaviest logged set on one press tool, the most reps breaking a tie, the latest date after that. */
@@ -307,16 +146,190 @@ function bestPress(sets: WorkoutSet[], names: string[]): WorkoutSet | undefined 
     .at(-1);
 }
 
+/* -------------------------------------------------------------- the week */
+
+function WeekTile({
+  day,
+  index,
+  heavy,
+  latest,
+}: {
+  day: WeekDay;
+  /** Its place among the days with a session, for the panel to find the row's left edge. */
+  index: { all: number; on: number };
+  heavy: HeavyExtras;
+  latest: LatestMap;
+}) {
+  if (day.slots.length === 0) {
+    return (
+      <li className="nb-wk" data-off>
+        <span className="nb-wk-day">{day.day}</span>
+        <span className="nb-wk-off">Off</span>
+      </li>
+    );
+  }
+  const lead = leadSlot(day.slots, day.lead)!;
+  const piece = pieceById(lead.id);
+  const sub = lead.minutes !== undefined ? `${lead.minutes} min` : piece.tile.sub;
+  const extras = day.slots.filter((s) => s !== lead).map((s) => cellWord(s.id));
+  return (
+    <li className="nb-wk" style={{ "--all": index.all, "--on": index.on } as React.CSSProperties}>
+      <details name="week">
+        <summary>
+          <span className="nb-wk-day">{day.day}</span>
+          <span className="nb-wk-tile" data-hue={hueOf(day.slots, day.lead)}>
+            <span className="nb-wk-name">{piece.tile.big}</span>
+            <span className="nb-wk-more">{[sub, ...extras].filter(Boolean).join(", ")}</span>
+            <Caret className="nb-caret" size={14} />
+          </span>
+        </summary>
+        <div className="nb-wk-panel arena-panel">
+          {day.slots.map((slot) => (
+            <Part key={slot.id} slot={slot} latest={latest} heavy={heavy} />
+          ))}
+        </div>
+      </details>
+    </li>
+  );
+}
+
+/**
+ * One day of a short week, as a tile in the calendar's words: the session that
+ * leads and what goes with it. The short jumps open Thursday, but the chest is
+ * the day.
+ */
+function ShortDay({ when, slots }: { when: string; slots: Slot[] }) {
+  const lead = slots.find((s) => s.id === "B2" && slots[0].id === "J2") ?? slots[0];
+  const piece = pieceById(lead.id);
+  const with_ = [
+    lead.minutes !== undefined ? `${lead.minutes} min` : piece.tile.sub,
+    ...slots.filter((s) => s !== lead).map((s) => cellWord(s.id)),
+  ];
+  return (
+    <li data-hue={hueOf([lead])}>
+      <span>{when}</span>
+      <span className="nb-tile-name">{piece.tile.big}</span>
+      <span>{with_.filter(Boolean).join(", ")}</span>
+    </li>
+  );
+}
+
+const ORDINAL = ["1st", "2nd", "3rd"];
+
+/* ------------------------------------------------------------- the goals */
+
+/** Where each goal stands today, read from the log. A goal nothing has measured yet says so. */
+function goalNow(checkins: Checkin[], sets: WorkoutSet[], weight?: { date: string; lbs: number }) {
+  const latest = (pick: (c: Checkin) => number | undefined) =>
+    checkins
+      .filter((c) => pick(c) !== undefined)
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .at(-1);
+  const hr = latest((c) => c.restingHrBpm);
+  const chest = latest((c) => c.chestIn);
+  const jump = JUMP_TESTS.filter((j) => j.kind === "approach").sort((a, b) => a.airTimeS - b.airTimeS).at(-1);
+  const runNames = LOADS.runWalk.log ?? [];
+  const run = sets
+    .filter((s) => s.durationMin !== undefined && runNames.some((n) => sameExercise(s.exercise, n)))
+    .sort((a, b) => a.durationMin! - b.durationMin!)
+    .at(-1);
+  const now: Record<string, { figure?: string; unit?: string; under: string; target: string; targetUnder?: string }> = {
+    "Resting heart rate": {
+      figure: hr ? `${hr.restingHrBpm}` : undefined,
+      unit: "bpm",
+      under: hr ? shortDay(hr.date) : "None logged yet",
+      target: `${RESTING_HR.min}–${RESTING_HR.max}`,
+      targetUnder: "bpm, on waking",
+    },
+    Abs: {
+      figure: weight ? `${round(weight.lbs, 1)}` : undefined,
+      unit: "lb",
+      under: weight ? "7-day average" : "No weigh-in yet",
+      target: `${CUT_TARGET.min}–${CUT_TARGET.max}`,
+      targetUnder: "or when they show",
+    },
+    Dunk: {
+      figure: jump ? verticalFromAirTime(jump.airTimeS).toFixed(1) : undefined,
+      unit: "in",
+      under: jump ? `Approach jump, ${shortDay(jump.date)}` : "No jump filmed yet",
+      target: `${DUNK.measured ? "" : "~"}${dunkVerticalIn} in`,
+      targetUnder: "by the first try, May 22",
+    },
+    "Half marathon": {
+      figure: run ? `${round(run.durationMin!)}` : undefined,
+      unit: "min",
+      under: run ? `Longest run, ${shortDay(run.date)}` : "No run logged yet",
+      target: `${RUN_TOP} min`,
+      targetUnder: "by Jun 6, then 2 hours on Oct 17",
+    },
+    "Chest, arms and shoulders": {
+      figure: chest ? `${chest.chestIn}` : undefined,
+      unit: "in",
+      under: chest ? `Chest tape, ${shortDay(chest.date)}` : "No tape yet",
+      target: "Bigger",
+      targetUnder: "by the tape and the mirror",
+    },
+  };
+  return now;
+}
+
+/** The order the owner put them in on November 28, 2026: the heart, the cut, the run, then the lifts and the jump. */
+const GOAL_ORDER = ["Resting heart rate", "Abs", "Half marathon", "Dunk", "Chest, arms and shoulders"];
+
+/* --------------------------------------------------------- shared pieces */
+
+function Section({
+  id,
+  title,
+  sub,
+  children,
+}: {
+  id?: string;
+  title: string;
+  sub?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="nb-section">
+      <div className="nb-head">
+        <h2>{title}</h2>
+        {sub && <p>{sub}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Fold({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="nb-fold">
+      <summary>
+        <span>{title}</span>
+        <Caret className="nb-caret" size={18} />
+      </summary>
+      <div className="nb-fold-body">{children}</div>
+    </details>
+  );
+}
+
+function Facts({ rows }: { rows: { what: string; detail: string }[] }) {
+  return (
+    <dl className="nb-facts">
+      {rows.map((r) => (
+        <div key={r.what}>
+          <dt>{typeset(r.what)}</dt>
+          <dd>{typeset(r.detail)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export default function NextBlockPage() {
   const today = toDateKey(new Date());
   const workouts = readWorkouts();
-  const tracks = goalTracks(readTrainingGoals(), readLastStretch(), workouts, [
-    "deadlift",
-    "squat",
-    "pullups",
-    "dips",
-    "bench",
-  ]);
+  const sessions = readSessions();
+  const checkins = readCheckins().filter((c) => c.date <= today);
   const best = bestWeight(workouts, "Trap bar deadlift", 5);
   const heavy: HeavyExtras = {
     ramp: trapBarRampFor(240, 5),
@@ -326,402 +339,359 @@ export default function NextBlockPage() {
         : undefined,
   };
   const latest = latestLoads(workouts);
-  const hr = readCheckins()
-    .filter((c) => c.restingHrBpm !== undefined && c.date <= today)
+  const hr = checkins
+    .filter((c) => c.restingHrBpm !== undefined)
     .sort((a, b) => a.date.localeCompare(b.date))
     .at(-1);
-  const jumps = (["approach", "standing"] as const)
-    .map((kind) => JUMP_TESTS.filter((j) => j.kind === kind).sort((a, b) => a.date.localeCompare(b.date)).at(-1))
-    .filter((j) => j !== undefined);
   const presses = PRESS_TOOLS.map((tool) => ({
     id: tool.id,
     short: tool.short,
     best: bestPress(workouts, tool.log),
   }));
-  const phases = blockPhases(readSessions(), workouts, today);
+  const jump = filmed();
+  const on = NORMAL_WEEK.filter((d) => d.slots.length > 0);
+  const phases = blockPhases(sessions, workouts, today);
+  const season = blockSeason(workouts, today);
+  const now = goalNow(checkins, workouts, weeklyAverage(bodyweightSeries(checkins, sessions)).at(-1));
 
-  const otherGoals = GOALS.filter((g) => g.state === "new");
+  const goals = GOAL_ORDER.map((name) => GOALS.find((g) => g.name === name)!);
+  const lifts = GOALS.filter((g) => g.state !== "new");
+  const before = today < BLOCK_START;
+  const inside = !before && today <= BLOCK_END;
+  const flat = bestWeight(workouts, "Bench press", 5);
+  const behind = KEY_DATES.filter((d) => d.until < today);
+  const ahead = KEY_DATES.filter((d) => d.until >= today);
 
   return (
-    <div
-      className={`${display.variable} ${body.variable} arena arena-court -mx-4 -mt-6 space-y-10 px-4 pb-10 pt-6 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:p-8`}
-    >
-      <header className="arena-scoreboard p-5 sm:p-6">
-        <div className="space-y-1 text-center">
-          <p className="arena-eyebrow text-[color:var(--arena-orange-bright)]">Jan 4 – Jun 27, 2027</p>
-          <h1 className="arena-display text-6xl sm:text-7xl">
-            Next Block <span className="whitespace-nowrap text-[color:var(--arena-orange-bright)]">(2027)</span>
+    <div className={`${display.variable} ${body.variable} ${condensed.variable} arena`}>
+      <StillFigures />
+      <header className="nb-board">
+        <div className="nb-in">
+          <h1>
+            Next Block <span>(2027)</span>
           </h1>
-          <p className="mx-auto max-w-2xl pt-2 text-sm text-[color:var(--arena-on-navy-2)]">
-            Cardio comes first in this block: the heart rate, the cut and the run. One heavy day a
-            week holds the strength, the chest gets three sessions with arms and shoulders on two
-            of them, and the jumps get two. Every lift has a suggested weight from your log.
+          <p className="nb-dates">January 4 to June 27</p>
+          <p className="nb-intro">
+            Cardio first: the heart rate, the cut and the run. One heavy day a week holds the strength, the
+            chest gets three sessions and the jumps get two.
           </p>
-        </div>
-        <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
-          <Stat
-            label="Resting HR"
-            value={hr ? `${hr.restingHrBpm}` : "–"}
-            unit={hr ? "bpm" : undefined}
-            under={hr ? shortDay(hr.date) : "none logged"}
-          />
-          <Stat
-            label="Dunk needs"
-            value={`~${dunkVerticalIn}`}
-            unit="in vertical"
-            under={
-              jumps.length > 0
-                ? jumps.map((j) => `${verticalFromAirTime(j.airTimeS).toFixed(1)} in ${j.kind}, ${shortDay(j.date)}`).join(" · ")
-                : `Estimate, ${shortDay(DUNK.asOf)}. No jump filmed yet`
-            }
-          />
-          <div className="arena-stat">
-            <span className="arena-eyebrow arena-stat-label text-[color:var(--arena-on-navy-2)]">
-              Incline press best
-            </span>
-            <dl className="mt-1 w-full space-y-0.5">
+          <ul className="nb-jumps">
+            {inside && (
+              <li>
+                <a href="#today">Today</a>
+              </li>
+            )}
+            {!inside && (
+              <li>
+                <a href="#calendar">Calendar</a>
+              </li>
+            )}
+            <li>
+              <a href="#week">The week</a>
+            </li>
+            <li>
+              <a href="#goals">Goals</a>
+            </li>
+            <li>
+              <a href="#reference">Reference</a>
+            </li>
+          </ul>
+          <dl className="nb-stats">
+            <Stat
+              label="Resting heart rate"
+              now={hr && `${hr.restingHrBpm}`}
+              under={hr ? shortDay(hr.date) : "None logged"}
+              goal={`${RESTING_HR.min}–${RESTING_HR.max}`}
+              goalUnder="bpm, the goal"
+            />
+            <Stat
+              label="Vertical for a dunk"
+              now={jump?.inches}
+              under={jump ? shortDay(jump.date) : "None yet"}
+              goal={`${DUNK.measured ? "" : "~"}${dunkVerticalIn}`}
+              goalUnder={DUNK.measured ? "in" : "in, estimated"}
+            />
+            <div className="nb-stat nb-stat-press">
+              <dt>Incline press best</dt>
               {presses.map((p) => (
-                <div key={p.id} className="flex flex-wrap items-baseline justify-center gap-x-1.5">
-                  <dt className="arena-eyebrow arena-stat-label text-[color:var(--arena-on-navy-2)]">{p.short}</dt>
-                  <dd className="arena-display tnum text-lg leading-tight text-[color:var(--arena-orange-bright)] sm:text-xl">
-                    {p.best ? `${p.best.weightLbs} × ${p.best.reps}` : "–"}
-                  </dd>
-                  <dd className="arena-stat-label text-[color:var(--arena-on-navy-2)]">
-                    {p.best ? shortDay(p.best.date) : "none yet"}
-                  </dd>
-                </div>
+                <dd key={p.id} className="nb-stat-now">
+                  <b className="tnum">{p.best ? typeset(`${p.best.weightLbs} × ${p.best.reps}`) : "–"}</b>
+                  <span>
+                    {p.short}
+                    {p.best && `, ${shortDay(p.best.date)}`}
+                  </span>
+                </dd>
               ))}
-            </dl>
-          </div>
+            </div>
+          </dl>
+          <NextBlockSeason season={season} />
         </div>
       </header>
 
-      <section className="space-y-4">
-        <Heading sub="Tap a day for its sessions and the weight for each lift. Outlined is planned, filled is logged, faded passed with nothing logged. Orange is the heavy day, navy is gym work, white is cardio. A session can move inside its week, so a day fills when anything is logged on it. No day carries a dated weight, because a lift goes up when its last sets earn it: each card prints the lift's rule under its weight. The cardio is dated, and its steps are on the days.">
-          Calendar
-        </Heading>
-        <Reference title="How it goes up">
-          <dl className="grid gap-x-8 gap-y-3 text-sm md:grid-cols-2">
-            {PROGRESSION.map((r) => (
-              <div key={r.what}>
-                <dt className="font-semibold">{r.what}</dt>
-                <dd className="leading-snug text-[color:var(--arena-panel-ink-2)]">{r.rule}</dd>
-              </div>
-            ))}
-          </dl>
-        </Reference>
-        <NextBlockCalendar phases={phases} latest={latest} today={today} />
-      </section>
-
-      <section className="space-y-4">
-        <Heading sub="Four fixed sessions and one that floats. The heavy day is Monday, when the machines are free, and chest and arms follows on Thursday. The weekend is fasted, so it gets the jumps and the cardio, with a paused press and arms after Saturday's jumps. No run of days is longer than three.">
-          A normal week
-        </Heading>
-        <div className="arena-lines relative overflow-hidden rounded-md p-3 sm:p-4">
-          <svg
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto hidden h-44 w-full sm:block"
-            viewBox="0 0 680 176"
-            preserveAspectRatio="xMidYMax meet"
+      <div className="nb-floor">
+        <div className="nb-in">
+          <Section
+            id="calendar"
+            title="Calendar"
+            sub="Tap a day for its sessions and the weight for each lift."
           >
-            <path d="M250 176 L250 70 L430 70 L430 176" fill="none" stroke="var(--arena-line)" strokeWidth="4" />
-            <circle cx="340" cy="70" r="56" fill="none" stroke="var(--arena-line)" strokeWidth="4" />
-          </svg>
-          <ol className="arena-week relative grid gap-2 sm:grid-cols-7">
-            {NORMAL_WEEK.map((d, i) => (
-              <DayTile key={d.day} day={d} index={i} heavy={heavy} latest={latest} />
-            ))}
-          </ol>
-        </div>
-        <div className="space-y-2 text-sm font-semibold text-[color:var(--arena-ink-2)]">
-          <p>
-            Tap a day to open its sessions. Orange is the heavy day, navy is gym work, white is
-            cardio. No gym day runs past 70 minutes. About 2 hours of Zone 2 a week to start, plus the intervals, with
-            Sunday&apos;s growing to 75 minutes in Block 2 and 90 from Block 3. Wednesday&apos;s
-            Zone 2 floats to whichever weekday is free, and its minutes go on the weekend when
-            none is.
-          </p>
-          <p>
-            If Monday is gone, the heavy day moves to Tuesday and nothing else changes. If it
-            can&apos;t go until Wednesday or later, chest and arms takes the paused press&apos;s
-            place after Saturday&apos;s jumps, and the intervals and short jumps sit that week out.
-          </p>
-          <p>
-            Every press is on an incline, at about 30°, on the bar, the machine or dumbbells,
-            whichever is free. Each keeps its own numbers, and the ones printed are first guesses
-            until Dec 29 and the first sessions in January find the real ones.
-          </p>
-        </div>
-      </section>
+            <NextBlockCalendar phases={phases} latest={latest} heavy={heavy} today={today} />
+          </Section>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className="arena-panel space-y-4 p-5">
-          <h2 className="arena-display text-3xl">Rules</h2>
-          <ol className="space-y-3">
-            {RULES.map((r, i) => (
-              <li key={r.rule} className="grid grid-cols-[2rem_1fr] gap-2">
-                <span className="arena-display text-2xl text-[color:var(--arena-orange-text)]">{i + 1}</span>
-                <span className="text-[15px] leading-snug">
-                  <span className="font-semibold">{r.rule}</span>{" "}
-                  <span className="text-[color:var(--arena-panel-ink-2)]">{r.detail}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <div className="space-y-2 border-t pt-4">
-            <p className="text-sm text-[color:var(--arena-panel-ink-2)]">
-              Within one visit, fast work first and easy work last. A short warmup on the bike or
-              sled is the only exception.
-            </p>
-            <ol className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">
-              {VISIT_ORDER.map((step, i) => (
-                <li key={step} className="flex items-center gap-1.5">
-                  <span className="rounded-md border px-2 py-1">{step}</span>
-                  {i < VISIT_ORDER.length - 1 && <span aria-hidden>→</span>}
-                </li>
+          {before && (
+            <Section title="Before January 4">
+              <div className="arena-panel nb-dates-panel nb-two">
+                <Timeline rows={BEFORE} />
+              </div>
+            </Section>
+          )}
+
+          <Section
+            id="week"
+            title="The week"
+            sub="Four fixed sessions, and Wednesday's floats to any free weekday. Monday is heavy because the machines are free then. The weekend is fasted, so it gets the jumps and the cardio."
+          >
+            <ol className="nb-wks">
+              {NORMAL_WEEK.map((d, i) => (
+                <WeekTile key={d.day} day={d} index={{ all: i, on: on.indexOf(d) }} heavy={heavy} latest={latest} />
               ))}
             </ol>
-          </div>
-        </section>
 
-        <section className="arena-scoreboard space-y-4 p-5">
-          <h2 className="arena-display text-3xl">Progress</h2>
-          <div className="space-y-3">
-            {tracks.map((t) => (
-              <Bar key={t.id} track={t} />
-            ))}
-          </div>
-          <ul className="arena-rule-navy space-y-2 pt-4 text-sm">
-            {otherGoals.map((g) => (
-              <li key={g.name}>
-                <span className="font-semibold">{g.name}:</span>{" "}
-                <span className="text-[color:var(--arena-on-navy-2)]">{g.target}. {g.plan}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-
-      <section className="space-y-4">
-        <Heading sub="The weekend always happens, so a short week is a question of how many weekdays are free. Four heavy days in a month hold the goals; a month of cardio is what moves the heart rate. Sunday's 75 minutes here gives way to the block's own figure once that is longer.">
-          Short weeks
-        </Heading>
-        <div className="arena-panel overflow-x-auto">
-          <table className="w-full min-w-[600px] text-sm">
-            <thead>
-              <tr className="arena-eyebrow border-b text-left text-[color:var(--arena-panel-ink-2)]">
-                <th className="px-5 py-3 font-bold">Free weekdays</th>
-                <th className="px-2 py-3 font-bold">Weekdays</th>
-                <th className="px-2 py-3 font-bold">Saturday</th>
-                <th className="px-5 py-3 pl-2 font-bold">Sunday</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {SHORT_WEEKS.map((w) => (
-                <tr key={w.free} className="align-top">
-                  <td className="arena-display px-5 py-3 text-3xl text-[color:var(--arena-orange-text)]">{w.free}</td>
-                  <td className="px-2 py-3">
-                    {w.weekdays.length === 0 ? (
-                      <span className="font-semibold">None</span>
+            <h3 className="nb-sub">When fewer weekdays are free</h3>
+            <p className="nb-sub-note">
+              Four heavy days in a month hold the goals; a month of cardio is what moves the heart rate.
+              Sunday&apos;s 75 minutes gives way to the block&apos;s own figure once that is longer.
+            </p>
+            {SHORT_WEEKS.filter((w) => w.weekdays.length < 3).map((w) => (
+              <div key={w.free} className="nb-short">
+                <p className="nb-short-free">
+                  <span className="nb-fig">{w.free}</span> free
+                </p>
+                <ol className="nb-short-days">
+                  {ORDINAL.map((nth, i) =>
+                    w.weekdays[i] ? (
+                      <ShortDay key={nth} when={nth} slots={w.weekdays[i]} />
                     ) : (
-                      <span className="flex flex-wrap items-center gap-1.5">
-                        {w.weekdays.map((day, i) => (
-                          <span key={i} className="flex items-center gap-1.5">
-                            {i > 0 && <span aria-hidden>·</span>}
-                            <Chips slots={day} />
-                          </span>
-                        ))}
-                      </span>
-                    )}
-                    {w.note && (
-                      <p className="mt-1.5 max-w-xs text-xs leading-snug text-[color:var(--arena-panel-ink-2)]">{w.note}</p>
-                    )}
-                  </td>
-                  <td className="px-2 py-3">
-                    <Chips slots={w.saturday} />
-                  </td>
-                  <td className="px-5 py-3 pl-2">
-                    <Chips slots={w.sunday} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="space-y-4">
-        <Heading>Key dates</Heading>
-        <ol className="arena-panel divide-y">
-          {KEY_DATES.map((c) => (
-            <li key={c.when} className="grid gap-x-5 gap-y-0.5 px-5 py-3.5 sm:grid-cols-[11rem_1fr]">
-              <span className={`arena-display text-xl ${c.travel ? "text-[color:var(--arena-panel-ink-2)]" : "text-[color:var(--arena-orange-text)]"}`}>
-                {c.when}
-              </span>
-              <span className="text-[15px] leading-snug">
-                <span className="font-semibold">{c.what}.</span>{" "}
-                <span className="text-[color:var(--arena-panel-ink-2)]">{c.detail}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="space-y-3">
-        <Heading>Reference</Heading>
-
-        <Reference title="The incline press, three ways">
-          <div className="space-y-4 text-sm">
-            <p className="max-w-prose leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-              Every press is on an incline, by choice on Dec 15. In the one trial that compared
-              them, the incline grew the upper chest more than a flat press and the rest of the
-              chest the same. Set the bench at about 30°: past 45° the press becomes a shoulder
-              press. For size the bar, the machine and dumbbells count the same, so take whichever
-              is free and the wrist likes, on any of the three days. Each tool keeps its own
-              numbers and goes up a step when its sets reach the top of their range. If a first set
-              leaves 3 or more reps, go up a step next time. The flat bench and the 225 number are
-              set aside with this, and dips and the fly keep the lower chest worked.
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px]">
-                <caption className="arena-eyebrow pb-2 text-left text-[color:var(--arena-panel-ink-2)]">The three tools</caption>
-                <thead>
-                  <tr className="border-b text-left text-xs text-[color:var(--arena-panel-ink-2)]">
-                    <th className="py-2 pr-3 font-semibold">Tool</th>
-                    <th className="py-2 pr-3 font-semibold">Set up</th>
-                    <th className="py-2 font-semibold">A step</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {PRESS_TOOLS.map((t) => (
-                    <tr key={t.id} className="align-top">
-                      <td className="py-2 pr-3 font-semibold">{t.name}</td>
-                      <td className="py-2 pr-3 text-[color:var(--arena-panel-ink-2)]">{t.setup}</td>
-                      <td className="py-2 text-[color:var(--arena-panel-ink-2)]">{t.step}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="tnum w-full min-w-[680px]">
-                <caption className="arena-eyebrow pb-2 text-left text-[color:var(--arena-panel-ink-2)]">
-                  Every press line, as first guesses
-                </caption>
-                <thead>
-                  <tr className="border-b text-left text-xs text-[color:var(--arena-panel-ink-2)]">
-                    <th className="py-2 pr-3 font-semibold">Line</th>
-                    <th className="py-2 pr-3 text-right font-semibold">Barbell</th>
-                    <th className="py-2 pr-3 text-right font-semibold">Life Fitness press</th>
-                    <th className="py-2 pr-3 text-right font-semibold">Dumbbells, a hand</th>
-                    <th className="py-2 font-semibold">Goes up a step</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {PRESS_LINES.map((l) => (
-                    <tr key={l.id} className="align-top">
-                      <td className="py-2 pr-3">
-                        {l.line} <span className="text-[color:var(--arena-panel-ink-2)]">{l.reps}</span>
-                      </td>
-                      <td className="py-2 pr-3 text-right font-semibold">{pressWeight(l.id, "bar")}</td>
-                      <td className="py-2 pr-3 text-right font-semibold">{pressWeight(l.id, "machine")}</td>
-                      <td className="py-2 pr-3 text-right font-semibold">{pressWeight(l.id, "dumbbell")}</td>
-                      <td className="w-[34%] py-2 text-[color:var(--arena-panel-ink-2)]">{l.then}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div>
-              <p className="arena-eyebrow pb-1.5 text-[color:var(--arena-panel-ink-2)]">Where the first guesses come from</p>
-              <ul className="divide-y">
-                {PRESS_TOOLS.map((t) => (
-                  <li key={t.id} className="py-2">
-                    <span className="font-semibold">{t.name}.</span>{" "}
-                    <span className="text-[color:var(--arena-panel-ink-2)]">{PRESS_FROM[t.id]}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </Reference>
-
-        <Reference title="Starting weights, and where each comes from">
-          <div className="space-y-4 text-sm">
-            <p className="max-w-prose leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-              A number for every lift, each from a set in your log. Where the log has never held
-              the lift, the number is reasoned from one beside it and marked a guess: the first
-              session corrects it. The presses are in the table above. Once a lift is logged in the
-              block, its card leads with the last sets in place of the number here. A deload takes
-              everything with a weight down 10–15%.
-            </p>
-            {LOAD_GROUPS.map((group) => (
-              <div key={group} className="overflow-x-auto">
-                <table className="w-full min-w-[560px]">
-                  <caption className="arena-eyebrow pb-1.5 text-left text-[color:var(--arena-orange-text)]">{group}</caption>
-                  <tbody className="divide-y">
-                    {(Object.keys(LOADS) as LoadId[])
-                      .filter((id) => LOADS[id].group === group)
-                      .map((id) => {
-                        const l = LOADS[id];
-                        return (
-                          <tr key={id} className="align-top">
-                            <td className="w-[24%] py-2 pr-3 font-semibold">{l.name}</td>
-                            <td className="tnum w-[46%] py-2 pr-3 text-[color:var(--arena-panel-ink-2)]">
-                              <span className="font-bold text-[color:var(--arena-panel-ink)]">
-                                {l.start}
-                                {l.guess && ", a guess"}
-                              </span>
-                              . {l.from}
-                            </td>
-                            <td className="py-2 text-[color:var(--arena-panel-ink-2)]">{l.then}</td>
-                          </tr>
-                        );
-                      })}
-                  </tbody>
-                </table>
+                      <li key={nth} aria-hidden="true" />
+                    ),
+                  )}
+                  <ShortDay when="Sat" slots={w.saturday} />
+                  <ShortDay when="Sun" slots={w.sunday} />
+                </ol>
+                {w.note && <p className="nb-short-note">{typeset(w.note)}</p>}
               </div>
             ))}
-          </div>
-        </Reference>
+          </Section>
 
-        <Reference title="What was cut, and why">
-          <ul className="divide-y text-sm">
-            {CUT.map((c) => (
-              <li key={c.what} className="py-2">
-                <span className="font-semibold">{c.what}.</span>{" "}
-                <span className="text-[color:var(--arena-panel-ink-2)]">{c.why}</span>
-              </li>
-            ))}
-          </ul>
-        </Reference>
+          <Section id="goals" title="The goals">
+            <div className="nb-goals">
+              <ul>
+                {goals.map((g) => {
+                  const n = now[g.name];
+                  return (
+                    <li key={g.name}>
+                      <details>
+                        <summary>
+                          <h3>{g.name}</h3>
+                          <p className="nb-goal-now">
+                            {n.figure ? (
+                              <b>
+                                {n.figure} <small>{n.unit}</small>
+                              </b>
+                            ) : (
+                              <b aria-hidden="true">–</b>
+                            )}
+                            <span>{n.under}</span>
+                          </p>
+                          <p>
+                            <b>{n.target}</b>
+                            <span>{n.targetUnder}</span>
+                          </p>
+                          <Caret className="nb-caret" size={16} />
+                        </summary>
+                        <p className="nb-goal-plan">{typeset(g.plan)}</p>
+                      </details>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="nb-lifts">
+                <h3>The 2026 lifts</h3>
+                <ul>
+                  {lifts.map((g) => (
+                    <li key={g.name} data-open={g.state === "open" || undefined}>
+                      {g.state === "done" && <Check size={15} />}
+                      <span>{g.name}</span> <b>{g.state === "done" ? g.target : `${flat?.weightLbs ?? 0} of ${g.target}, set aside`}</b>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </Section>
 
-        <Reference title="Hypermobility">
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-            {HYPERMOBILITY.map((h) => (
-              <li key={h}>{h}</li>
-            ))}
-          </ul>
-        </Reference>
+          <Section id="reference" title="Reference">
+            <div className="arena-panel nb-folds">
+              <Fold title="How it goes up">
+                <p className="nb-lede">
+                  No day carries a dated weight, because a lift goes up when its last sets earn it.
+                  Each card prints the lift&apos;s rule under its weight. The cardio is dated, and
+                  its steps are on the days.
+                </p>
+                <Facts rows={PROGRESSION.map((r) => ({ what: r.what, detail: r.rule }))} />
+              </Fold>
 
-        <Reference title="Before Jan 4">
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[color:var(--arena-panel-ink-2)]">
-            {BEFORE.map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ul>
-        </Reference>
-      </section>
+              <Fold title="The rules for moving a session">
+                <Facts rows={RULES.map((r) => ({ what: r.rule, detail: r.detail }))} />
+                <div className="nb-order">
+                  <p>
+                    Within one visit, fast work first and easy work last. A short warmup on the bike or
+                    sled is the only exception.
+                  </p>
+                  <ol>
+                    {VISIT_ORDER.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                </div>
+              </Fold>
 
-      <footer className="arena-lines-thin flex flex-wrap items-baseline justify-between gap-3 rounded-lg px-5 py-3.5 text-sm font-semibold">
-        <span>The dunk: close to a graze before August, and a clean one needs a touch 6–8 inches over the rim.</span>
-        <Link
-          href="/last-stretch"
-          className="underline decoration-2 underline-offset-4 hover:opacity-80"
-        >
-          Last Stretch (2026) →
-        </Link>
-      </footer>
+              <Fold title="The incline press, three ways">
+                <p className="nb-lede">
+                  Every press is on an incline, by choice on Dec 15. In the one trial that compared
+                  them, the incline grew the upper chest more than a flat press and the rest of the
+                  chest the same. Set the bench at about 30°: past 45° the press becomes a shoulder
+                  press. For size the bar, the machine and dumbbells count the same, so take whichever
+                  is free and the wrist likes, on any of the three days. Each tool keeps its own
+                  numbers and goes up a step when its sets reach the top of their range. If a first set
+                  leaves 3 or more reps, go up a step next time. The flat bench and the 225 number are
+                  set aside with this, and dips and the fly keep the lower chest worked.
+                </p>
+                <table className="nb-table tnum">
+                  <caption>Every press line, as first guesses until Dec 29 and January find the real ones</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Line</th>
+                      {PRESS_TOOLS.map((t) => (
+                        <th key={t.id} scope="col">
+                          {t.short}
+                          {t.unit && <small>{t.unit}</small>}
+                        </th>
+                      ))}
+                      <th scope="col">Goes up a step</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PRESS_LINES.map((l) => (
+                      <tr key={l.id}>
+                        <th scope="row">
+                          {l.line} <small>{l.reps}</small>
+                        </th>
+                        {PRESS_TOOLS.map((t) => (
+                          <td key={t.id}>{pressWeight(l.id, t.id)}</td>
+                        ))}
+                        <td>{typeset(l.then)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <Facts
+                  rows={PRESS_TOOLS.map((t) => ({
+                    what: t.name,
+                    detail: `${t.setup}. A step is ${t.step[0].toLowerCase()}${t.step.slice(1)}. The first guess: ${PRESS_FROM[t.id]}`,
+                  }))}
+                />
+              </Fold>
+
+              <Fold title="Starting weights, and where each comes from">
+                <p className="nb-lede">
+                  A number for every lift, each from a set in your log. Where the log has never held
+                  the lift, the number is reasoned from one beside it and marked a guess: the first
+                  session corrects it. The presses are in the table above. Once a lift is logged in the
+                  block, its card leads with the last sets in place of the number here. A deload takes
+                  everything with a weight down 10–15%.
+                </p>
+                {LOAD_GROUPS.map((group) => (
+                  <div key={group} className="nb-loads">
+                    <h4>{group}</h4>
+                    <ul>
+                      {(Object.keys(LOADS) as LoadId[])
+                        .filter((id) => LOADS[id].group === group)
+                        .map((id) => {
+                          const l = LOADS[id];
+                          return (
+                            <li key={id}>
+                              <p>
+                                <strong>{l.name}</strong>
+                                <b className="tnum">
+                                  {l.start}
+                                  {l.guess && <small> a guess</small>}
+                                </b>
+                              </p>
+                              <p>{typeset(l.from)}</p>
+                              <p>{typeset(l.then)}.</p>
+                            </li>
+                          );
+                        })}
+                    </ul>
+                  </div>
+                ))}
+              </Fold>
+
+              <Fold title="The 2026 lifts, and what holds them">
+                <Facts rows={lifts.map((g) => ({ what: `${g.name}, ${g.target}`, detail: g.plan }))} />
+              </Fold>
+
+              <Fold title="What was cut, and why">
+                <Facts rows={CUT.map((c) => ({ what: c.what, detail: c.why }))} />
+              </Fold>
+
+              <Fold title="Hypermobility">
+                <ul className="nb-bullets">
+                  {HYPERMOBILITY.map((h) => (
+                    <li key={h}>{typeset(h)}</li>
+                  ))}
+                </ul>
+              </Fold>
+
+              <Fold title="Key dates">
+                <Timeline rows={ahead} />
+                {behind.length > 0 && (
+                  <>
+                    <h4 className="nb-behind">Behind you</h4>
+                    <Timeline rows={behind} />
+                  </>
+                )}
+              </Fold>
+
+              {!before && (
+                <Fold title="Before January 4">
+                  <Timeline rows={BEFORE} />
+                </Fold>
+              )}
+            </div>
+          </Section>
+        </div>
+      </div>
     </div>
+  );
+}
+
+/** When, and what, with the detail a tap away. A date that repeats is said once. */
+function Timeline({ rows }: { rows: { when: string; what: string; detail: string; travel?: boolean }[] }) {
+  return (
+    <ol className="nb-timeline" style={{ "--half": Math.ceil(rows.length / 2) } as React.CSSProperties}>
+      {rows.map((c, i) => (
+        <li key={`${c.when}-${c.what}`} data-again={rows[i - 1]?.when === c.when || undefined}>
+          <details>
+            <summary>
+              <span className="nb-when">{c.when}</span>
+              <span className="nb-what">{c.what}</span>
+              <Caret className="nb-caret" size={16} />
+            </summary>
+            <p>{typeset(c.detail)}</p>
+          </details>
+        </li>
+      ))}
+    </ol>
   );
 }

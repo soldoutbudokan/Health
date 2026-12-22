@@ -4,6 +4,7 @@ import {
   BLOCK_END,
   BLOCK_PHASES,
   BLOCK_START,
+  CUT_DATES,
   DAY_OVERRIDES,
   LOADS,
   MILESTONES,
@@ -12,17 +13,18 @@ import {
   RUN_WALK,
   RUN_WALK_FROM,
   MIDWEEK_RUN_FROM,
+  MIDWEEK_RUN_NOTE,
+  RUN_WALK_NOTE,
   intervalDose,
   midweekRun,
-  midweekRunNote,
-  runWalkNote,
   type BlockDay,
   type LatestKey,
   type LoadId,
 } from "@/data/nextBlock";
-import { addDays, parseDateKey, round } from "./nutrition";
+import { addDays, dayNumber, parseDateKey, round } from "./nutrition";
 import { challengeFor } from "./cardioChallenge";
-import { byExercise, sameExercise, sessionSets, sessionsOn, setLabel } from "./training";
+import { saySets } from "./setUnits";
+import { byExercise, sameExercise, sessionSets, sessionsOn, setsLine } from "./training";
 import { SESSION_LABELS, type Session, type WorkoutSet } from "./trainingTypes";
 
 /**
@@ -56,7 +58,7 @@ export function blockDays(): BlockDay[] {
     const mark = MILESTONES[date];
     const sunday = i % 7 === 6;
     const run = sunday && date >= RUN_WALK_FROM ? RUN_WALK[sundays++] : undefined;
-    let runNote: string | undefined;
+    const house = date <= BC_ENDS || undefined;
 
     // A deload keeps its sessions and drops the intervals.
     let slots = over?.slots ?? template.slots;
@@ -64,23 +66,20 @@ export function blockDays(): BlockDay[] {
     slots = slots.map((s) => {
       if (s.id === "I") {
         const dose = intervalDose(date);
-        return { ...s, dose, tag: dose };
+        return { ...s, dose, house };
       }
-      if (s.id === "Z" && sunday && date > BC_ENDS) {
+      if (s.id !== "Z") return s;
+      if (sunday && !house) {
         const minutes = phase.sunday ?? s.minutes;
-        if (!run || minutes === undefined) return { ...s, minutes };
-        runNote = runWalkNote(run.dose, minutes);
-        return { ...s, minutes, dose: run.dose, tag: `run ${run.run} min` };
+        return run ? { ...s, minutes, dose: run.how, run: run.run, runNote: RUN_WALK_NOTE } : { ...s, minutes };
       }
-      if (s.id === "Z" && !sunday && date >= MIDWEEK_RUN_FROM) {
-        const minutes = midweekRun(date, deload);
-        runNote = midweekRunNote(minutes);
-        return { ...s, dose: `${minutes} min running, easy`, tag: `run ${minutes} min` };
+      if (!sunday && date >= MIDWEEK_RUN_FROM) {
+        return { ...s, dose: "Easy", run: midweekRun(date, deload), runNote: MIDWEEK_RUN_NOTE };
       }
-      return s;
+      return { ...s, house };
     });
 
-    const notes = [over?.note ?? template.detail, mark?.note, runNote].filter(
+    const notes = [over?.note ?? template.detail, mark?.note].filter(
       (n): n is string => n !== undefined,
     );
 
@@ -92,6 +91,8 @@ export function blockDays(): BlockDay[] {
       lead: over?.slots ? undefined : template.lead,
       note: notes.length > 0 ? notes.join(" ") : undefined,
       milestone: mark?.what,
+      star: mark?.jump === "dunk" || undefined,
+      tile: mark?.tile,
     });
   }
   return out;
@@ -111,6 +112,7 @@ export type BlockStatus =
 
 export interface LoggedSession {
   label: string;
+  durationMin?: number;
   fatigue?: number;
   flags: string[];
   note?: string;
@@ -139,12 +141,13 @@ export interface BlockPhaseView {
 function dayView(day: BlockDay, sessions: Session[], sets: WorkoutSet[], today: string): BlockDayView {
   const logged: LoggedSession[] = sessionsOn(sessions, day.date).map((s) => ({
     label: SESSION_LABELS[s.type],
+    durationMin: s.durationMin,
     fatigue: s.fatigue,
     flags: s.flags,
     note: s.note,
     lifts: byExercise(sessionSets(sets, day.date, s.type))
       .filter((g) => g.sets[0].kind !== "warmup")
-      .map((g) => ({ exercise: g.exercise, sets: g.sets.map(setLabel).join("  ") })),
+      .map((g) => ({ exercise: g.exercise, sets: saySets(g.exercise, g.sets) })),
   }));
   const status: BlockStatus =
     logged.length > 0
@@ -178,46 +181,93 @@ export function blockPhases(sessions: Session[], sets: WorkoutSet[], today: stri
   });
 }
 
+/* -------------------------------------------------------- the half-year */
+
+/**
+ * The block laid out for the chart at the scoreboard's foot, on December 22,
+ * 2026: the blocks and their deloads, the cut, Sunday's run and the jump
+ * days. The calendar has every one of these on its tiles; the chart is the
+ * six months at a glance, which the calendar used to give by standing fully
+ * open. A place is a share of the block's days, 0 at January 4 and 1 at the
+ * end of June 27.
+ */
+export interface Season {
+  weeks: number;
+  months: { label: string; at: number }[];
+  phases: { id: string; label: string; deload: boolean; from: number; to: number; now: boolean; dates: string }[];
+  cut: { from: number; likely: number; limit: number };
+  /** One a Sunday from the first run. `done` is that week's longest run in the log, once it has one. */
+  runs: { day: string; week: number; planned: number; done?: number }[];
+  marks: { at: number; kind: "film" | "dunk"; day: string }[];
+  /** Where today falls, inside the block only. */
+  today?: number;
+}
+
+export function blockSeason(sets: WorkoutSet[], today: string): Season {
+  const nth = (date: string) => dayNumber(date) - dayNumber(BLOCK_START);
+  const total = nth(BLOCK_END) + 1;
+  const at = (date: string) => nth(date) / total;
+  const day = (date: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }) =>
+    parseDateKey(date).toLocaleDateString("en-US", opts);
+
+  const runNames = LOADS.runWalk.log ?? [];
+  const isRun = (s: WorkoutSet) =>
+    s.durationMin !== undefined && runNames.some((n) => sameExercise(s.exercise, n));
+
+  return {
+    weeks: total / 7,
+    months: ["2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06"].map((m, i) => ({
+      label: day(`${m}-01`, { month: "short" }),
+      at: i === 0 ? 0 : at(`${m}-01`),
+    })),
+    phases: BLOCK_PHASES.map((p) => ({
+      id: p.id,
+      label: p.id === "bc" ? "BC" : p.label,
+      deload: p.deload === true,
+      from: at(p.start),
+      to: at(addDays(p.end, 1)),
+      now: p.start <= today && today <= p.end,
+      dates: `${day(p.start)} to ${day(p.end)}`,
+    })),
+    cut: { from: at(CUT_DATES.start), likely: at(CUT_DATES.likely), limit: at(addDays(CUT_DATES.limit, 1)) },
+    runs: RUN_WALK.map((r, i) => {
+      const date = addDays(RUN_WALK_FROM, i * 7);
+      const mine = sets.filter((s) => isRun(s) && s.date > addDays(date, -7) && s.date <= date);
+      return {
+        day: day(date),
+        week: Math.floor(nth(date) / 7),
+        planned: r.run,
+        done: mine.length > 0 ? Math.max(...mine.map((s) => s.durationMin!)) : undefined,
+      };
+    }),
+    marks: Object.entries(MILESTONES)
+      .filter(([, m]) => m.jump !== undefined)
+      .map(([date, m]) => ({ at: at(date), kind: m.jump!, day: day(date) }))
+      .sort((a, b) => a.at - b.at),
+    today: today >= BLOCK_START && today <= BLOCK_END ? at(today) : undefined,
+  };
+}
+
 /* --------------------------------------------------------- the last sets */
 
 /** What the log last holds for a lift. */
 export interface Latest {
   /** The work sets of the lift's last day in the log: "150 × 5, 5". */
   sets: string;
+  /** The heaviest of them, as the card's big figure: "150". Blank where nothing was loaded. */
+  top?: string;
   /** "Nov 19". */
   on: string;
   /** Logged inside the block, so the card leads with it in place of the suggested start. */
   inBlock: boolean;
   /** Every set reached the top of its range: the cue to go up a step. */
   stepDue: boolean;
+  /** A ride logged with its level, which the pace challenge needs. */
+  level: boolean;
 }
 
 const shortDay = (key: string) =>
   parseDateKey(key).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-
-/** "130 × 6 · 115 × 9, 8": a day's sets, the ones at one weight sharing it. */
-function setsLine(sets: WorkoutSet[], scale: number, unit: string): string {
-  const groups: { weight?: number; sets: WorkoutSet[] }[] = [];
-  for (const s of sets) {
-    const last = groups[groups.length - 1];
-    if (last && last.weight === s.weightLbs) last.sets.push(s);
-    else groups.push({ weight: s.weightLbs, sets: [s] });
-  }
-  return groups
-    .map((g) => {
-      const reps = g.sets.filter((s) => s.reps !== undefined).map((s) => s.reps!);
-      if (g.weight !== undefined && reps.length === g.sets.length) {
-        return `${round(g.weight * scale, 1)}${unit} × ${reps.join(", ")}`;
-      }
-      if (g.weight === undefined && reps.length === g.sets.length) {
-        return reps.every((r) => r === reps[0]) && reps.length > 1
-          ? `${reps.length} × ${reps[0]}`
-          : `${reps.join(", ")} rep${reps.length === 1 && reps[0] === 1 ? "" : "s"}`;
-      }
-      return g.sets.map(setLabel).join(", ");
-    })
-    .join(" · ");
-}
 
 function latestOf(
   sets: WorkoutSet[],
@@ -240,21 +290,31 @@ function latestOf(
     stepDue = atTop.length >= opts.sets && atTop.every((s) => (s.reps ?? 0) >= opts.top!);
   }
 
+  const heaviest = Math.max(0, ...onDay.map((s) => s.weightLbs ?? 0));
+
   return {
-    sets: setsLine(onDay, opts.scale ?? 1, opts.unit ?? ""),
+    sets: setsLine(onDay, opts.scale, opts.unit),
+    top: heaviest > 0 ? `${round(heaviest * (opts.scale ?? 1), 1)}` : undefined,
     on: shortDay(date),
     inBlock: date >= BLOCK_START,
     stepDue: stepDue && date >= BLOCK_START,
+    level: onDay.some((s) => s.level !== undefined),
   };
 }
 
-/** Every lift's last logged sets, and each press tool's, keyed as the cards ask for them. */
-export function latestLoads(sets: WorkoutSet[]): Partial<Record<LatestKey, Latest>> {
+/**
+ * Every lift's last logged sets, and each press tool's, keyed as the cards ask
+ * for them. A deload week's don't count where the deload took weight off: the
+ * week after one picks up from the last full weight, not the light one.
+ */
+export function latestLoads(all: WorkoutSet[]): Partial<Record<LatestKey, Latest>> {
   const out: Partial<Record<LatestKey, Latest>> = {};
+  const deloads = BLOCK_PHASES.filter((p) => p.deload);
+  const sets = all.filter((s) => !deloads.some((p) => s.date >= p.start && s.date <= p.end));
   for (const id of Object.keys(LOADS) as LoadId[]) {
     const load = LOADS[id];
     if (!load.log) continue;
-    const latest = latestOf(sets, load.log, load);
+    const latest = latestOf(load.kit ? sets : all, load.log, load);
     if (latest) out[id] = latest;
   }
   // A press row reads its own kind of set first: the paused press runs lighter

@@ -164,9 +164,9 @@ const GATE_CONTRAST = 4.5;
 
 const MODES = {
   light: {
-    surface: "#f0efec",
+    surface: "#f7f6f3",
     chips: [
-      { name: "gym", fill: "#2a78d6", ink: "#ffffff" },
+      { name: "gym", fill: "#2874d0", ink: "#ffffff" },
       { name: "conditioning", fill: "#e87ba4", ink: "#0b0b0b" },
       { name: "full-body", fill: "#732698", ink: "#ffffff" },
       { name: "stretch", fill: "#1d443d", ink: "#ffffff" },
@@ -175,8 +175,8 @@ const MODES = {
   dark: {
     surface: "#212120",
     chips: [
-      { name: "gym", fill: "#3987e5", ink: "#ffffff" },
-      { name: "conditioning", fill: "#d55181", ink: "#ffffff" },
+      { name: "gym", fill: "#3987e5", ink: "#0b0b0b" },
+      { name: "conditioning", fill: "#d55181", ink: "#0b0b0b" },
       { name: "full-body", fill: "#8b50ad", ink: "#ffffff" },
       { name: "stretch", fill: "#61dec5", ink: "#0b0b0b" },
     ],
@@ -220,10 +220,8 @@ function check(chips, surface, label) {
         `${r.cvd.toFixed(1).padStart(5)} (${r.via})`,
     );
   }
-  // ADVISORY, not a gate. Three shipped chips are below 4.5:1 and predate this
-  // script; failing on them would leave a validator that can never pass, which
-  // is a validator nobody runs. The separation gates above are what the exit
-  // code reflects. See the closing note in globals.css.
+  // ADVISORY, not a gate. The separation gates above are what the exit code
+  // reflects. All eight labels have passed since December 22, 2026.
   console.log(`  ink on fill (advisory — ${GATE_CONTRAST}:1 for a 10px bold label):`);
   for (const c of chips) {
     const ratio = contrast(c.ink, c.fill);

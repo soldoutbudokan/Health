@@ -42,7 +42,7 @@ const ride = (min: number, how = EASY, name = "Bike, easy"): DayItem => ({ name,
 const pressTrial: DayItem = {
   name: "Incline press",
   dose: "Sets of 5, up a step each",
-  how: "Bench at about 30°, on the bar, the machine or dumbbells. Stop climbing when a set leaves two reps, then 2 × 8 to 10 lighter.",
+  how: "Bench at about 30°, on the bar, the machine or dumbbells. Stop going up when a set leaves two reps, then 2 × 8 to 10 lighter.",
 };
 const trapBar = (top: string): DayItem => ({
   name: "Trap bar deadlift",
@@ -52,7 +52,7 @@ const trapBar = (top: string): DayItem => ({
 
 export const DAY_PLANS: Record<string, DayPlan> = {
   "2026-12-21": {
-    summary: ["incline", "TB 240"],
+    summary: ["incline", "bar 240"],
     items: [
       { name: "Bike or sled, then the shoulder warmup", dose: "6 min" },
       pressTrial,
@@ -72,10 +72,10 @@ export const DAY_PLANS: Record<string, DayPlan> = {
   "2026-12-27": { summary: ["long 60"], items: [ride(60, `${EASY} Hold yesterday's pace for the hour.`, "Bike, long ride")] },
   "2026-12-28": { summary: ["ride 40"], items: [ride(40, "Easy, with no pace to beat. Tomorrow is the gym day.")] },
   "2026-12-29": {
-    summary: ["gym", "TB 240"],
+    summary: ["gym", "bar 240"],
     items: [
       { name: "Approach jumps", dose: "3 × 3", how: "Only if this gym has the headroom the house doesn't." },
-      { ...pressTrial, how: "On the bar or dumbbells, if the right wrist allows. Stop climbing when a set leaves two reps, then 2 × 8 to 10 lighter." },
+      { ...pressTrial, how: "On the bar or dumbbells, if the right wrist allows. Stop going up when a set leaves two reps, then 2 × 8 to 10 lighter." },
       { name: "Bulgarian split squat", dose: "2 × 6 a leg, 55 a hand" },
       { name: "Leg press", dose: "2 × 8", how: "Set by feel on a different machine, three reps left." },
       { name: "Pullups", dose: "2 × 5" },

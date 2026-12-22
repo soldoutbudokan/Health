@@ -2,6 +2,7 @@ import {
   JUMP_TESTS,
   LOADS,
   PRESS_TOOLS,
+  RESTING_HR,
   RUN_TOP,
   dunkVerticalIn,
   verticalFromAirTime,
@@ -31,7 +32,7 @@ export interface GoalTrend {
   name: string;
   colour: string;
   target?: number;
-  /** "target 50 min", printed after the latest figure. */
+  /** "Target 50 min", printed under the name. */
   targetLabel?: string;
   points: TrendPoint[];
 }
@@ -105,8 +106,8 @@ export function goalTrends(checkins: Checkin[], sets: WorkoutSet[], from: string
       id: "heart",
       name: "Resting heart rate",
       colour: "var(--series-conditioning)",
-      target: 55,
-      targetLabel: "target 55 or under",
+      target: RESTING_HR.max,
+      targetLabel: `Target ${RESTING_HR.min}–${RESTING_HR.max} bpm`,
       points: heart,
     },
     {
@@ -114,7 +115,7 @@ export function goalTrends(checkins: Checkin[], sets: WorkoutSet[], from: string
       name: "Longest run",
       colour: "var(--series-protein)",
       target: RUN_TOP,
-      targetLabel: `target ${RUN_TOP} min`,
+      targetLabel: `Target ${RUN_TOP} min`,
       points: runs,
     },
     ...(presses.length > 0
@@ -125,7 +126,7 @@ export function goalTrends(checkins: Checkin[], sets: WorkoutSet[], from: string
       name: "Approach jump",
       colour: "var(--series-fat)",
       target: dunkVerticalIn,
-      targetLabel: `needs ~${dunkVerticalIn} in`,
+      targetLabel: `A dunk needs about ${dunkVerticalIn} in`,
       points: jumps,
     },
   ].map(byDate);

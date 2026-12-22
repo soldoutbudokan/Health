@@ -1,42 +1,16 @@
-import { addDays, round } from "@/lib/nutrition";
-import { formatDay } from "@/lib/labels";
+import { round } from "@/lib/nutrition";
+import { dayName, typeset } from "@/lib/labels";
 import {
   breakOn,
-  comparePlan,
   dailyDaysIn,
   gymSessionsIn,
   trainingDaysIn,
-  planFor,
-  sessionsOn,
-  sessionSets,
   weekStrip,
   weeksSinceDeload,
 } from "@/lib/training";
-import {
-  type Checkin,
-  type Session,
-  type TrainingBreak,
-  type WorkoutSet,
-} from "@/lib/trainingTypes";
-import { SessionCard } from "@/components/SessionCard";
-import { PlanCheck } from "@/components/PlanCheck";
-import { WeekStrip } from "@/components/WeekStrip";
-import { GoalTrendsChart } from "@/components/GoalTrendsChart";
-import type { GoalTrend } from "@/lib/goalTrends";
-
-/**
- * The training half of the dashboard, pinned to the dashboard's selected day:
- * the session logged *on that day* and nothing else's. Yesterday shows
- * yesterday's heavy upper; today shows blank until something is logged. The
- * site never schedules — an empty day is an honest empty, not a plan.
- *
- * The week strip and the goals chart sit below as standing context; they
- * are historical and don't change with the selected day. The chart carried
- * the trap bar, squat and bench until December 21, 2026, and lbs moved before
- * that: tonnage informed no decision. The bodyweight chart
- * used to sit here too, and moved to the food column on August 9, 2026 —
- * bodyweight follows diet more than it follows any single session.
- */
+import type { Checkin, Session, TrainingBreak } from "@/lib/trainingTypes";
+import type { DaySession } from "@/lib/dayTraining";
+import { WeekStrip, stripStart } from "@/components/WeekStrip";
 
 /** "23:00" → "11:00 pm". The file stores a local 24-hour clock. */
 function formatClock(hhmm: string): string {
@@ -61,145 +35,110 @@ function formatDuration(min: number): string {
   return m === 0 ? `${h} h` : `${h} h ${m} m`;
 }
 
-function CheckinCard({ checkin, today }: { checkin: Checkin; today: string }) {
-  const slept =
-    checkin.sleepStart && checkin.sleepEnd
-      ? sleepMinutes(checkin.sleepStart, checkin.sleepEnd)
-      : undefined;
+/** The morning's readings as figures. Only what was taken is shown. */
+function CheckinFacts({ checkin }: { checkin: Checkin }) {
+  const facts: { what: string; value: string; unit?: string; sub?: string }[] = [];
+  if (checkin.bodyweightLbs !== undefined) {
+    facts.push({ what: "Weight", value: `${round(checkin.bodyweightLbs, 1)}`, unit: "lb" });
+  }
+  if (checkin.sleepStart && checkin.sleepEnd) {
+    facts.push({
+      what: "Sleep",
+      value: formatDuration(sleepMinutes(checkin.sleepStart, checkin.sleepEnd)),
+      sub: `${formatClock(checkin.sleepStart)} to ${formatClock(checkin.sleepEnd)}`,
+    });
+  }
+  if (checkin.restingHrBpm !== undefined) {
+    facts.push({ what: "Resting heart rate", value: `${checkin.restingHrBpm}`, unit: "bpm" });
+  }
+  if (checkin.systolicMmHg !== undefined && checkin.diastolicMmHg !== undefined) {
+    facts.push({ what: "Blood pressure", value: `${checkin.systolicMmHg}/${checkin.diastolicMmHg}` });
+  }
+  if (checkin.waistIn !== undefined) facts.push({ what: "Waist", value: `${round(checkin.waistIn, 2)}`, unit: "in" });
+  if (checkin.chestIn !== undefined) facts.push({ what: "Chest", value: `${round(checkin.chestIn, 2)}`, unit: "in" });
 
   return (
-    <section className="card px-4 py-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-sm font-semibold">Morning check-in</h2>
-        <span className="text-xs text-muted">{formatDay(checkin.date, today)}</span>
-      </div>
-      <div className="mt-1.5 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm text-ink-2">
-        {checkin.bodyweightLbs !== undefined && (
-          <span className="tnum">
-            <span className="text-base font-semibold text-ink">
-              {round(checkin.bodyweightLbs, 1)}
-            </span>{" "}
-            lbs
-          </span>
-        )}
-        {checkin.sleepStart && checkin.sleepEnd && (
-          <span className="tnum">
-            Slept {formatClock(checkin.sleepStart)}–{formatClock(checkin.sleepEnd)}
-            {slept !== undefined && (
-              <span className="text-muted"> · {formatDuration(slept)}</span>
-            )}
-          </span>
-        )}
-        {checkin.systolicMmHg !== undefined &&
-          checkin.diastolicMmHg !== undefined && (
-            <span className="tnum">
-              <span className="text-base font-semibold text-ink">
-                {checkin.systolicMmHg}/{checkin.diastolicMmHg}
-              </span>{" "}
-              mmHg
-            </span>
-          )}
-        {checkin.restingHrBpm !== undefined && (
-          <span className="tnum">
-            <span className="text-base font-semibold text-ink">
-              {checkin.restingHrBpm}
-            </span>{" "}
-            bpm resting
-          </span>
-        )}
-        {checkin.waistIn !== undefined && (
-          <span className="tnum">
-            <span className="text-base font-semibold text-ink">{round(checkin.waistIn, 2)}</span> in waist
-          </span>
-        )}
-        {checkin.chestIn !== undefined && (
-          <span className="tnum">
-            <span className="text-base font-semibold text-ink">{round(checkin.chestIn, 2)}</span> in chest
-          </span>
-        )}
-      </div>
-      {checkin.note && (
-        <p className="mt-1 text-xs leading-snug text-muted">{checkin.note}</p>
+    <>
+      {facts.length > 0 && (
+        <dl className="tday-facts">
+          {facts.map((f) => (
+            <div key={f.what}>
+              <dt>{f.what}</dt>
+              <dd className="fig tnum">
+                {f.value}
+                {f.unit && <small>{f.unit}</small>}
+              </dd>
+              {f.sub && <dd className="tday-sub tnum">{f.sub}</dd>}
+            </div>
+          ))}
+        </dl>
       )}
-    </section>
+      {checkin.note && <p className="tday-note">{typeset(checkin.note)}</p>}
+    </>
   );
 }
 
-export function TrainingDay({
-  sets,
+/**
+ * The selected day's training on the board, across from its food: the morning
+ * check-in, what was trained, and the seven days up to it. The sets themselves
+ * are in `SessionCard`, on the floor. The site never schedules here, so an
+ * empty day is empty, not a plan.
+ *
+ * The check-in keeps its height and the strip its place at the foot, so the
+ * board holds still while the days go by.
+ */
+export function TrainingSummary({
+  done,
   sessions,
   breaks,
   checkins,
-  trends,
-  trendsFrom,
   date,
   today,
 }: {
-  sets: WorkoutSet[];
+  /** What was logged on the day, from `trainingByDay()`. */
+  done: DaySession[];
   sessions: Session[];
   breaks: TrainingBreak[];
   checkins: Checkin[];
-  trends: GoalTrend[];
-  /** The first day the goals chart shows. */
-  trendsFrom: string;
-  /** The day the dashboard is looking at — this column follows it. */
   date: string;
   today: string;
 }) {
-  // Every session on the day gets its own card, each with only its own sets:
-  // since November 11, 2026 a gym day usually also carries the daily routine.
-  const daySessions = sessionsOn(sessions, date).map((session) => {
-    const daySets = sessionSets(sets, date, session.type);
-    const plan = planFor(session);
-    return { session, daySets, plan, planLines: plan ? comparePlan(plan, daySets) : [] };
-  });
   const checkin = checkins.find((c) => c.date === date);
   const dayBreak = breakOn(breaks, date);
-
-  const week = weekStrip(sessions, breaks, today);
-  const gymThisWeek = gymSessionsIn(sessions, addDays(today, -6), today);
-  const daysThisWeek = trainingDaysIn(sessions, addDays(today, -6), today);
-  const dailyThisWeek = dailyDaysIn(sessions, addDays(today, -6), today);
-  const sinceDeload = weeksSinceDeload(sessions, breaks, today);
+  const from = stripStart(date);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="py-1.5 text-2xl font-bold leading-none">Training</h1>
-      </div>
-
-      {checkin && <CheckinCard checkin={checkin} today={today} />}
-
-      {daySessions.length ? (
-        daySessions.map(({ session, daySets, plan, planLines }) => (
-          <div key={session.type} className="space-y-6">
-            <SessionCard session={session} sets={daySets} today={today} />
-            {plan && <PlanCheck plan={plan} lines={planLines} />}
-          </div>
-        ))
-      ) : (
-        <div className="card p-8 text-center">
-          <p className="text-sm text-ink-2">
-            No training logged for {formatDay(date, today).toLowerCase()}.
+    <div className="tday">
+      <section className="tday-morning">
+        <h2>Morning check-in</h2>
+        {checkin ? <CheckinFacts checkin={checkin} /> : <p className="tday-none">None logged.</p>}
+      </section>
+      <section>
+        <h2>Training</h2>
+        {done.length > 0 ? (
+          <ul className="tday-done">
+            {done.map((s) => (
+              <li key={s.type}>
+                <strong>{s.label}</strong>
+                <span className="tnum">{typeset(s.facts)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="tday-none">
+            Nothing logged for {dayName(date, today)}.{dayBreak && ` ${dayBreak.label}.`}
           </p>
-          {dayBreak && (
-            <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted">
-              Logged as off: {dayBreak.label}.
-            </p>
-          )}
-        </div>
-      )}
-
+        )}
+      </section>
       <WeekStrip
-        week={week}
-        gymThisWeek={gymThisWeek}
-        daysThisWeek={daysThisWeek}
-        dailyThisWeek={dailyThisWeek}
-        sinceDeload={sinceDeload}
+        week={weekStrip(sessions, breaks, date)}
+        gymThisWeek={gymSessionsIn(sessions, from, date)}
+        daysThisWeek={trainingDaysIn(sessions, from, date)}
+        dailyThisWeek={dailyDaysIn(sessions, from, date)}
+        sinceDeload={weeksSinceDeload(sessions, breaks, date)}
+        end={date}
         today={today}
       />
-
-      <GoalTrendsChart trends={trends} windowStart={trendsFrom} today={today} />
     </div>
   );
 }

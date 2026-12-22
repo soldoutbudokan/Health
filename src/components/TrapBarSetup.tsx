@@ -24,6 +24,10 @@ import type { SetupCue } from "@/lib/lastStretch";
  *    the kind of cue that produces force.
  *  - the line above it is a set already in the log, as proof.
  *
+ * It lays out by its own width (`.setup` in `iron.css`): one column beside a
+ * day's plan, and on a wide card the picture beside the three groups, with the
+ * last cue a band across the foot.
+ *
  * Nothing here is clickable or saves anything: this page's ticks are derived
  * from the log, and a checklist that kept its own ticks would be a second
  * writer. The colours are the nav's iron and chalk, so no macro or status
@@ -58,6 +62,24 @@ const LOCK: Cue[] = [
   },
 ];
 
+const GO: (Cue & { loud?: boolean })[] = [
+  {
+    cue: "Chest up. Click. Click.",
+    detail: "Lift the chest and take the slack out gently through both clicks. Tight and quiet.",
+  },
+  {
+    cue: "Breath",
+    detail: "A big one, into the belt, slack still held. Brace hard, as if for a punch. Hold one second.",
+    loud: true,
+  },
+];
+
+const GROUPS: { label: string; from: number; cues: (Cue & { loud?: boolean })[] }[] = [
+  { label: "Stand", from: 1, cues: STAND },
+  { label: "Lock", from: 4, cues: LOCK },
+  { label: "Go", from: 7, cues: GO },
+];
+
 const iron = "var(--nav-bg)";
 const chalk = "var(--nav-on-bg)";
 const dust = "var(--nav-ink)";
@@ -69,7 +91,7 @@ function Stance() {
       viewBox="0 0 300 200"
       role="img"
       aria-label="The hex bar from above. Both feet inside it, hip width, toes forward, with the middle of each foot on the line that runs through the middle of both handles and both sleeves."
-      className="mx-auto block w-full max-w-[340px]"
+      
     >
       {/* plates and sleeves */}
       {[0, 1].map((side) => (
@@ -119,9 +141,9 @@ function Stance() {
       {[92, 125, 175, 208].map((x) => (
         <circle key={x} cx={x} cy="100" r="4.5" fill={chalk} stroke={iron} strokeWidth="1.5" />
       ))}
-      <g fill={dust} fontSize="10" fontWeight="600" letterSpacing="1.5" textAnchor="middle">
+      <g fill={dust} fontSize="12" fontWeight="600" letterSpacing="0.6" textAnchor="middle">
         <text x="150" y="30">FRONT</text>
-        <path d="M 150 6 l 6 9 h -12 z" />
+        <path d="M 150 5 l 6 9 h -12 z" />
         <text x="84" y="176">HAND</text>
         <text x="150" y="176">LACES</text>
         <text x="216" y="176">HAND</text>
@@ -130,9 +152,9 @@ function Stance() {
         x="150"
         y="194"
         fill={chalk}
-        fontSize="10.5"
+        fontSize="12.5"
         fontWeight="700"
-        letterSpacing="1.5"
+        letterSpacing="0.6"
         textAnchor="middle"
       >
         FOUR IN A ROW
@@ -141,22 +163,16 @@ function Stance() {
   );
 }
 
-function Group({ label }: { label: string }) {
+/** One cue: the words said in the head, and what they stand for. */
+function Step({ n, cue, detail, loud = false }: Cue & { n: number; loud?: boolean }) {
   return (
-    <div className="flex items-center gap-2 pt-1" aria-hidden>
-      <span className="text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: dust }}>
-        {label}
-      </span>
-      <span className="h-px flex-1" style={{ background: dust, opacity: 0.35 }} />
-    </div>
-  );
-}
-
-function Num({ n, colour = dust }: { n: number; colour?: string }) {
-  return (
-    <span className="tnum w-5 shrink-0 font-display text-lg font-bold leading-none" style={{ color: colour }}>
-      {n}
-    </span>
+    <li data-loud={loud || undefined}>
+      <span className="setup-n tnum">{n}</span>
+      <div>
+        <p className="setup-cue">{loud ? <strong>{cue}</strong> : cue}</p>
+        <p>{detail}</p>
+      </div>
+    </li>
   );
 }
 
@@ -169,93 +185,54 @@ export function TrapBarSetup({ setup }: { setup: SetupCue }) {
       : `You have done ${best.weight} × ${best.reps}.`;
 
   return (
-    <div className="mt-2 overflow-hidden rounded-md" style={{ background: iron, color: chalk }}>
-      <div className="px-3 pb-3 pt-2.5">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: dust }}>
-          Before every set
-        </p>
-        <p className="mt-1 font-display text-[1.6rem] font-bold uppercase leading-[1.02] tracking-wide">
-          {proof && <span className="block">{proof}</span>}
-          <span className="block">
-            On the bar: <span className="tnum">{top}</span>.
-          </span>
-        </p>
-
-        <div className="mt-3">
+    <div className="setup">
+      <div className="setup-in">
+        <div className="setup-look">
+          <p>Before every set</p>
+          <p className="setup-proof">
+            {proof && <span>{proof}</span>}
+            <span>
+              On the bar: <span className="tnum">{top}</span>.
+            </span>
+          </p>
           <Stance />
         </div>
 
-        <ol className="mt-2 space-y-2.5">
-          {[
-            { label: "Stand", cues: STAND, from: 1 },
-            { label: "Lock", cues: LOCK, from: 4 },
-          ].flatMap((g) => [
-            <li key={g.label}>
-              <Group label={g.label} />
-            </li>,
-            ...g.cues.map((s, i) => (
-              <li key={s.cue} className="flex items-baseline gap-2">
-                <Num n={g.from + i} />
-                <div>
-                  <p className="font-display text-xl font-medium uppercase leading-none tracking-wide">{s.cue}</p>
-                  <p className="mt-1 text-xs leading-snug" style={{ color: dust }}>
-                    {s.detail}
-                  </p>
-                </div>
-              </li>
-            )),
-          ])}
-          <li>
-            <Group label="Go" />
-          </li>
-          <li className="flex items-baseline gap-2">
-            <Num n={7} />
-            <div>
-              <p className="font-display text-xl font-medium uppercase leading-none tracking-wide">
-                Chest up. Click. Click.
-              </p>
-              <p className="mt-1 text-xs leading-snug" style={{ color: dust }}>
-                Lift the chest and take the slack out gently through both clicks. Tight and quiet.
-              </p>
-            </div>
-          </li>
-          <li className="flex items-baseline gap-2">
-            <Num n={8} colour={chalk} />
-            <div>
-              <p className="font-display text-[2.1rem] font-bold uppercase leading-[0.9] tracking-wide">
-                <strong>Breath</strong>
-              </p>
-              <p className="mt-1 text-xs leading-snug" style={{ color: dust }}>
-                A big one, into the belt, slack still held. Brace hard, as if for a punch. Hold one second.
-              </p>
-            </div>
-          </li>
-        </ol>
-      </div>
-
-      <div className="flex items-baseline gap-2 px-3 py-3" style={{ background: chalk, color: "var(--nav-on-ink)" }}>
-        <Num n={9} colour="var(--nav-on-ink)" />
-        <div>
-          <p className="font-display text-[2.35rem] font-bold uppercase leading-[0.88] tracking-wide">
-            <strong>Push the floor away</strong>
-          </p>
-          <p className="mt-1.5 text-xs font-medium leading-snug">
-            Everything you have, straight down. Hips and shoulders rise together. Stand tall, knees
-            soft, no lean back.
-          </p>
+        <div className="setup-groups">
+          {GROUPS.map((g) => (
+            <section key={g.label}>
+              <p className="setup-group">{g.label}</p>
+              <ol start={g.from}>
+                {g.cues.map((c, i) => (
+                  <Step key={c.cue} n={g.from + i} {...c} />
+                ))}
+              </ol>
+            </section>
+          ))}
         </div>
       </div>
 
-      <div className="px-3 py-2.5">
-        <p className="font-display text-base font-bold uppercase leading-tight tracking-wide">
-          <span style={{ color: dust }}>Every rep: </span>
-          Click. Click. <span style={{ color: dust }}>›</span> Breath <span style={{ color: dust }}>›</span> Push
+      <div className="setup-push">
+        <span className="setup-n tnum">9</span>
+        <p className="setup-cue">
+          <strong>Push the floor away</strong>
         </p>
-        <p className="mt-1.5 font-display text-base font-bold uppercase leading-tight tracking-wide">
-          <span style={{ color: dust }}>On the way down: </span>
+        <p>
+          Everything you have, straight down. Hips and shoulders rise together. Stand tall, knees
+          soft, no lean back.
+        </p>
+      </div>
+
+      <div className="setup-rep">
+        <p>
+          <span>Every rep: </span>
+          Click. Click. <span>›</span> Breath <span>›</span> Push
+        </p>
+        <p>
+          <span>On the way down: </span>
           Stay braced
         </p>
-        <p className="mt-0.5 text-[11px] leading-snug" style={{ color: dust }}>
+        <p>
           Hips back first, bar close, belly tight the whole way. Need air? A short sip at the top,
           brace kept, never mid-descent. Set it down on the same spot and let it settle first.
         </p>

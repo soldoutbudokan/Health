@@ -1,310 +1,447 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BLOCK_END,
   BLOCK_PHASES,
   BLOCK_START,
   DELOAD_NOTE,
+  cellWord,
   leadSlot,
   pieceById,
-  type PieceKind,
+  slotMinutes,
   type Slot,
 } from "@/data/nextBlock";
-import { formatFullDay } from "@/lib/labels";
+import { formatFullDay, typeset } from "@/lib/labels";
+import { FATIGUE_LABELS } from "@/lib/trainingTypes";
+import { useDrawer } from "@/lib/useDrawer";
 import type { BlockDayView, BlockPhaseView, BlockStatus } from "@/lib/nextBlockCalendar";
-import { SessionItems, type LatestMap } from "./NextBlockSession";
+import { Caret, Check, Cross, Star } from "./Marks";
+import { Part, PartLinks, hueOf, type HeavyExtras, type LatestMap } from "./NextBlockSession";
 
 /**
  * The next block's calendar, asked for on December 15, 2026: "a calendar
  * thingy like we have for the Last Stretch". Every value is a prop computed
- * on the build machine, and the only state is which day is open. Nothing here
- * reads the clock, and nothing writes anywhere: a filled day is what the log
- * says, not what was tapped.
+ * on the build machine, and the only state is which day and which blocks are
+ * open. Nothing here reads the clock, and nothing writes anywhere: a filled
+ * day is what the log says, not what was tapped.
  *
- * The grammar is `/last-stretch`'s in this page's three colours: an outlined
- * cell is planned, a filled one has a session in the log, and a faded one
- * passed with nothing logged. Status is never colour alone; each has a glyph,
- * and the open day says it in words.
+ * The grammar is `/last-stretch`'s in this page's three colours: a tinted day
+ * is planned, a solid one has a session in the log, and one that passed with
+ * nothing logged loses its tint. Status is never colour alone; each has a
+ * glyph, and the open day says it in words. A day off has no tile at all. The
+ * star is the two dunk days', and a dot marks the other key dates.
  *
  * A phase is a `<details>`, so a block folds away without JavaScript and the
- * snapshot keeps it. Before the block starts every phase is open, for the
- * half-year at a glance; once it is under way only the phase that holds today
- * is, so today's week sits near the top of the page.
+ * snapshot keeps it. The one under way and the one after it start open. The
+ * rest start folded since December 22, 2026, when the scoreboard's chart took
+ * over the half-year at a glance; a folded one says in a line what changes.
+ *
+ * A day opens as a drawer under its week, on every screen, since the same day:
+ * the panel that used to sit beside the calendar was too narrow for a session
+ * and had to scroll inside itself. The drawer wears its tile's colour, and its
+ * head, with the date and the way out, stays in view while the day scrolls.
+ * Today's is open once the block is under way, and before that none is.
  */
 
-const STATUS: Record<BlockStatus, { glyph: string; word: string }> = {
-  done: { glyph: "✓", word: "Logged" },
-  open: { glyph: "–", word: "Nothing logged" },
-  rest: { glyph: "", word: "Off" },
-  upcoming: { glyph: "", word: "Upcoming" },
+const STATUS: Record<BlockStatus, string> = {
+  done: "Logged",
+  open: "Nothing logged",
+  rest: "Off",
+  upcoming: "Planned",
 };
 
-const CELL: Record<PieceKind, string> = {
-  heavy: "arena-cal-heavy",
-  bench: "arena-cal-gym",
-  jump: "arena-cal-gym",
-  cardio: "arena-cal-cardio",
-  joint: "arena-cal-cardio",
-};
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
-
-const short = (key: string, opts: Intl.DateTimeFormatOptions) =>
+const short = (key: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }) =>
   new Date(`${key}T12:00:00`).toLocaleDateString("en-US", opts);
 
 function slotName(slot: Slot): string {
   const p = pieceById(slot.id);
-  const name = slot.minutes !== undefined ? `${p.name} ${slot.minutes} min` : p.name;
-  // The run-walk rides inside Sunday's Zone 2; the intervals' dose is the session.
-  return slot.dose === undefined ? name : slot.id === "Z" ? `${name}, with the run` : `${name} ${slot.dose}`;
+  const name = slot.minutes !== undefined ? `${p.name}, ${slot.minutes} min` : p.name;
+  // The run rides inside Zone 2; the intervals' dose is the session.
+  if (slot.id === "I" && slot.dose) return `${name}, ${slot.dose}`;
+  return slot.run !== undefined ? `${name} with a ${slot.run} minute run` : name;
 }
 
-function Cell({
+/** "4 × 3" with hair spaces: a phone's tile is 48px wide. */
+const tight = (t: string) => t.replace(/ × /g, "\u200a×\u200a").replace(/ min$/, "");
+
+/**
+ * A tile's two lines: the session that names the day, and what goes with it,
+ * the figure that changes from week to week first. `brief` is the phone's,
+ * which has room for that figure alone.
+ */
+function tileWords(day: BlockDayView): { big: string; sub?: string; brief?: string } {
+  const lead = leadSlot(day.slots, day.lead);
+  if (!lead) return { big: "" };
+  const piece = pieceById(lead.id);
+  const big = day.tile?.big ?? piece.tile.big;
+  if (day.tile) return { big, sub: day.tile.sub, brief: day.tile.brief ?? day.tile.sub };
+  const rest = day.slots
+    .filter((s) => s !== lead && s.id !== "I")
+    // Zone 2 rides second only at the house in BC, where it is the bike.
+    .map((s) => (s.minutes !== undefined ? `ride ${s.minutes}` : cellWord(s.id)));
+  if (lead.id === "Z") {
+    const run = lead.run !== undefined ? `run ${lead.run}` : undefined;
+    return {
+      big,
+      sub: [`${lead.minutes} min`, ...(run ? [run] : rest)].join(", "),
+      brief: run ?? `${lead.minutes} min`,
+    };
+  }
+  const intervals = day.slots.find((s) => s.id === "I")?.dose;
+  if (intervals) {
+    const bike = `bike ${tight(intervals)}`;
+    return { big, sub: [...rest, bike].join(", "), brief: bike };
+  }
+  if (rest.length > 0) return { big, sub: rest.join(", "), brief: rest[0] };
+  return { big, sub: piece.tile.sub, brief: piece.tile.sub };
+}
+
+function Tile({
   day,
   today,
   selected,
-  labelMonth,
+  month,
   onSelect,
 }: {
   day: BlockDayView;
   today: string;
   selected: boolean;
-  /** Mondays and the first of a month carry the month: "Jan 4". */
-  labelMonth: boolean;
-  onSelect: (date: string) => void;
+  /** The month prints on the first Monday in it and on the 1st. A phone skips it on a block's first day, whose heading has just said it. */
+  month: "always" | "wide" | undefined;
+  onSelect: (date: string, tile: HTMLElement) => void;
 }) {
-  const lead = leadSlot(day.slots, day.lead);
-  const piece = lead ? pieceById(lead.id) : undefined;
-  const s = STATUS[day.status];
-  const extras = day.slots.filter((x) => x !== lead);
-  const sub = lead?.minutes !== undefined ? `${lead.minutes} min` : piece?.tile.sub;
-  const label = labelMonth
-    ? short(day.date, { month: "short", day: "numeric" })
-    : String(Number(day.date.slice(8, 10)));
-
+  const words = tileWords(day);
+  const isToday = day.date === today;
   return (
     <button
       type="button"
-      onClick={() => onSelect(day.date)}
-      aria-pressed={selected}
-      aria-label={`${formatFullDay(day.date)}: ${day.slots.length > 0 ? day.slots.map(slotName).join(", ") : "off"}. ${s.word}.`}
+      onClick={(e) => onSelect(day.date, e.currentTarget)}
+      aria-expanded={selected}
+      aria-label={`${formatFullDay(day.date)}: ${day.slots.length > 0 ? day.slots.map(slotName).join(", ") : "off"}. ${STATUS[day.status]}.${day.milestone ? ` ${day.milestone}.` : ""}`}
+      className="nb-tile"
+      data-hue={hueOf(day.slots, day.lead)}
       data-status={day.status}
-      className={`arena-cal ${piece ? CELL[piece.kind] : "arena-cal-rest"} relative flex min-h-[4.75rem] w-full flex-col items-stretch px-0.5 pb-1 pt-0.5 text-left sm:min-h-[5.5rem] sm:px-1.5`}
+      data-today={isToday || undefined}
     >
-      {/* A phone cell is about 46px wide: the glyphs drop under "Jan 18" there instead of clipping it. */}
-      <span className="flex flex-wrap items-baseline justify-between text-[10px] leading-tight">
-        <span className={`tnum ${day.date === today ? "font-bold underline underline-offset-2" : "opacity-80"}`}>
-          {label}
+      <span className="nb-tile-top">
+        <span className="nb-tile-date tnum">
+          {isToday ? (
+            "Today"
+          ) : (
+            <>
+              {month && <span className={month === "wide" ? "nb-wide" : undefined}>{short(day.date, { month: "short" })} </span>}
+              {Number(day.date.slice(8, 10))}
+            </>
+          )}
         </span>
-        <span aria-hidden className="ml-auto font-bold">
-          {s.glyph}
-          {day.milestone && <span title={day.milestone}> ★</span>}
+        <span className="nb-tile-marks">
+          {day.star ? <Star size={15} /> : day.milestone && <i className="nb-dot" />}
+          {day.status === "done" && <Check size={12} />}
         </span>
       </span>
-      <span className="mt-auto truncate text-[10px] font-bold leading-tight sm:text-xs">
-        {piece ? piece.tile.big : "Off"}
-      </span>
-      {sub && <span className="truncate text-[9px] leading-tight opacity-90 sm:text-[10px]">{sub}</span>}
-      {lead?.tag && <span className="truncate text-[9px] leading-tight opacity-90 sm:text-[10px]">{lead.tag}</span>}
-      {extras.length > 0 && (
-        <span className="truncate text-[9px] leading-tight opacity-90 sm:hidden">+{extras.length}</span>
+      {words.big && (
+        <span className="nb-tile-words">
+          <span className="nb-tile-name">{words.big}</span>
+          {words.sub && <span className="nb-tile-sub nb-wide">{words.sub}</span>}
+          {words.brief && <span className="nb-tile-sub nb-narrow">{words.brief}</span>}
+        </span>
       )}
-      {/* A dated step, the intervals' length, gets its own line: a cell is too narrow to carry it beside the name. */}
-      {extras
-        .filter((x) => x.tag)
-        .map((x) => (
-          <span key={`tag-${x.id}`} className="truncate text-[9px] leading-tight opacity-90 sm:hidden">
-            {x.tag}
-          </span>
-        ))}
-      <span className="hidden sm:block">
-        {extras.map((x, i) => (
-          <span key={`${x.id}-${i}`} className="block truncate text-[10px] leading-tight opacity-90">
-            + {x.minutes !== undefined ? `Zone 2 ${x.minutes}` : (pieceById(x.id).cell ?? pieceById(x.id).short.toLowerCase())}
-            {x.tag && <span className="block truncate pl-2">{x.tag}</span>}
-          </span>
-        ))}
-      </span>
     </button>
   );
 }
 
-function Detail({ day, latest, today }: { day: BlockDayView; latest: LatestMap; today: string }) {
-  const phase = BLOCK_PHASES.find((p) => p.id === day.phase);
-  const s = STATUS[day.status];
+function Logged({ day }: { day: BlockDayView }) {
   return (
-    <section className="arena-panel overflow-hidden">
-      <header className="space-y-1.5 border-b px-4 py-3.5">
-        <p className="arena-eyebrow text-[color:var(--arena-orange-text)]">
-          {phase?.label}
-          {day.date === today && " · today"}
-        </p>
-        <h3 className="arena-display text-2xl">{formatFullDay(day.date)}</h3>
-        <p className="text-[15px] font-semibold leading-snug">
-          {day.slots.length > 0 ? day.slots.map(slotName).join(" · ") : "Off"}
-          <span className="ml-2 text-xs font-bold text-[color:var(--arena-panel-ink-2)]">
-            {s.glyph && <span aria-hidden>{s.glyph} </span>}
-            {s.word}
-          </span>
-        </p>
-        {day.milestone && <p className="text-sm font-semibold">★ {day.milestone}</p>}
-        {day.deload && day.slots.length > 0 && (
-          <p className="text-sm font-semibold text-[color:var(--arena-orange-text)]">{DELOAD_NOTE}</p>
-        )}
-        {day.note && <p className="text-sm leading-snug text-[color:var(--arena-panel-ink-2)]">{day.note}</p>}
-      </header>
-
-      {day.slots.map((slot, i) => {
-        const piece = pieceById(slot.id);
-        return (
-          <div key={`${slot.id}-${i}`} className="border-b px-4 py-3 last:border-b-0">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <h4 className="arena-display text-xl">{piece.name}</h4>
-              <span className="arena-eyebrow text-[color:var(--arena-panel-ink-2)]">
-                {slot.minutes !== undefined ? `${slot.minutes} min` : piece.time}
-              </span>
-            </div>
-            {slot.challenge && (
-              <div
-                className="mt-2 mb-2 border-l-4 pl-3 text-sm leading-snug"
-                style={{ borderLeftColor: "var(--arena-orange-text)" }}
-              >
-                <p className="arena-eyebrow text-[color:var(--arena-orange-text)]">Pace challenge</p>
-                {slot.challenge.map((line) => (
-                  <p key={line} className="mt-0.5">
-                    {line}
-                  </p>
-                ))}
-              </div>
-            )}
-            <SessionItems piece={piece} latest={latest} dose={slot.dose} />
-          </div>
-        );
-      })}
-
-      {day.logged.length > 0 && (
-        <div className="border-t px-4 py-3">
-          <h4 className="arena-eyebrow text-[color:var(--arena-panel-ink-2)]">What happened</h4>
-          {day.logged.map((l, i) => (
-            <div key={`${l.label}-${i}`} className="mt-1.5">
-              <p className="text-sm font-semibold">
+    <div className="nb-log">
+      <h4>What happened</h4>
+      <div className="nb-log-days" data-lone={day.logged.length === 1 || undefined}>
+        {day.logged.map((l, i) => {
+          const facts = [
+            l.durationMin !== undefined && `${Math.round(l.durationMin)} min`,
+            l.fatigue !== undefined && (FATIGUE_LABELS[l.fatigue] ?? `fatigue ${l.fatigue}`).toLowerCase(),
+          ].filter(Boolean);
+          return (
+            <section key={`${l.label}-${i}`}>
+              <h5>
                 {l.label}
-                {l.fatigue !== undefined && (
-                  <span className="font-normal text-[color:var(--arena-panel-ink-2)]"> · fatigue {l.fatigue}/5</span>
-                )}
-                {l.flags.length > 0 && (
-                  <span className="font-normal text-[color:var(--arena-panel-ink-2)]"> · {l.flags.join(", ")}</span>
-                )}
-              </p>
+                {facts.length > 0 && <span className="tnum">{facts.join(", ")}</span>}
+              </h5>
               {l.lifts.length > 0 && (
-                <ul className="mt-1 divide-y">
+                <ul className="tnum">
                   {l.lifts.map((x, j) => (
-                    <li key={`${x.exercise}-${j}`} className="flex flex-wrap items-baseline justify-between gap-x-3 py-1.5 text-sm">
+                    <li key={`${x.exercise}-${j}`}>
                       <span>{x.exercise}</span>
-                      <span className="tnum">{x.sets}</span>
+                      <b>{x.sets}</b>
                     </li>
                   ))}
                 </ul>
               )}
-              {l.note && <p className="mt-1 text-xs leading-snug text-[color:var(--arena-panel-ink-2)]">{l.note}</p>}
-            </div>
-          ))}
-        </div>
-      )}
+              {l.flags.length > 0 && <p>Flagged: {l.flags.join(", ").replace(/-/g, " ")}.</p>}
+              {l.note && <p>{typeset(l.note)}</p>}
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** What the head of an open day says beside the date. */
+function dayStatus(day: BlockDayView, isToday: boolean): string {
+  const now = isToday ? " today" : "";
+  if (day.status === "done") return `Logged${now}`;
+  if (day.status === "open") return STATUS.open;
+  if (day.slots.length === 0) return `Off${now}`;
+  const minutes = `${day.slots.reduce((n, s) => n + slotMinutes(s), 0)} min`;
+  return isToday ? `Today, ${minutes}` : minutes;
+}
+
+function Detail({
+  day,
+  next,
+  latest,
+  heavy,
+  today,
+  onClose,
+}: {
+  day: BlockDayView;
+  /** The next day with a session, for a day off to name. */
+  next?: BlockDayView;
+  latest: LatestMap;
+  heavy: HeavyExtras;
+  today: string;
+  onClose: () => void;
+}) {
+  const empty = day.slots.length === 0 && day.logged.length === 0 && !day.milestone && !day.note;
+  const over = day.date < today;
+  // The minutes are the plan's, so once the day is over they fold away with it.
+  const links = <PartLinks slots={day.slots} prefix="day" />;
+  const parts = day.slots.map((slot, i) => (
+    <Part
+      key={`${slot.id}-${i}`}
+      id={`day-${slot.id}`}
+      slot={slot}
+      latest={latest}
+      heavy={heavy}
+      deload={day.deload}
+      dated
+    />
+  ));
+  return (
+    <section
+      className="nb-card"
+      data-hue={hueOf(day.slots, day.lead)}
+      data-status={day.status}
+      aria-label={formatFullDay(day.date)}
+    >
+      <header className="nb-card-head">
+        <h3>
+          <span className="nb-narrow">{short(day.date, { weekday: "short", month: "short", day: "numeric" }).replace(",", "")}</span>
+          <span className="nb-wide">{short(day.date, { weekday: "long", month: "long", day: "numeric" })}</span>
+        </h3>
+        <p>
+          {day.status === "done" && <Check size={15} />}
+          {dayStatus(day, day.date === today)}
+        </p>
+        <button type="button" className="nb-close" onClick={onClose} aria-label="Close the day">
+          <Cross size={18} />
+        </button>
+      </header>
+
+      <div className="nb-card-body">
+        {!over && links}
+        {(day.milestone || day.note || (day.deload && day.slots.length > 0)) && (
+          <div className="nb-card-notes">
+            {day.milestone && (
+              <p className="nb-card-star">
+                {day.star ? <Star size={18} /> : <i className="nb-dot" />}
+                <strong>{day.milestone}.</strong>
+              </p>
+            )}
+            {day.deload && day.slots.length > 0 && <p>{typeset(DELOAD_NOTE)}</p>}
+            {day.note && <p>{typeset(day.note)}</p>}
+          </div>
+        )}
+        {empty && (
+          <p className="nb-card-notes">
+            Nothing planned.
+            {next &&
+              !over &&
+              ` Next is ${next.slots.map(slotName).join(", then ")}, on ${short(next.date, { weekday: "long", month: "long", day: "numeric" })}.`}
+          </p>
+        )}
+        {day.logged.length > 0 && <Logged day={day} />}
+        {over && parts.length > 0 ? (
+          <details className="nb-planned">
+            <summary>
+              What was planned
+              <Caret className="nb-caret" size={16} />
+            </summary>
+            {links}
+            {parts}
+          </details>
+        ) : (
+          parts
+        )}
+      </div>
     </section>
+  );
+}
+
+/** Three colours, the star and the dot. Once a day can be logged, the line under it says what pale and solid mean. */
+function Legend({ inside }: { inside: boolean }) {
+  return (
+    <div className="nb-key">
+      <ul className="nb-legend">
+        <li>
+          <i data-hue="heavy" /> Heavy
+        </li>
+        <li>
+          <i data-hue="gym" /> Gym
+        </li>
+        <li>
+          <i data-hue="cardio" /> Cardio
+        </li>
+        <li>
+          <Star size={15} /> Dunk
+        </li>
+        <li>
+          <b className="nb-dot" /> Key date
+        </li>
+      </ul>
+      {inside && (
+        <p>
+          Pale is planned, solid with a tick is logged, and an outline is a day that passed with nothing in the log.
+        </p>
+      )}
+    </div>
   );
 }
 
 export function NextBlockCalendar({
   phases,
   latest,
+  heavy,
   today,
 }: {
   phases: BlockPhaseView[];
   latest: LatestMap;
+  /** The trap bar's plates and best set, for the heavy day. */
+  heavy: HeavyExtras;
   /** Local calendar date of the build. Stands in for "today". */
   today: string;
 }) {
   const all = phases.flatMap((p) => p.weeks.flatMap((w) => w.days));
-  const initial =
-    all.find((d) => d.date === today)?.date ??
-    all.find((d) => d.date > today)?.date ??
-    all[all.length - 1]?.date ??
-    "";
-  const [selected, setSelected] = useState(initial);
-  const open = all.find((d) => d.date === selected);
-  const outside = today < BLOCK_START || today > BLOCK_END;
+  const inside = today >= BLOCK_START && today <= BLOCK_END;
+  const at = Math.max(0, phases.findIndex((p) => p.weeks.some((w) => w.days.some((d) => d.date === today))));
+  // Today's drawer starts open when there is something in it.
+  const now = all.find((d) => d.date === today);
+  const { selected, select, close } = useDrawer(inside && now && now.slots.length + now.logged.length > 0 ? today : "");
+  const [open, setOpen] = useState<string[]>(() => phases.slice(at, at + 2).map((p) => p.id));
+  const day = all.find((d) => d.date === selected);
+
+  const everything = open.length === phases.length;
+
+  const toggle = (id: string, on: boolean) =>
+    setOpen((ids) => (on === ids.includes(id) ? ids : on ? [...ids, id] : ids.filter((x) => x !== id)));
+
+  // The scoreboard links to a block, or to today, by its id. The browser scrolls; this opens the block.
+  useEffect(() => {
+    const go = () => {
+      const id = window.location.hash.slice(1);
+      const phase = id === "today" ? phases[at] : phases.find((p) => p.id === id);
+      if (phase) toggle(phase.id, true);
+    };
+    go();
+    window.addEventListener("hashchange", go);
+    return () => window.removeEventListener("hashchange", go);
+  }, [phases, at]);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-      <div className="space-y-3">
-        <div className="grid grid-cols-7 gap-0.5 sm:gap-1.5">
-          {WEEKDAYS.map((w, i) => (
-            <span key={`${w}-${i}`} className="arena-eyebrow text-center text-[color:var(--arena-ink-2)]">
-              {w}
-            </span>
-          ))}
-        </div>
+    <div className="nb-cal">
+      <Legend inside={inside} />
 
-        {phases.map((p) => {
-          const phase = BLOCK_PHASES.find((x) => x.id === p.id)!;
-          const dates = `${short(phase.start, { month: "short", day: "numeric" })} – ${short(phase.end, { month: "short", day: "numeric" })}`;
-          return (
-            <details
-              key={p.id}
-              className="arena-details arena-cal-phase"
-              open={outside || (phase.start <= today && today <= phase.end)}
-            >
-              <summary className="flex items-baseline justify-between gap-3 py-1.5">
-                <span className="flex flex-wrap items-baseline gap-x-2.5">
-                  <span className="arena-display text-xl">{phase.label}</span>
-                  <span className="arena-eyebrow text-[color:var(--arena-ink-2)]">
-                    {dates}
-                    {p.due > 0 && ` · ${p.done} of ${p.due} days logged`}
-                  </span>
+      {phases.map((p) => {
+        const phase = BLOCK_PHASES.find((x) => x.id === p.id)!;
+        const count = p.due > 0 && `${p.done} of ${p.due} day${p.due === 1 ? "" : "s"} logged`;
+        return (
+          <details
+            key={p.id}
+            id={p.id}
+            className="nb-phase"
+            data-deload={phase.deload || undefined}
+            open={open.includes(p.id)}
+            onToggle={(e) => toggle(p.id, e.currentTarget.open)}
+          >
+            <summary>
+              <span className="nb-phase-head">
+                <span className="nb-phase-name">{phase.label}</span>
+                <span className="nb-phase-dates">
+                  {short(phase.start)} to {short(phase.end)}
+                  {count && <span className="nb-phase-count">, {count}</span>}
                 </span>
-                <span aria-hidden className="arena-caret text-xl transition-transform">
-                  ›
-                </span>
-              </summary>
-              <p className="pb-2 text-[13px] font-medium leading-snug text-[color:var(--arena-ink-2)]">{phase.blurb}</p>
-              <div className="space-y-0.5 sm:space-y-1.5">
-                {p.weeks.map((w) => {
-                  const holdsOpen = w.days.some((d) => d.date === selected);
-                  return (
-                    <div key={w.start}>
-                      <div className="grid grid-cols-7 gap-0.5 sm:gap-1.5">
-                        {w.days.map((d, i) => (
-                          <Cell
-                            key={d.date}
-                            day={d}
-                            today={today}
-                            selected={d.date === selected}
-                            labelMonth={i === 0 || d.date.endsWith("-01")}
-                            onSelect={setSelected}
-                          />
-                        ))}
-                      </div>
-                      {/* On a phone the day opens under the week that was tapped,
-                          where the eye already is. Wide screens use the side panel. */}
-                      {holdsOpen && open && (
-                        <div className="mb-3 mt-2 lg:hidden">
-                          <Detail day={open} latest={latest} today={today} />
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+              </span>
+              {/* Folded, a block to come says what changes and one that has begun how it went. */}
+              <span className="nb-phase-gist tnum">{count || phase.gist}</span>
+              <span className="nb-phase-note">{typeset(phase.blurb)}</span>
+              <Caret className="nb-caret" size={18} />
+            </summary>
+            <div className="nb-weeks">
+              <div className="nb-week nb-weekdays" aria-hidden="true">
+                {WEEKDAYS.map((w) => (
+                  <span key={w}>{w}</span>
+                ))}
               </div>
-            </details>
-          );
-        })}
-      </div>
+              {p.weeks.map((w, wi) => {
+                const col = w.days.findIndex((d) => d.date === selected);
+                return (
+                  <div key={w.start}>
+                    <div className="nb-week" id={w.days.some((d) => d.date === today) ? "today" : undefined}>
+                      {w.days.map((d, i) => (
+                        <Tile
+                          key={d.date}
+                          day={d}
+                          today={today}
+                          selected={d.date === selected}
+                          month={
+                            d.date.endsWith("-01") || (i === 0 && wi > 0 && d.date.slice(8) <= "07")
+                              ? "always"
+                              : i === 0 && wi === 0
+                                ? "wide"
+                                : undefined
+                          }
+                          onSelect={select}
+                        />
+                      ))}
+                    </div>
+                    {/* The day opens under the week that was tapped, where the
+                        eye already is, and points up at its tile. */}
+                    {col >= 0 && day && (
+                      <div className="nb-under" data-drawer style={{ "--col": col } as React.CSSProperties}>
+                        <Detail
+                          day={day}
+                          next={all.find((d) => d.date > day.date && d.slots.length > 0)}
+                          latest={latest}
+                          heavy={heavy}
+                          today={today}
+                          onClose={close}
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </details>
+        );
+      })}
 
-      <div className="hidden lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:rounded-xl lg:pb-2">
-        {open && <Detail day={open} latest={latest} today={today} />}
-      </div>
+      <button type="button" className="nb-all" onClick={() => setOpen(everything ? [] : phases.map((p) => p.id))}>
+        {everything ? "Fold every block" : "Open every block"}
+      </button>
     </div>
   );
 }

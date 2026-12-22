@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { round, parseDateKey } from "@/lib/nutrition";
+import { round, dayNumber } from "@/lib/nutrition";
 import { formatDay } from "@/lib/labels";
 import type { RmPoint } from "@/lib/training";
 
@@ -31,7 +31,6 @@ interface Props {
   height?: number;
 }
 
-const day = (key: string) => parseDateKey(key).getTime() / 86_400_000;
 
 /** The three curves, styled by distance from the estimate's anchor set. */
 const CURVES = [
@@ -53,11 +52,11 @@ export function RmChart({
   const [hover, setHover] = useState<number | null>(null);
   const clipId = useId();
 
-  const t0 = day(windowStart);
-  const t1 = day(windowEnd);
+  const t0 = dayNumber(windowStart);
+  const t1 = dayNumber(windowEnd);
   const W = 100;
   const span = t1 - t0 || 1;
-  const x = (key: string) => ((day(key) - t0) / span) * W;
+  const x = (key: string) => ((dayNumber(key) - t0) / span) * W;
 
   const values = points.flatMap((p) => [p.e1, p.e5]);
   const lo = Math.min(...values);
@@ -79,7 +78,7 @@ export function RmChart({
   const active = hover !== null ? inWindow[hover] : null;
 
   const describe = (p: RmPoint) =>
-    `${formatDay(p.date, today)} · ${round(p.weightLbs, 1)} × ${p.reps} → e1 ${round(p.e1)} · e3 ${round(p.e3)} · e5 ${round(p.e5)} lbs`;
+    `${formatDay(p.date, today)} · ${round(p.weightLbs, 1)} × ${p.reps} → e1 ${round(p.e1)} · e3 ${round(p.e3)} · e5 ${round(p.e5)} lb`;
 
   // The line-end labels are HTML, like the markers — SVG text inside the
   // stretched viewBox would distort. Nudged apart when two curves converge.
@@ -98,7 +97,7 @@ export function RmChart({
         <span className="tnum min-w-0 truncate text-xs text-muted">
           {active
             ? describe(active)
-            : `est. 1RM ≈ ${round(last.e1)} lbs · ${formatDay(last.date, today)}`}
+            : `est. 1RM ≈ ${round(last.e1)} lb · ${formatDay(last.date, today)}`}
         </span>
       </figcaption>
 
@@ -109,7 +108,7 @@ export function RmChart({
           viewBox={`0 0 ${W} ${height}`}
           preserveAspectRatio="none"
           role="img"
-          aria-label={`${title}: estimated one-, three- and five-rep maxes over ${inWindow.length} logged day${inWindow.length === 1 ? "" : "s"}, latest estimated single about ${round(last.e1)} lbs`}
+          aria-label={`${title}: estimated one-, three- and five-rep maxes over ${inWindow.length} logged day${inWindow.length === 1 ? "" : "s"}, latest estimated single about ${round(last.e1)} lb`}
         >
           <defs>
             <clipPath id={clipId}>

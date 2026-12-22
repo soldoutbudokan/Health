@@ -19,6 +19,17 @@ export function parseDateKey(key: string): Date {
   return new Date(y, m - 1, d);
 }
 
+/**
+ * A date as a whole number of days, for plotting. Counted on the calendar, not
+ * from midnight to midnight: local midnights are 23 or 25 hours apart twice a
+ * year, and only on the side that observes it, so a point plotted from the
+ * clock sat elsewhere in the browser than on the build machine.
+ */
+export function dayNumber(key: string): number {
+  const [y, m, d] = key.split("-").map(Number);
+  return Date.UTC(y, m - 1, d) / 86_400_000;
+}
+
 export function addDays(key: string, delta: number): string {
   const d = parseDateKey(key);
   d.setDate(d.getDate() + delta);
@@ -204,9 +215,9 @@ export function proteinPace(
   if (need === 0) {
     label = "Protein goal met";
   } else if (mealsLeft === 1) {
-    label = `${round(need)}g left, one meal to go`;
+    label = `${round(need)}\u00a0g left, one meal to go`;
   } else {
-    label = `~${round(perMeal)}g per meal across ${mealsLeft} more`;
+    label = `~${round(perMeal)}\u00a0g a meal across ${mealsLeft} more`;
   }
   return { mealsLeft, perMeal, label };
 }
@@ -277,10 +288,12 @@ export function loggedDates(entries: LogEntry[]): string[] {
 }
 
 /**
- * Consecutive days ending today (or yesterday, so the streak survives until
- * you log) on which protein cleared the minimum.
+ * Consecutive days ending on `end` on which protein cleared the minimum. While
+ * `end` is `today` and not there yet, the streak runs to the day before: the
+ * day isn't over. It ended on the build day whatever day was selected until
+ * December 22, 2026, so a day 30 g short sat beside "22 days".
  */
-export function proteinStreak(entries: LogEntry[], goals: Goals): number {
+export function proteinStreak(entries: LogEntry[], goals: Goals, end: string, today: string): number {
   const byDate = new Map<string, number>();
   for (const e of entries) {
     byDate.set(
@@ -288,8 +301,7 @@ export function proteinStreak(entries: LogEntry[], goals: Goals): number {
       (byDate.get(e.date) ?? 0) + e.macros.protein * e.servings,
     );
   }
-  const today = toDateKey();
-  let cursor = (byDate.get(today) ?? 0) >= goals.proteinMin ? today : addDays(today, -1);
+  let cursor = end >= today && (byDate.get(end) ?? 0) < goals.proteinMin ? addDays(end, -1) : end;
   let streak = 0;
   // `has` gates the walk, not just the threshold: an unlogged day must end the
   // streak even when the threshold is 0, which every day clears vacuously.

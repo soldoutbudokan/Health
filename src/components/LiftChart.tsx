@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { round, parseDateKey } from "@/lib/nutrition";
+import { round, dayNumber } from "@/lib/nutrition";
 import { formatDay } from "@/lib/labels";
 import type { TrainingSource } from "@/lib/trainingTypes";
 
@@ -49,7 +49,6 @@ interface Props {
   height?: number;
 }
 
-const day = (key: string) => parseDateKey(key).getTime() / 86_400_000;
 
 export function LiftChart({
   title,
@@ -67,14 +66,14 @@ export function LiftChart({
   const [hover, setHover] = useState<number | null>(null);
   const clipId = useId();
 
-  const t0 = day(windowStart);
-  const t1 = day(windowEnd);
+  const t0 = dayNumber(windowStart);
+  const t1 = dayNumber(windowEnd);
   const W = 100;
 
   // A zero-width window would divide by zero; it can only happen with a
   // malformed goals file, and a flat chart is a better failure than a crash.
   const span = t1 - t0 || 1;
-  const x = (key: string) => ((day(key) - t0) / span) * W;
+  const x = (key: string) => ((dayNumber(key) - t0) / span) * W;
 
   // The projection participates in the scale so its low January end stays in
   // frame — cropping it would hide exactly the distance it exists to show.

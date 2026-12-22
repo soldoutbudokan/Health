@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { addDays, round, toDateKey } from "@/lib/nutrition";
+import { addDays, dayNumber, round, toDateKey } from "@/lib/nutrition";
 import { formatDay } from "@/lib/labels";
 import {
   readBreaks,
@@ -10,23 +10,21 @@ import {
 } from "@/lib/trainingFile";
 import {
   bodyweightSeries,
-  comparePlan,
   gymSessionsIn,
   trainingDaysIn,
   dailyDaysIn,
   goalProgress,
   latestSession,
   liftSeries,
-  planFor,
   projectionSeries,
   rmSeries,
-  sessionSets,
   weekStrip,
   weeksSinceDeload,
 } from "@/lib/training";
+import { trainingByDay } from "@/lib/dayTraining";
+import { readLastStretch } from "@/lib/lastStretchFile";
 import { GOAL_COLOURS, type TrainingGoal } from "@/lib/trainingTypes";
 import { SessionCard } from "@/components/SessionCard";
-import { PlanCheck } from "@/components/PlanCheck";
 import { GoalPace } from "@/components/GoalPace";
 import { LiftChart } from "@/components/LiftChart";
 import { RmChart } from "@/components/RmChart";
@@ -59,9 +57,7 @@ export default function TrainingPage() {
   const today = toDateKey(new Date());
 
   const latest = latestSession(sessions);
-  const latestSets = latest ? sessionSets(sets, latest.date, latest.type) : [];
-  const plan = planFor(latest);
-  const planLines = plan ? comparePlan(plan, latestSets) : [];
+  const last = latest && trainingByDay([latest], sets, readLastStretch())[latest.date][0];
 
   const progress = goalProgress(goals, sets, today);
   const week = weekStrip(sessions, breaks, today);
@@ -101,14 +97,17 @@ export default function TrainingPage() {
       </div>
 
       {/* Week strip — orienting, so it sits above the detail. */}
-      <WeekStrip
-        week={week}
-        gymThisWeek={gymThisWeek}
-        daysThisWeek={daysThisWeek}
-        dailyThisWeek={dailyThisWeek}
-        sinceDeload={sinceDeload}
-        today={today}
-      />
+      <div className="card p-4">
+        <WeekStrip
+          week={week}
+          gymThisWeek={gymThisWeek}
+          daysThisWeek={daysThisWeek}
+          dailyThisWeek={dailyThisWeek}
+          sinceDeload={sinceDeload}
+          end={today}
+          today={today}
+        />
+      </div>
 
       {latest ? (
         <div>
@@ -117,10 +116,7 @@ export default function TrainingPage() {
           <h2 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
             Last logged session · {formatDay(latest.date, today)}
           </h2>
-          <div className="grid gap-5 lg:grid-cols-2">
-            <SessionCard session={latest} sets={latestSets} today={today} />
-            {plan && <PlanCheck plan={plan} lines={planLines} />}
-          </div>
+          <SessionCard session={last!} facts={last!.facts} />
         </div>
       ) : (
         <p className="card p-8 text-center text-sm text-muted">
@@ -199,12 +195,7 @@ export default function TrainingPage() {
           </header>
           <ul className="divide-y divide-[color:var(--border)]">
             {breaks.map((b) => {
-              const days =
-                Math.round(
-                  (new Date(`${b.end}T12:00:00`).getTime() -
-                    new Date(`${b.start}T12:00:00`).getTime()) /
-                    86_400_000,
-                ) + 1;
+              const days = dayNumber(b.end) - dayNumber(b.start) + 1;
               return (
                 <li key={`${b.start}-${b.kind}`} className="px-4 py-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">

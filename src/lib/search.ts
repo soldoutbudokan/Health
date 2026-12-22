@@ -78,8 +78,9 @@ export function searchFoods(foods: Food[], query: string, limit = 40): Food[] {
   return scored.slice(0, limit).map((s) => s.food);
 }
 
+/** "Prime Protein Shake, 32 g protein", as the meals write it. */
 export function foodLabel(f: Food): string {
-  return f.variant ? `${f.name} — ${f.variant}` : f.name;
+  return f.variant ? `${f.name}, ${f.variant}` : f.name;
 }
 
 /**

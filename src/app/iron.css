@@ -1,0 +1,2410 @@
+/*
+ * The board and the floor: the layout the Iron pages share since December 22,
+ * 2026. The nav bar runs down into a dark board that carries the headline, on
+ * Today the selected day and on Last Stretch the four goals, and everything
+ * that stands behind it sits on the floor in chalk panels. Next Block has the
+ * same shape in its own colours (arena.css).
+ *
+ * `.board` takes the dark theme's tokens whatever the theme is, so a ring or a
+ * chip on it uses the step validated for a dark ground. Labels are sentence
+ * case and nothing is set under 12px. Imported by globals.css, because the
+ * snapshot inlines only the front page's stylesheet.
+ */
+main:has(> .iron) {
+  max-width: none;
+  padding: 0;
+}
+.iron {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.iron-in {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+.board {
+  background: var(--board);
+  color: var(--text-primary);
+  padding-block: 0.75rem 1.75rem;
+}
+/* The board and the bar above it are one surface in either theme. */
+:root {
+  --board: #1c1c1a;
+  --protein-text: #1c62b8;
+  /* Carbs on the board, where the orange means calories. */
+  --macro-carbs: #b9b7ad;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --board: #0f0f0e;
+    --protein-text: #6fadf5;
+  }
+}
+:root[data-theme="dark"] {
+  --board: #0f0f0e;
+  --protein-text: #6fadf5;
+}
+.floor {
+  padding-block: 1rem 4rem;
+}
+.iron :is(p, dd, li) {
+  text-wrap: pretty;
+}
+.iron h2 {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+@media (min-width: 640px) {
+  .iron-in {
+    padding-inline: 1.5rem;
+  }
+  .board {
+    padding-block: 1.25rem 2.5rem;
+  }
+  .floor {
+    padding-block: 1.5rem 5rem;
+  }
+}
+
+/* A figure and its unit, in the condensed face. */
+.fig {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+}
+.fig small,
+.unit {
+  margin-left: 0.2em;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* ---------------------------------------------------------- the day's bar */
+
+.daybar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.daybar-title {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  margin-right: auto;
+}
+.daybar h1 {
+  font-size: clamp(2.125rem, 9.6vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.daybar-title p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+.daybar-back {
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.2em;
+}
+.daybtn {
+  display: inline-flex;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 3px;
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.daybtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--surface-2) 82%, var(--text-primary));
+}
+.daybtn:disabled {
+  opacity: 0.35;
+}
+@media (min-width: 640px) {
+  .daybar-title {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.875rem;
+  }
+  .daybar h1 {
+    font-size: 3rem;
+  }
+  .daybar-title p {
+    font-size: 1.125rem;
+  }
+  .daybtn-jump {
+    padding-inline: 0.875rem;
+  }
+}
+
+/* ---------------------------------------- the day, food left and training right */
+
+.day {
+  margin-top: 1rem;
+}
+.dials {
+  display: flex;
+  justify-content: space-around;
+  gap: 1rem;
+}
+.dial {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+}
+.dial-ring {
+  position: relative;
+  width: min(42vw, 11.75rem);
+  aspect-ratio: 1;
+}
+.dial-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dial-arc {
+  transition: stroke-dasharray 0.3s ease-out;
+}
+.dial-tick {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  fill: var(--text-secondary);
+}
+.dial-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.dial-face .fig {
+  font-size: 2.875rem;
+}
+.dial-face .fig small {
+  margin-left: 0.1em;
+  font-size: 1.25rem;
+}
+.dial-face p {
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+.dial-left {
+  min-height: 2rem;
+  font-size: 1rem;
+  line-height: 2rem;
+  color: var(--text-secondary);
+}
+.dial-left b {
+  font-size: 1.625rem;
+  color: var(--text-primary);
+}
+.dial-met {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--success-text);
+}
+.day-split {
+  display: flex;
+  height: 0.75rem;
+  gap: 2px;
+  margin-top: 1.25rem;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--track);
+}
+.day-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 0.75rem;
+  margin-top: 1rem;
+}
+.day-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.day-facts dt i {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: none;
+  border-radius: 2px;
+}
+.day-facts dd {
+  margin-top: 0.125rem;
+}
+.day-facts .fig {
+  font-size: 1.5rem;
+}
+.day-facts dd > span:last-child:not(.fig) {
+  margin-left: 0.4375rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.day-micros {
+  margin-top: 1rem;
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-top: 1rem;
+}
+
+.tday {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.tday > * + * {
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-top: 1.125rem;
+}
+.tday h2 + * {
+  margin-top: 0.5rem;
+}
+.tday-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem 1.5rem;
+}
+.tday-facts dt {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.tday-facts .fig {
+  font-size: 1.75rem;
+}
+.tday-sub {
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.tday-note {
+  margin-top: 0.625rem;
+  color: var(--text-secondary);
+}
+.tday-done {
+  display: grid;
+  gap: 0.625rem;
+}
+.tday-done strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.tday-done span,
+.tday-none {
+  color: var(--text-secondary);
+}
+.tday-card {
+  padding: 1rem;
+}
+@media (min-width: 640px) {
+  .tday-card {
+    padding-inline: 1.25rem;
+  }
+}
+@media (min-width: 1024px) {
+  .day {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+    margin-top: 1.75rem;
+  }
+  .tday-side {
+    position: relative;
+  }
+  .tday-side::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -2rem;
+    width: 1px;
+    background: var(--border);
+  }
+  .dials {
+    margin-top: 1rem;
+  }
+  /* The rule above the training holds its place from day to day, and the strip
+     keeps to the foot of the board. */
+  .tday-morning {
+    min-height: 9.875rem;
+  }
+  .tday > .strip-week {
+    margin-top: auto;
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+/* ------------------------------------------------------------- the strip */
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+.strip li > span {
+  display: block;
+  margin-bottom: 0.25rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.strip li[data-end] > span {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.strip li > div {
+  display: grid;
+  height: 3rem;
+  place-items: center;
+  border-radius: 3px;
+  padding-inline: 0.125rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: pre-line;
+}
+/* The day the page is on, marked as the calendar marks it. */
+.strip li[data-end] > div {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+}
+.strip li > div[data-state="other"] {
+  background: var(--surface-2);
+}
+.strip li > div[data-state="break"] {
+  background: var(--track);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.strip li > div[data-state="none"] {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+.strip-head h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.strip-head span {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.strip-foot {
+  margin-top: 0.625rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+@media (min-width: 640px) {
+  .strip {
+    gap: 0.375rem;
+  }
+  .strip li > div {
+    height: 3.25rem;
+  }
+}
+
+/* ------------------------------------------------- the floor's two columns */
+
+.halves {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.halves > div {
+  display: contents;
+}
+@media (min-width: 1024px) {
+  .halves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .halves > div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .halves > div > * {
+    order: 0;
+  }
+}
+
+.card.tiles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  background: var(--grid);
+}
+/* The card's worn edge, which the cells would cover. */
+.tiles::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-card);
+  pointer-events: none;
+}
+.tile {
+  background: var(--surface-1);
+  padding: 0.875rem 1rem 1rem;
+}
+.tile dt {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.tile .fig {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 2.125rem;
+}
+.tile-hint {
+  display: block;
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+@media (min-width: 640px) {
+  .tile {
+    padding-inline: 1.25rem;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .card.tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* -------------------------------------------------------------- the lists */
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+.panel-head > span {
+  text-wrap: pretty;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* What would close the day's gap, each with the share it covers. */
+.gap {
+  padding: 1rem;
+}
+.gap-need {
+  margin-block: 0.25rem 0.75rem;
+  color: var(--text-secondary);
+}
+.gap-need b {
+  color: var(--text-primary);
+}
+.gap li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem;
+  align-items: center;
+  gap: 1rem;
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-block: 0.625rem;
+}
+.gap li p {
+  font-weight: 500;
+  line-height: 1.35;
+}
+.gap li p + p,
+.gap-foot,
+.gap li small {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.gap li > div:last-child {
+  text-align: right;
+  line-height: 1.3;
+}
+.gap li > div > i {
+  display: block;
+  height: 0.375rem;
+  margin-top: 0.125rem;
+  border-radius: 1px;
+  background: var(--track);
+}
+.gap li > div > i > i {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--series-protein);
+}
+.gap li > div[data-over] :is(b, i > i) {
+  opacity: 0.55;
+}
+.gap-foot {
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-top: 0.75rem;
+}
+
+/* Every number in the meals sits in one of two columns, from the head to the
+   day's total. The caret has the right padding to itself. */
+.meals-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.75rem 3.25rem;
+  column-gap: 0.375rem;
+  align-items: baseline;
+  padding: 0.6875rem 1.75rem 0.6875rem 1rem;
+}
+.meals-line > :nth-child(2),
+.meals-line > :nth-child(3) {
+  text-align: right;
+}
+.meals-head {
+  padding-block: 1rem 0.625rem;
+}
+.meals-head > span {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+.meal-head {
+  background: var(--surface-2);
+  padding-block: 0.4375rem;
+}
+.meal-head h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.meal-head span,
+.meals-day {
+  font-weight: 700;
+}
+.meals li + li {
+  border-top: 1px solid;
+  border-color: var(--border);
+}
+.meals li p {
+  line-height: 1.35;
+}
+.meal-name {
+  font-weight: 500;
+}
+.meal-sub {
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.meal-caret {
+  position: absolute;
+  top: 0.9375rem;
+  right: 0.5rem;
+  color: var(--text-muted);
+}
+.meals summary:hover {
+  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+}
+.meal-more {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0 1.75rem 0.8125rem 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.meals .meal-more p {
+  line-height: 1.45;
+}
+.meals-day {
+  border-top: 2px solid;
+  border-color: var(--border-strong);
+  padding-block: 0.75rem 0.875rem;
+}
+.prot {
+  color: var(--protein-text);
+}
+.src {
+  display: inline-block;
+  border-radius: 2px;
+  background: var(--surface-2);
+  padding: 0 0.3125rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+@media (min-width: 640px) {
+  .gap {
+    padding-inline: 1.25rem;
+  }
+  .meals-line {
+    grid-template-columns: minmax(0, 1fr) 3.5rem 4.25rem;
+    column-gap: 0.5rem;
+    padding-inline: 1.25rem 2.25rem;
+  }
+  .meal-caret {
+    right: 0.875rem;
+  }
+  .meal-more {
+    padding-inline: 1.25rem 4rem;
+  }
+}
+
+/* A session against its plan. */
+.sheet {
+  overflow: hidden;
+}
+.sheet > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.125rem 0.75rem;
+  padding: 1rem 1rem 0.625rem;
+}
+.sheet > header p {
+  color: var(--text-secondary);
+}
+.sheet > header p[data-good] {
+  font-weight: 500;
+  color: var(--success-text);
+}
+.sheet > header p svg {
+  display: inline;
+  vertical-align: -0.0625rem;
+}
+.sheet > header .sheet-facts {
+  width: 100%;
+  font-size: 0.875rem;
+}
+.sheet > .lifts {
+  padding: 0 1rem;
+}
+.sheet > footer {
+  display: grid;
+  gap: 0.25rem;
+  background: var(--surface-2);
+  padding: 0.75rem 1rem;
+  color: var(--text-secondary);
+}
+.flag {
+  margin-left: 0.5rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--status-critical) 14%, transparent);
+  padding: 0.0625rem 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.flag:first-child {
+  margin-left: 0;
+}
+@media (min-width: 640px) {
+  .sheet > :is(header, footer, .lifts) {
+    padding-inline: 1.25rem;
+  }
+}
+
+/* The lifts, planned and done. On a phone the plan sits under the lift's name
+   and the log's note under that. */
+.lifts {
+  container-type: inline-size;
+}
+.lifts :is(table, tbody) {
+  display: block;
+  width: 100%;
+}
+.lifts thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lifts tbody tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-block: 0.5625rem;
+}
+.lifts th {
+  text-align: left;
+  font-weight: 500;
+}
+.lifts tbody th {
+  display: contents;
+}
+.lifts th > span,
+.lifts-plan {
+  grid-column: 1;
+}
+.lifts th > small {
+  display: block;
+  grid-column: 1 / -1;
+  grid-row: 3;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.lifts-plan {
+  grid-row: 2;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.lifts-plan::before {
+  content: "Planned ";
+}
+.lifts-done {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  max-width: 11.5rem;
+  text-align: right;
+}
+/* Nothing under the sets, so the plan has the whole line. */
+.lifts tr:has(.lifts-done > :only-child) .lifts-plan {
+  grid-column: 1 / -1;
+}
+.lifts-done:has(> :only-child) {
+  grid-row: 1;
+}
+.lifts-done b {
+  display: block;
+  font-weight: 700;
+}
+.lifts-done > span {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.lifts-done > span:first-child {
+  font-size: inherit;
+  line-height: inherit;
+}
+.lifts-done i {
+  margin-right: 0.25rem;
+  font-style: normal;
+  font-weight: 700;
+}
+.lifts-done :is([data-way="short"], [data-way="missed"]) i {
+  color: var(--status-critical);
+}
+.lifts-done [data-way="over"] i {
+  color: var(--protein-text);
+}
+@container (min-width: 28rem) {
+  .lifts table {
+    display: table;
+    border-collapse: collapse;
+  }
+  .lifts tbody {
+    display: table-row-group;
+  }
+  .lifts thead {
+    position: static;
+    display: table-header-group;
+    clip-path: none;
+  }
+  .lifts :is(thead, tbody) tr {
+    display: table-row;
+  }
+  .lifts tbody th {
+    display: table-cell;
+  }
+  .lifts th > span {
+    display: block;
+  }
+  .lifts thead th {
+    padding-bottom: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  .lifts :is(th, td) {
+    padding-right: 1rem;
+    vertical-align: top;
+  }
+  .lifts tbody :is(th, td) {
+    padding-block: 0.5625rem;
+  }
+  .lifts :is(th, td):last-child {
+    padding-right: 0;
+    text-align: right;
+  }
+  .lifts [data-planned] :is(th, td):nth-child(2):not(:last-child) {
+    width: 37%;
+  }
+  .lifts :is(th, td):last-child {
+    width: 31%;
+  }
+  .lifts-plan {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .lifts-plan::before {
+    content: none;
+  }
+}
+
+.empty {
+  padding: 1rem;
+  color: var(--text-secondary);
+}
+.iron-foot {
+  margin-top: 2.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+@media (min-width: 640px) {
+  .empty {
+    padding-inline: 1.25rem;
+  }
+}
+
+/* ----------------------------------------------------------- the calendar */
+
+.cal {
+  position: relative;
+  padding: 1rem;
+  scroll-margin-top: calc(var(--nav-h) + 0.75rem);
+}
+.cal-read {
+  min-height: 2.875rem;
+  margin-block: 0.25rem 0.75rem;
+  color: var(--text-secondary);
+}
+.cal-read b {
+  margin-right: 0.25rem;
+  color: var(--text-primary);
+}
+.cal-read p:last-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.cal-read a {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.2em;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: 1.625rem repeat(7, minmax(0, 1fr)) 4.375rem;
+  gap: 0.25rem;
+}
+.cal-heads {
+  margin-bottom: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--text-muted);
+}
+.cal-month {
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.cal-cell {
+  position: relative;
+  display: grid;
+  height: 2rem;
+  place-items: center;
+  border-radius: 2px;
+  padding-bottom: 0.3125rem;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+}
+/* Calories, then protein: solid where the target was met. */
+.cal-cell > span {
+  position: absolute;
+  right: 22%;
+  bottom: 0.25rem;
+  left: 22%;
+  display: flex;
+  gap: 2px;
+}
+.cal-cell > span > i {
+  height: 3px;
+  flex: 1;
+  background: currentColor;
+  opacity: 0.28;
+}
+.cal-cell > span > i[data-met] {
+  opacity: 1;
+}
+.cal-cell[data-state="both"] {
+  --fill: var(--status-good);
+}
+.cal-cell[data-state="protein"] {
+  --fill: var(--status-warning);
+}
+.cal-cell[data-state="calories"] {
+  --fill: var(--status-serious);
+}
+.cal-cell[data-state="neither"] {
+  --fill: var(--status-critical);
+}
+.cal-cell:is([data-state="both"], [data-state="protein"], [data-state="calories"], [data-state="neither"]) {
+  background: var(--fill);
+  color: #0b0b0b;
+}
+/* The one fill dark enough that white reads better on it. */
+.cal-cell[data-state="neither"] {
+  color: #fff;
+}
+/* A paler fill takes the theme's ink, since what it's mixed with flips. */
+.cal-cell[data-away][data-state] {
+  background: color-mix(in srgb, var(--fill, transparent) 42%, var(--surface-1));
+  color: var(--text-primary);
+}
+.cal-cell[data-state="open"] {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.cal-cell[data-state="blank"] {
+  border: 1px dashed;
+  border-color: var(--border-strong);
+  padding-bottom: 0;
+  color: var(--text-muted);
+}
+.cal-cell[data-state="out"] {
+  padding-bottom: 0;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+button.cal-cell:hover {
+  outline: 2px solid color-mix(in srgb, var(--text-primary) 45%, transparent);
+  outline-offset: 0;
+}
+.cal-cell[aria-pressed="true"] {
+  box-shadow:
+    inset 0 0 0 2px var(--text-primary),
+    inset 0 0 0 3px var(--surface-1);
+}
+/* The line between two months, stepping down through the gaps. */
+.cal-cell[data-top]::before,
+.cal-cell[data-left]::after {
+  content: "";
+  position: absolute;
+  background: var(--text-muted);
+}
+.cal-cell[data-top]::before {
+  top: calc(-0.125rem - 0.5px);
+  right: -0.125rem;
+  left: calc(-0.125rem - 0.5px);
+  height: 1px;
+}
+.cal-cell[data-left]::after {
+  top: calc(-0.125rem - 0.5px);
+  bottom: calc(-0.125rem - 0.5px);
+  left: calc(-0.125rem - 0.5px);
+  width: 1px;
+}
+.cal-week {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.625rem;
+  gap: 0.375rem;
+  padding-left: 0.25rem;
+  text-align: right;
+}
+.cal-week > span {
+  border-bottom: 3px solid;
+  border-color: var(--track);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: calc(2rem - 3px);
+}
+.cal-heads .cal-week > span {
+  border: 0;
+  font: inherit;
+}
+.cal-week > span[data-met="yes"] {
+  border-color: var(--status-good);
+}
+.cal-week > span[data-met="no"] {
+  border-color: var(--status-critical);
+}
+.cal-week[data-open] {
+  color: var(--text-muted);
+}
+.cal-week[data-away] > span[data-met="yes"] {
+  border-color: color-mix(in srgb, var(--status-good) 42%, var(--surface-1));
+}
+.cal-week[data-away] > span[data-met="no"] {
+  border-color: color-mix(in srgb, var(--status-critical) 42%, var(--surface-1));
+}
+.cal-older {
+  margin-bottom: 0.625rem;
+}
+.cal-older > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-block: 1px solid;
+  border-color: var(--border);
+  padding-block: 0.5rem;
+  font-weight: 500;
+}
+.cal-older > summary > span {
+  margin-right: auto;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+.cal-older[open] > summary {
+  margin-bottom: 0.625rem;
+}
+.cal-older[open] {
+  border-bottom: 1px solid;
+  border-color: var(--border);
+  padding-bottom: 0.625rem;
+}
+.cal-key {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.cal-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cal-key .cal-cell {
+  width: 1.625rem;
+  height: 1.125rem;
+  flex: none;
+}
+.cal-key .cal-cell > span {
+  bottom: 0.4375rem;
+}
+.cal-foot {
+  margin-top: 0.875rem;
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.cal-card {
+  z-index: 20;
+  padding: 0.75rem;
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+.cal-card > p {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+}
+.cal-card > p > b {
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+}
+.cal-card > p:has(> i) {
+  justify-content: flex-start;
+  align-items: center;
+}
+.cal-card > p > i {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: none;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.cal-card dl {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 0.625rem 0.25rem;
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-top: 0.5rem;
+}
+.cal-card dt {
+  color: var(--text-muted);
+}
+.cal-meter {
+  margin-block: 0.5rem;
+}
+.cal-meter p {
+  display: flex;
+  justify-content: space-between;
+}
+.cal-meter p span:first-child {
+  color: var(--text-muted);
+}
+.cal-meter div {
+  position: relative;
+  height: 6px;
+  margin-top: 0.1875rem;
+  border-radius: 1px;
+  background: var(--surface-2);
+}
+.cal-meter div > i {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: 1px;
+}
+.cal-meter div > u {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 10px;
+  margin-left: -1px;
+  background: var(--text-primary);
+}
+@media (min-width: 640px) {
+  .cal {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+  .cal-grid {
+    grid-template-columns: 2.25rem repeat(7, minmax(0, 1fr)) 6.25rem;
+  }
+  .cal-week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-left: 0.5rem;
+  }
+  .cal-cell > span {
+    right: 30%;
+    left: 30%;
+  }
+  .cal-key {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------- the charts */
+
+.fc,
+.bw {
+  --gutter: 2.375rem;
+  padding: 1rem;
+}
+:is(.fc, .bw) > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+:is(.fc, .bw) > header p {
+  color: var(--text-secondary);
+}
+.fc > header p,
+.bw > header b {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.fc > header p span {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.fc-plots {
+  position: relative;
+  margin-top: 0.375rem;
+}
+.fc-line {
+  stroke: var(--text-primary);
+  stroke-width: 2;
+  opacity: 0.45;
+}
+.fc-line[data-live] {
+  opacity: 1;
+}
+.fc-scrub {
+  position: absolute;
+  inset: 0 var(--gutter) 0 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.fc-parts,
+.fc-dates {
+  position: relative;
+  display: flex;
+  height: 1.25rem;
+  justify-content: space-between;
+  margin-right: var(--gutter);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--text-muted);
+}
+.fc-parts > :nth-child(2),
+.fc-dates > :nth-child(2):not(:last-child) {
+  position: absolute;
+}
+.fc-dates {
+  margin-top: 0.125rem;
+}
+.fc-row > p {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding-block: 0.5rem 0.25rem;
+}
+.fc-row > p span {
+  font-weight: 500;
+}
+.fc-row > p b {
+  font-weight: 700;
+}
+.fc-plot {
+  position: relative;
+  margin-right: var(--gutter);
+}
+.fc-plot svg {
+  display: block;
+  overflow: visible;
+}
+.fc-goal line {
+  stroke: var(--text-primary);
+  stroke-width: 1.5;
+}
+.fc-target,
+.fc-plateau {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.fc-target {
+  left: 100%;
+  padding-left: 0.375rem;
+  transform: translateY(-50%);
+}
+.fc-plateau {
+  padding: 0 0 0.1875rem 0.125rem;
+  text-shadow:
+    0 0 3px var(--surface-1),
+    0 0 3px var(--surface-1),
+    0 0 2px var(--surface-1);
+  transform: translateY(-100%);
+}
+.fc .legend {
+  margin-top: 0.75rem;
+}
+.legend .fc-key-line {
+  height: 2px;
+  border-radius: 0;
+  background: var(--text-primary);
+}
+.legend .fc-key-away {
+  background: var(--away);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.legend .fc-key-floor {
+  border-radius: 0;
+  border-top: 2px solid;
+  border-color: var(--series-fat);
+  background: color-mix(in srgb, var(--series-fat) 38%, transparent);
+}
+
+.bw-plot {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  margin-top: 0.75rem;
+}
+.bw-plot > div {
+  position: relative;
+}
+.bw-plot > div:first-child > span {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  line-height: 1;
+  color: var(--text-muted);
+  transform: translateY(-50%);
+}
+.bw-plot svg {
+  display: block;
+}
+.bw-plot i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.6;
+}
+.bw-plot i[data-here] {
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  background: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--surface-1);
+  opacity: 1;
+}
+.bw-plot .fc-scrub {
+  inset: 0;
+}
+.bw-dates {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+  padding-left: 2rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+@media (min-width: 640px) {
+  .fc,
+  .bw {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+}
+
+/* The unlinked pages' charts. */
+.chart {
+  min-width: 0;
+  padding: 0.875rem 1rem 1rem;
+}
+.chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.chart-head h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.chart-head span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.chart-head span[data-live] {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.chart-note {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.125rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+.legend i {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+  border-radius: 2px;
+}
+
+/* A goal: its name and latest reading, the target under it, and a plot once
+   there are two readings to join. */
+.goal-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  padding-block: 0.625rem;
+}
+.goal-row + .goal-row {
+  border-top: 1px solid;
+  border-color: var(--border);
+}
+.goal-row > span {
+  font-weight: 500;
+}
+.goal-row > b {
+  text-align: right;
+  font-weight: 700;
+}
+.goal-row > b[data-none] {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.goal-row > small {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.goal-plot {
+  position: relative;
+  grid-column: 1 / -1;
+  margin-top: 0.625rem;
+}
+.goal-plot svg {
+  display: block;
+}
+.goal-plot > i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 50%;
+}
+.goal-plot > i[data-here] {
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  box-shadow: 0 0 0 2px var(--surface-1);
+}
+.goal-plot .fc-scrub {
+  inset: 0;
+}
+.goals {
+  padding: 1rem;
+}
+.goals > ul {
+  margin-block: 0.25rem -0.625rem;
+}
+.goal-dates {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+@media (min-width: 640px) {
+  .goals {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+}
+
+/* ----------------------------------------------------------- Last Stretch */
+
+.board h1 {
+  font-size: clamp(2.125rem, 9.6vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.board-lede {
+  max-width: 44rem;
+  margin-top: 0.625rem;
+  font-size: 1.0625rem;
+  color: var(--text-secondary);
+}
+.board-lede a {
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.2em;
+}
+/* The parts of the lifts in one row share its lines, so their plots stay level. */
+.climbs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.25rem;
+  margin-block: 1.5rem -1.75rem;
+}
+.climb {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  padding-bottom: 1.75rem;
+}
+.climb h2 {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+.climb .fig {
+  margin-top: 0.25rem;
+  font-size: 3rem;
+}
+.climb-state {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  color: var(--text-secondary);
+}
+.climb-state[data-hit] {
+  font-weight: 500;
+  color: var(--success-text);
+}
+.climb-state svg {
+  display: inline;
+  margin-right: 0.0625rem;
+  vertical-align: -0.0625rem;
+}
+.climb-plot {
+  position: relative;
+  margin-top: 0.5rem;
+}
+.climb-plot > i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 50%;
+  background: var(--text-primary);
+}
+.climb-plot > i[data-hit] {
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  background: var(--status-good);
+}
+.climb-plot > i[data-here] {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+/* A thumb gets a little above and below the line. */
+.climb-plot .fc-scrub {
+  inset: -0.25rem 0;
+}
+@media (min-width: 1024px) {
+  .climbs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 2.5rem;
+    margin-top: 2rem;
+  }
+  .climb .fig {
+    font-size: 3.5rem;
+  }
+}
+@media (max-width: 349.98px) {
+  .climb .fig small {
+    display: block;
+    margin: 0.25rem 0 0;
+  }
+}
+
+/* A piece of the board, for a day opened inside a panel. */
+.slab {
+  border-radius: 3px;
+  background: var(--board);
+  color: var(--text-primary);
+}
+
+.ls-cal {
+  overflow-anchor: none;
+  padding: 1rem 0.75rem 0.25rem;
+}
+.ls-cal > .panel-head,
+.ls-legend {
+  padding-inline: 0.25rem;
+}
+.ls-legend {
+  margin-block: 0.625rem 0.875rem;
+}
+
+/* A day as a mark, in the folded rows and the key. */
+.ls-cal {
+  --mark-w: clamp(0.1875rem, calc((100vw - 12.5rem) / 40), 0.5rem);
+  --mark-h: 0.875rem;
+}
+.ls-mark {
+  position: relative;
+  width: var(--mark-w);
+  height: var(--mark-h);
+  border-radius: 1px;
+}
+.legend .ls-mark {
+  width: var(--mark-w);
+  height: var(--mark-h);
+  border-radius: 1px;
+}
+.ls-legend li > span {
+  display: flex;
+  gap: 2px;
+}
+.ls-mark[data-look="to-lift"] {
+  background: color-mix(in srgb, var(--series-protein) 34%, var(--surface-1));
+}
+.ls-mark[data-look="to-ride"] {
+  background: color-mix(in srgb, var(--ride) 34%, var(--surface-1));
+}
+.ls-mark[data-look="to-do"] {
+  background: var(--track);
+}
+.ls-mark[data-look="lifted"] {
+  background: var(--status-good);
+}
+.ls-mark[data-look="rode"] {
+  background: var(--ride);
+}
+.ls-mark[data-look="other"] {
+  background: var(--mark-other);
+}
+.ls-mark:is([data-look="missed"], [data-look="skipped"]) {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.ls-mark[data-look="rest"] {
+  background: radial-gradient(circle, var(--text-muted) 1px, transparent 1.5px);
+}
+/* The day a goal closed, flagged over its mark. */
+.ls-mark svg {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--text-primary);
+}
+
+.ls-phase {
+  border-top: 1px solid;
+  border-color: var(--border-strong);
+}
+.ls-phase > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem 0.5rem;
+  padding: 0.625rem 0.25rem 0.875rem;
+}
+.ls-phase-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.625rem;
+}
+.ls-phase-name strong {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.ls-phase-name span,
+.ls-phase-count {
+  font-size: 0.875rem;
+  line-height: 1;
+  color: var(--text-secondary);
+}
+.ls-phase > summary > .fold-caret {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+.ls-marks {
+  display: flex;
+  grid-column: 1;
+  grid-row: 2;
+  gap: 0.4375rem;
+}
+.ls-marks > span {
+  display: flex;
+  gap: 2px;
+}
+.ls-phase-count {
+  grid-column: 2;
+  grid-row: 2;
+}
+.ls-phase[open] {
+  padding-bottom: 0.875rem;
+}
+.ls-phase[open] > summary {
+  padding-bottom: 0.625rem;
+}
+.ls-phase[open] .ls-marks {
+  display: none;
+}
+.ls-phase[open] .ls-phase-count {
+  display: none;
+}
+.ls-phase-note {
+  max-width: 46rem;
+  padding: 0 0.25rem 0.625rem;
+  color: var(--text-secondary);
+}
+.ls-phase-key {
+  max-width: none;
+  font-size: 0.875rem;
+}
+
+.ls-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.1875rem;
+  margin-top: 0.1875rem;
+}
+.ls-weekdays {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.ls-weekdays span {
+  padding-left: 0.25rem;
+}
+.ls-tile {
+  display: flex;
+  min-height: 5.25rem;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 3px;
+  padding: 0.1875rem 0.1875rem 0.3125rem 0.25rem;
+  text-align: left;
+  font-family: var(--font-display);
+}
+.ls-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.ls-tile-mark {
+  display: grid;
+  min-width: 0.625rem;
+  place-items: center;
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+.ls-tile-words {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+.ls-tile-words > span {
+  display: block;
+}
+.ls-tile-words > .ls-wide {
+  white-space: nowrap;
+}
+.ls-tile-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+@media (min-width: 640px) {
+  .ls-tile-words > .ls-narrow {
+    display: none;
+  }
+}
+@media (max-width: 639.98px) {
+  .ls-tile-words > .ls-wide,
+  /* The month only on the 1st, which leaves a Monday room for its tick. */
+  .ls-tile-date > span:not([data-first]) {
+    display: none;
+  }
+}
+
+/* A tint is planned, a deeper one with a tick is done, and only a goal is solid. */
+.ls-tile[data-look="to-lift"] {
+  background: color-mix(in srgb, var(--series-protein) 24%, var(--surface-1));
+}
+.ls-tile[data-look="to-ride"] {
+  background: color-mix(in srgb, var(--ride) 17%, var(--surface-1));
+}
+.ls-tile[data-look="to-do"] {
+  background: var(--surface-2);
+}
+.ls-tile[data-look="lifted"] {
+  background: color-mix(in srgb, var(--status-good) 32%, var(--surface-1));
+}
+.ls-tile[data-look="rode"] {
+  background: color-mix(in srgb, var(--ride) 32%, var(--surface-1));
+}
+.ls-tile[data-look="other"] {
+  background: color-mix(in srgb, var(--mark-other) 45%, var(--surface-1));
+}
+.ls-tile:is([data-look="missed"], [data-look="skipped"]) {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--text-muted);
+}
+.ls-tile[data-look="missed"] .ls-tile-mark {
+  color: var(--status-critical);
+}
+.ls-tile[data-look="rest"] {
+  color: var(--text-muted);
+}
+.ls-tile[data-goal] {
+  background: var(--status-good);
+  color: #0b0b0b;
+}
+.ls-tile:hover {
+  outline: 2px solid color-mix(in srgb, var(--text-primary) 45%, transparent);
+  outline-offset: 1px;
+}
+.ls-tile[data-today] .ls-tile-date {
+  border-radius: 2px;
+  background: var(--text-primary);
+  padding-inline: 0.1875rem;
+  font-weight: 700;
+  color: var(--surface-1);
+}
+.ls-tile[aria-expanded="true"] {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 1px;
+}
+
+/* The opened day, under its week. */
+.ls-under {
+  position: relative;
+  margin-block: 0.75rem 0.875rem;
+}
+.ls-under::before {
+  content: "";
+  position: absolute;
+  top: -0.375rem;
+  left: calc((var(--col) + 0.5) * 100% / 7);
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-left: -0.4375rem;
+  background: var(--board);
+  transform: rotate(45deg);
+}
+.ls-day > header {
+  padding: 0.875rem 1rem 1rem;
+}
+.ls-day-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.ls-day-meta > span:first-child {
+  margin-right: auto;
+}
+.ls-day-meta > span + span {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 500;
+}
+.ls-day-meta > [data-status="done"] {
+  color: var(--success-text);
+}
+.ls-day-meta > [data-status="missed"] > span {
+  color: var(--status-critical);
+}
+.ls-close {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  margin: -0.75rem -0.875rem -0.75rem -0.25rem;
+  border-radius: 3px;
+  color: var(--text-primary);
+}
+.ls-close:hover {
+  background: var(--surface-2);
+}
+.ls-day h3 {
+  margin-top: 0.25rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.ls-day-name {
+  margin-top: 0.125rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.ls-day-goal {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin-top: 0.5rem;
+}
+.ls-day-note {
+  max-width: 46rem;
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+}
+.ls-day-body {
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding: 1rem;
+}
+.ls-day-body > * + * {
+  margin-top: 1.5rem;
+}
+.ls-day h4 {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.ls-logged > section + section {
+  margin-top: 1.75rem;
+}
+.ls-logged header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.125rem 0.75rem;
+  padding-bottom: 0.625rem;
+  color: var(--text-secondary);
+}
+.ls-logged header h4 {
+  color: var(--text-primary);
+}
+.ls-logged header p[data-good] {
+  font-weight: 500;
+  color: var(--success-text);
+}
+.ls-logged header .ls-facts:not(:nth-child(2)) {
+  width: 100%;
+  font-size: 0.875rem;
+}
+.ls-words {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  color: var(--text-secondary);
+}
+.ls-words h4 {
+  color: var(--text-primary);
+}
+.ls-words p {
+  margin-top: 0.25rem;
+}
+.ls-plan > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding: 0.75rem 1rem;
+}
+.ls-plan > .ls-day-body {
+  border-top: 0;
+  padding-top: 0;
+}
+.ls-lift {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 1rem;
+  border-bottom: 1px solid;
+  border-color: var(--border);
+  padding-block: 0.5rem;
+  break-inside: avoid;
+}
+:is(ol, ul) > .ls-lift:last-child {
+  border-bottom: 0;
+}
+.ls-lift strong {
+  font-weight: 500;
+}
+.ls-lift strong small {
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.ls-lift b {
+  max-width: 18rem;
+  text-align: right;
+  font-weight: 700;
+}
+.ls-lift > span {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.ls-ramp {
+  grid-column: 1 / -1;
+  margin-top: 0.5rem;
+  border-radius: 3px;
+  background: var(--surface-2);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+}
+.ls-ramp p {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.ls-ramp p:first-child {
+  display: flex;
+  justify-content: space-between;
+}
+.ls-ramp ul {
+  margin-block: 0.25rem 0.375rem;
+}
+.ls-ramp li {
+  display: grid;
+  grid-template-columns: 4.5rem auto minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.ls-ramp li span:first-child {
+  color: var(--text-secondary);
+}
+.ls-ramp li span:last-child {
+  text-align: right;
+}
+.ls-ramp li[data-top] {
+  font-weight: 700;
+}
+/* The trap bar's checklist, in the nav's iron and chalk. It lays out by its own
+   width: a slab's half is one column, the heavy day's card is wide. */
+.setup {
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--nav-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nav-ink) 45%, transparent);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--nav-ink);
+  break-inside: avoid;
+}
+.setup-in {
+  display: grid;
+  gap: 0.75rem 2rem;
+  padding: 0.875rem 1rem 1.125rem;
+}
+.setup-look > p:first-child,
+.setup-group {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.setup svg {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  margin: 0.75rem auto 0;
+}
+.setup-proof,
+.setup-cue,
+.setup-rep > p:not(:last-child) {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: var(--nav-on-bg);
+}
+.setup-proof {
+  margin-top: 0.25rem;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.02;
+}
+.setup-proof > span {
+  display: block;
+}
+.setup-groups {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem 1.75rem;
+}
+.setup-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.setup-group::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.35;
+}
+.setup li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+.setup-n {
+  width: 1.25rem;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.setup-cue {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.setup-cue + p {
+  margin-top: 0.25rem;
+}
+.setup [data-loud] .setup-n {
+  color: var(--nav-on-bg);
+}
+.setup [data-loud] .setup-cue {
+  font-size: 2.125rem;
+  line-height: 0.9;
+}
+.setup-push {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.375rem 0.5rem;
+  background: var(--nav-on-bg);
+  padding: 0.875rem 1rem;
+  font-weight: 500;
+  color: var(--nav-on-ink);
+}
+.setup-push .setup-cue {
+  font-size: 2.375rem;
+  line-height: 0.88;
+  color: inherit;
+}
+.setup-push p:last-child {
+  grid-column: 2;
+  margin: 0;
+}
+.setup-rep {
+  padding: 0.875rem 1rem;
+}
+.setup-rep > p:not(:last-child) {
+  margin-bottom: 0.375rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.setup-rep > p > span {
+  color: var(--nav-ink);
+}
+@container (min-width: 40rem) {
+  .setup-in {
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+  .setup-push {
+    grid-template-columns: 1.25rem auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+    padding: 1rem 1.5rem;
+  }
+  .setup-push .setup-cue {
+    white-space: nowrap;
+  }
+  .setup-push p:last-child {
+    grid-column: 3;
+    max-width: 30rem;
+  }
+  .setup-rep {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.25rem 2rem;
+    padding: 1rem 1.5rem 1.25rem;
+  }
+  .setup-rep > p:not(:last-child) {
+    margin: 0;
+  }
+  .setup-rep > p:last-child {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+@container (min-width: 58rem) {
+  .setup-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 640px) {
+  .ls-cal {
+    --mark-w: 0.625rem;
+    --mark-h: 1rem;
+    padding: 1.125rem 1.25rem 0.5rem;
+  }
+  .ls-cal > .panel-head,
+  .ls-legend,
+  .ls-phase > summary,
+  .ls-phase-note {
+    padding-inline: 0;
+  }
+  .ls-marks {
+    gap: 0.75rem;
+  }
+  .ls-marks > span {
+    gap: 3px;
+  }
+  .ls-week {
+    gap: 0.375rem;
+    margin-top: 0.375rem;
+  }
+  .ls-tile {
+    min-height: 5.75rem;
+    padding: 0.3125rem 0.4375rem 0.5rem 0.5rem;
+  }
+  .ls-tile-top,
+  .ls-tile-words {
+    font-size: 0.9375rem;
+  }
+  .ls-tile-name {
+    font-size: 1.125rem;
+  }
+  .ls-weekdays span {
+    padding-left: 0.5rem;
+  }
+  .ls-day > header {
+    padding: 1.125rem 1.5rem 1.25rem;
+  }
+  .ls-day-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+  .ls-plan > summary {
+    padding-inline: 1.5rem;
+  }
+}
+/* Five weeks of marks fit beside the name from here, all on one line. */
+@media (min-width: 900px) {
+  .ls-phase > summary {
+    grid-template-columns: 17.5rem minmax(0, 1fr) auto auto;
+    column-gap: 1.25rem;
+    padding-block: 0.875rem;
+  }
+  .ls-marks {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .ls-phase-count {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .ls-phase > summary > .fold-caret {
+    grid-column: 4;
+  }
+}
+@media (max-width: 899.98px) {
+  .ls-phase-count > span {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  /* The lifts need the room more than the sentences do. */
+  .ls-day-body {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+    align-items: start;
+    gap: 2.5rem;
+  }
+  .ls-day-body > * + * {
+    margin-top: 0;
+  }
+  .ls-day-body > .ls-words + .setup {
+    grid-column: 1 / -1;
+  }
+  /* The plan as it was written: beside the checklist, or in columns on its own. */
+  .ls-plan > .ls-day-body[data-halves] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ls-plan > .ls-day-body:not([data-halves]) {
+    display: block;
+  }
+  .ls-plan > .ls-day-body:not([data-halves]) > ol {
+    columns: 20rem;
+    column-gap: 2.5rem;
+  }
+}
+
+.notes > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+}
+.notes dl {
+  padding: 0 1rem 1.25rem;
+}
+.notes dl > div {
+  break-inside: avoid;
+  padding-bottom: 1rem;
+}
+.notes dt {
+  font-weight: 700;
+}
+.notes dd {
+  margin-top: 0.125rem;
+  color: var(--text-secondary);
+}
+.notes code {
+  font-size: 0.875em;
+}
+@media (min-width: 640px) {
+  .notes > summary {
+    padding-inline: 1.25rem;
+  }
+  .notes dl {
+    padding-inline: 1.25rem;
+  }
+}
+@media (min-width: 900px) {
+  .notes dl {
+    columns: 2;
+    column-gap: 2.5rem;
+  }
+}

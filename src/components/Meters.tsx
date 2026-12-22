@@ -1,178 +1,138 @@
 import { round, type MicroTotal } from "@/lib/nutrition";
+import { Check } from "@/components/Marks";
 
 /**
  * A single ratio against a limit is a meter, not a chart. Two of them lead the
  * dashboard: calories against a target, protein against a band.
  */
 
-interface RingProps {
-  /** 0–1+. Values over 1 keep filling a second, darker lap. */
-  value: number;
-  size?: number;
-  stroke?: number;
-  color: string;
-  /**
-   * Colour of the second lap once value passes 1. Defaults to critical, which
-   * is right for a budget — but protein over its band is success, not a fault,
-   * so that ring passes something benign instead.
-   */
-  overflowColor?: string;
-  /**
-   * Where a target *band* stops, as a fraction of the second lap. Only means
-   * anything on a ring whose circumference is the band's floor: the first lap
-   * is the target, and this tick marks how far past it the band runs, so the
-   * overflow arc reads as "still inside the band" or "past the top of it".
-   */
-  overflowBandEnd?: number;
-  children?: React.ReactNode;
-  label: string;
-}
+const SIZE = 200;
+const STROKE = 23;
+const R = (SIZE - STROKE) / 2;
+const LAP = 2 * Math.PI * R;
+const MID = SIZE / 2;
 
-function Ring({
-  value,
-  size = 148,
-  stroke = 18,
-  color,
-  overflowColor = "var(--status-critical)",
-  overflowBandEnd,
-  children,
-  label,
-}: RingProps) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(value, 1));
-  const overflow = Math.max(0, Math.min(value - 1, 1));
-
+/** A stretch of the ring, from and to as fractions of a lap, clockwise from the top. Square ends: a rounded one closed a ring that was 4% short. */
+function Arc({ from, to, color, grow = 0 }: { from: number; to: number; color: string; grow?: number }) {
+  if (to <= from) return null;
   return (
-    <div className="relative grid place-items-center" style={{ width: size, height: size }}>
-      <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        role="img"
-        aria-label={label}
-        className="-rotate-90"
-      >
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="var(--track)"
-          strokeWidth={stroke}
-        />
-
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={`${c * clamped} ${c}`}
-          className="transition-[stroke-dasharray] duration-500 ease-out"
-        />
-
-        {/* A second lap makes going over the target visible rather than capped. */}
-        {overflow > 0 && (
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            fill="none"
-            stroke={overflowColor}
-            strokeWidth={stroke / 2}
-            strokeLinecap="round"
-            strokeDasharray={`${c * overflow} ${c}`}
-          />
-        )}
-
-        {/* The top of the band, ticked across the second lap. Green stopping
-            short of it is "in the band"; green past it is "over", which is
-            still success — hence the neutral tick rather than a warning. */}
-        {overflowBandEnd !== undefined && overflow > 0 && (
-          <Tick
-            fraction={Math.min(overflowBandEnd, 1)}
-            size={size}
-            r={r}
-            stroke={stroke}
-          />
-        )}
-      </svg>
-      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
-    </div>
-  );
-}
-
-/** A radial mark on the ring at `fraction` of one lap. Drawn inside the parent
- *  svg, which is already rotated so that fraction 0 sits at twelve o'clock. */
-function Tick({
-  fraction,
-  size,
-  r,
-  stroke,
-}: {
-  fraction: number;
-  size: number;
-  r: number;
-  stroke: number;
-}) {
-  const a = 2 * Math.PI * fraction;
-  const inner = r - stroke / 2;
-  const outer = r + stroke / 2;
-  return (
-    <line
-      x1={size / 2 + inner * Math.cos(a)}
-      y1={size / 2 + inner * Math.sin(a)}
-      x2={size / 2 + outer * Math.cos(a)}
-      y2={size / 2 + outer * Math.sin(a)}
-      stroke="var(--baseline)"
-      strokeWidth={2}
-      strokeLinecap="round"
+    <circle
+      cx={MID}
+      cy={MID}
+      r={R}
+      fill="none"
+      stroke={color}
+      strokeWidth={STROKE + grow}
+      strokeDasharray={`${LAP * (to - from)} ${LAP}`}
+      strokeDashoffset={-LAP * from}
+      transform={`rotate(-90 ${MID} ${MID})`}
+      className="dial-arc"
     />
   );
 }
 
-export function CalorieRing({
-  consumed,
-  goal,
+/**
+ * Past the target the ring starts a second lap over the first, cut away from it
+ * by a sliver of the board. The overrun was a thin arc in red on orange until
+ * December 22, 2026, at 1.24:1.
+ */
+function Ring({
+  value,
+  color,
+  over,
+  bandEnd,
+  children,
+  label,
 }: {
-  consumed: number;
-  goal: number;
+  /** 0–1+, a fraction of the target. */
+  value: number;
+  color: string;
+  /** The second lap's colour. Protein past its floor is a success, calories past the goal are not. */
+  over: string;
+  /** Where the band stops on the second lap, and the figure printed beside it. */
+  bandEnd?: { at: number; label: string };
+  children?: React.ReactNode;
+  label: string;
 }) {
-  const remaining = goal - consumed;
-  const pct = goal > 0 ? consumed / goal : 0;
-  const over = remaining < 0;
+  const first = Math.max(0, Math.min(value, 1));
+  const second = Math.max(0, Math.min(value - 1, 1));
+  const cut = 0.011;
+  const angle = bandEnd ? 2 * Math.PI * bandEnd.at - Math.PI / 2 : 0;
+  const on = (r: number) => ({ x: MID + r * Math.cos(angle), y: MID + r * Math.sin(angle) });
 
   return (
-    <div className="flex min-w-0 flex-col items-center gap-2">
+    <div className="dial-ring">
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={label}>
+        <circle cx={MID} cy={MID} r={R} fill="none" stroke="var(--track)" strokeWidth={STROKE} />
+        <Arc from={0} to={first} color={color} />
+        {second > 0 && (
+          <>
+            <Arc from={0} to={Math.min(second + cut, 1)} color="var(--board)" grow={1} />
+            <Arc from={0} to={second} color={over} />
+            {second < 1 && (
+              <line
+                x1={MID}
+                x2={MID}
+                y1={MID - R - STROKE / 2 - 0.5}
+                y2={MID - R + STROKE / 2 + 0.5}
+                stroke="var(--board)"
+                strokeWidth="2.5"
+              />
+            )}
+          </>
+        )}
+        {bandEnd && second > 0 && (
+          <>
+            <line
+              x1={on(R - STROKE / 2).x}
+              y1={on(R - STROKE / 2).y}
+              x2={on(R + STROKE / 2 + 5).x}
+              y2={on(R + STROKE / 2 + 5).y}
+              stroke="var(--text-primary)"
+              strokeWidth="2"
+            />
+            <text x={on(R + STROKE / 2 + 8).x} y={on(R + STROKE / 2 + 8).y} className="dial-tick">
+              {bandEnd.label}
+            </text>
+          </>
+        )}
+      </svg>
+      <div className="dial-face">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Where the day stands: `open` is the build day, with room left in it. A day
+ * that is over can't have calories "left", and one with nothing logged is
+ * missing data, not a miss.
+ */
+export type DayState = "open" | "over" | "blank";
+
+const kcal = (n: number) => round(n).toLocaleString("en-US");
+
+export function CalorieRing({ consumed, goal, state }: { consumed: number; goal: number; state: DayState }) {
+  const remaining = goal - consumed;
+
+  return (
+    <div className="dial">
       <Ring
-        value={pct}
+        value={goal > 0 ? consumed / goal : 0}
         color="var(--series-carbs)"
+        over="var(--text-primary)"
         label={`Calories: ${round(consumed)} of ${goal} kcal`}
       >
-        <div>
-          <div className="font-display text-[38px] font-bold leading-none">
-            {round(consumed).toLocaleString()}
-          </div>
-          <div className="mt-1 text-[11px] font-medium uppercase tracking-wide text-muted">
-            of {goal.toLocaleString()} kcal
-          </div>
-        </div>
+        <p>Calories</p>
+        <span className="fig">{state === "blank" ? "–" : kcal(consumed)}</span>
+        <p>of {kcal(goal)}</p>
       </Ring>
-      <p className="text-center text-sm text-ink-2">
-        {over ? (
-          <>
-            <span className="font-semibold text-critical">
-              {round(Math.abs(remaining))} over
-            </span>{" "}
-            budget
-          </>
+      <p className="dial-left">
+        {state === "blank" ? (
+          "Not logged"
         ) : (
           <>
-            <span className="font-semibold text-ink">{round(remaining)}</span> kcal
-            left
+            <b className="fig tnum">{kcal(Math.abs(remaining))}</b> kcal{" "}
+            {remaining < 0 ? "over" : state === "open" ? "left" : "under"}
           </>
         )}
       </p>
@@ -184,150 +144,119 @@ export function ProteinRing({
   consumed,
   min,
   max,
+  state,
 }: {
   consumed: number;
   min: number;
   max: number;
+  state: DayState;
 }) {
   // The ring closes when the target is *met*, so its circumference is the
   // band's floor and everything above runs as a second lap. Scaling it to the
   // top of the band plus headroom — which it did until August 5, 2026 — meant
   // 182 g against a 160–180 g band drew an 88% arc: a cleared goal rendering
-  // as a near miss, and near-identical to a calorie ring that really was
-  // short. The band survives as a tick on the second lap rather than an arc
-  // on the first.
-  const pct = min > 0 ? consumed / min : 0;
-  const status = consumed < min ? "under" : consumed > max ? "over" : "in";
+  // as a near miss, and near-identical to a calorie ring that really was short.
+  const short = min - consumed;
 
   return (
-    <div className="flex min-w-0 flex-col items-center gap-2">
+    <div className="dial">
       <Ring
-        value={pct}
+        value={min > 0 ? consumed / min : 0}
         color="var(--series-protein)"
-        overflowColor="var(--status-good)"
-        overflowBandEnd={min > 0 ? (max - min) / min : undefined}
+        over="var(--status-good)"
+        bandEnd={min > 0 ? { at: Math.min((max - min) / min, 1), label: `${max}` } : undefined}
         label={`Protein: ${round(consumed, 1)} g, target ${min} to ${max} g`}
       >
-        <div>
-          <div className="font-display text-[38px] font-bold leading-none">
-            {round(consumed)}
-            <span className="text-lg font-medium text-muted">g</span>
-          </div>
-          <div className="mt-1 text-[11px] font-medium uppercase tracking-wide text-muted">
-            of {min}–{max} g
-          </div>
-        </div>
+        <p>Protein</p>
+        <span className="fig">
+          {state === "blank" ? (
+            "–"
+          ) : (
+            <>
+              {round(consumed)}
+              <small>g</small>
+            </>
+          )}
+        </span>
+        <p>
+          of {min}–{max}
+        </p>
       </Ring>
-      <p className="flex flex-wrap items-center justify-center gap-1.5 text-center text-sm text-ink-2">
-        {status === "under" ? (
+      <p className="dial-left">
+        {state === "blank" ? (
+          "Not logged"
+        ) : short > 0 ? (
           <>
-            <span aria-hidden>↑</span>
-            <span>
-              <span className="font-semibold text-ink">{round(min - consumed)}g</span>{" "}
-              to target
-            </span>
-          </>
-        ) : status === "in" ? (
-          <>
-            <span aria-hidden className="text-good">
-              ✓
-            </span>
-            <span className="font-semibold" style={{ color: "var(--success-text)" }}>
-              In target band
-            </span>
+            <b className="fig tnum">{round(short)}</b> g {state === "open" ? "to go" : "short"}
           </>
         ) : (
-          <>
-            <span aria-hidden className="text-good">
-              ✓
-            </span>
-            <span>
-              <span className="font-semibold" style={{ color: "var(--success-text)" }}>
-                Target cleared
-              </span>{" "}
-              (+{round(consumed - max)}g)
-            </span>
-          </>
+          <span className="dial-met">
+            <Check size={16} /> {consumed > max ? `Met, ${round(consumed - max)} g past ${max}` : "Target met"}
+          </span>
         )}
       </p>
     </div>
   );
 }
 
-/**
- * Macro split as a stacked bar — part-to-whole, three categorical series.
- * Every segment carries a visible label, which is also what discharges the
- * relief rule for light-mode aqua (2.74:1 on the light surface).
- */
-export function MacroSplit({
-  protein,
-  carbs,
-  fat,
-}: {
-  protein: number;
-  carbs: number;
-  fat: number;
-}) {
-  const pKcal = protein * 4;
-  const cKcal = carbs * 4;
-  const fKcal = fat * 9;
-  const total = pKcal + cKcal + fKcal;
+/** Whole percentages that add up to 100: the largest remainders round up. */
+function shares(parts: number[]): number[] {
+  const total = parts.reduce((s, p) => s + p, 0);
+  if (total <= 0) return parts.map(() => 0);
+  const exact = parts.map((p) => (p / total) * 100);
+  const out = exact.map(Math.floor);
+  const order = exact.map((e, i) => [e - out[i], i]).sort((a, b) => b[0] - a[0]);
+  const left = 100 - out.reduce((s, n) => s + n, 0);
+  for (let k = 0; k < left; k++) out[order[k][1]]++;
+  return out;
+}
 
+/**
+ * Where the calories came from, as one bar in three parts, each named and
+ * counted under it. Carbs wear a neutral: the ring above has the orange, and
+ * there it means calories.
+ */
+export function MacroSplit({ protein, carbs, fat }: { protein: number; carbs: number; fat: number }) {
   const rows = [
-    { key: "Protein", grams: protein, kcal: pKcal, color: "var(--series-protein)" },
-    { key: "Carbs", grams: carbs, kcal: cKcal, color: "var(--series-carbs)" },
-    { key: "Fat", grams: fat, kcal: fKcal, color: "var(--series-fat)" },
+    { key: "Protein", grams: protein, kcal: protein * 4, color: "var(--series-protein)" },
+    { key: "Carbs", grams: carbs, kcal: carbs * 4, color: "var(--macro-carbs)" },
+    { key: "Fat", grams: fat, kcal: fat * 9, color: "var(--series-fat)" },
   ];
+  const total = rows.reduce((s, r) => s + r.kcal, 0);
+  const pct = shares(rows.map((r) => r.kcal));
 
   return (
-    <div>
-      <div className="flex h-3 w-full gap-[2px] overflow-hidden rounded-full bg-track">
-        {total > 0 ? (
-          rows.map((r) => (
-            <div
-              key={r.key}
-              style={{
-                width: `${(r.kcal / total) * 100}%`,
-                background: r.color,
-              }}
-              className="first:rounded-l-full last:rounded-r-full"
-            />
-          ))
-        ) : (
-          <div className="w-full" />
-        )}
+    <>
+      <div className="day-split" aria-hidden="true">
+        {total > 0 &&
+          rows.map((r) => <span key={r.key} style={{ width: `${(r.kcal / total) * 100}%`, background: r.color }} />)}
       </div>
-
-      <dl className="mt-3 grid grid-cols-3 gap-2">
-        {rows.map((r) => (
-          <div key={r.key} className="min-w-0">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted">
-              <span
-                aria-hidden
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ background: r.color }}
-              />
-              <span className="truncate">{r.key}</span>
+      <dl className="day-facts">
+        {rows.map((r, i) => (
+          <div key={r.key}>
+            <dt>
+              <i aria-hidden="true" style={{ background: r.color }} />
+              {r.key}
             </dt>
-            <dd className="tnum mt-0.5 text-[15px] font-semibold">
-              {round(r.grams)}
-              <span className="text-xs font-normal text-muted">g</span>
-              <span className="ml-1.5 text-xs font-normal text-muted">
-                {total > 0 ? Math.round((r.kcal / total) * 100) : 0}%
+            <dd>
+              <span className="fig tnum">
+                {round(r.grams)}
+                <small>g</small>
               </span>
+              <span className="tnum">{pct[i]}%</span>
             </dd>
           </div>
         ))}
       </dl>
-    </div>
+    </>
   );
 }
 
 /**
  * Fiber against its target, with sugar and sodium alongside. Quiet by design:
  * these are logged less reliably than the macros, so a total over partial data
- * is shown as a floor ("≥") and a day where nothing recorded a value shows a
- * dash — a blank is *not recorded*, which is not the same as zero.
+ * says "at least", and a day where nothing recorded a value shows a dash: a
+ * blank is *not recorded*, which is not the same as zero.
  */
 export function Micros({
   fiber,
@@ -341,53 +270,39 @@ export function Micros({
   /** Undefined means the goals file sets no fiber target — shown unscored. */
   fiberGoal?: number;
 }) {
-  const cell = (m: MicroTotal, unit: string, places = 0) => {
-    if (m.recordedRows === 0) return <span className="text-muted">—</span>;
-    const partial = m.recordedRows < m.totalRows;
-    return (
-      <>
-        {partial && <span className="text-muted">≥</span>}
-        {round(m.total, places).toLocaleString()}
-        <span className="text-xs font-normal text-muted">{unit}</span>
-      </>
-    );
-  };
-
-  const fiberMet =
-    fiberGoal !== undefined && fiber.recordedRows > 0 && fiber.total >= fiberGoal;
+  const cells = [
+    { name: "Fiber", m: fiber, unit: "g", goal: fiberGoal },
+    { name: "Sugar", m: sugar, unit: "g" },
+    { name: "Sodium", m: sodium, unit: "mg" },
+  ];
 
   return (
-    <dl className="grid grid-cols-3 gap-2">
-      <div className="min-w-0">
-        <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">
-          Fiber
-        </dt>
-        <dd
-          className="tnum mt-0.5 text-[15px] font-semibold"
-          style={fiberMet ? { color: "var(--success-text)" } : undefined}
-        >
-          {cell(fiber, "g")}
-          {fiberGoal !== undefined && (
-            <span className="ml-1.5 text-xs font-normal text-muted">
-              of {fiberGoal}g
+    <dl className="day-facts day-micros">
+      {cells.map(({ name, m, unit, goal }) => (
+        <div key={name}>
+          <dt>
+            {name}
+            {m.recordedRows > 0 && m.recordedRows < m.totalRows && ", at least"}
+          </dt>
+          <dd>
+            <span className="fig tnum">
+              {m.recordedRows === 0 ? (
+                "–"
+              ) : (
+                <>
+                  {kcal(m.total)}
+                  <small>{unit}</small>
+                </>
+              )}
             </span>
-          )}
-        </dd>
-      </div>
-      <div className="min-w-0">
-        <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">
-          Sugar
-        </dt>
-        <dd className="tnum mt-0.5 text-[15px] font-semibold">{cell(sugar, "g")}</dd>
-      </div>
-      <div className="min-w-0">
-        <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">
-          Sodium
-        </dt>
-        <dd className="tnum mt-0.5 text-[15px] font-semibold">
-          {cell(sodium, "mg")}
-        </dd>
-      </div>
+            {goal !== undefined && m.recordedRows > 0 && (
+              <span className="tnum" style={m.total >= goal ? { color: "var(--success-text)" } : undefined}>
+                of {goal}
+              </span>
+            )}
+          </dd>
+        </div>
+      ))}
     </dl>
   );
 }
