@@ -133,9 +133,9 @@ export interface Item {
  * under, so log it under that name. Where `sets` and `top` are given, every
  * set reaching `top` is the cue to go up a `step`, and the card prints it.
  *
- * The December trial days move some of these before the block starts: the
- * split squat and the leg press on December 21 and 29. Change `start` and
- * `from` here when they do.
+ * The trial on December 29 moves some of these before the block starts: the
+ * leg press, the presses, and the split squat if both its sets reach 8. Change
+ * `start` and `from` here when it does.
  */
 export type LoadId =
   | "splitSquat"
@@ -239,13 +239,13 @@ export const LOADS: Record<LoadId, Load> = {
   splitSquat: {
     group: "Heavy full body",
     name: "Bulgarian split squat",
-    start: "60 a hand",
-    from: "50 a hand went 6 and 6 on Dec 14, after 45 on Dec 5 and 40 on Nov 7. Dec 21 was skipped for the wrist, so Dec 29 takes 55 and 60 is next; if 55 stalls, start there. About 60 a hand for 6 a leg is the Smith's 225 × 5, give or take 10.",
-    then: "+5 a hand when both sets of 6 are clean on both legs",
+    start: "45 a hand",
+    from: "45 a hand went 6 and 6 on Dec 5 and 50 did on Dec 14, so this is a step back on purpose, chosen on Dec 22: reps first, then weight. Dec 29 is the first go. About 60 a hand for 6 a leg is the Smith's 225 × 5, give or take 10, and at a rep a week that comes in early March.",
+    then: "+5 a hand and back to 6 when both sets reach 8 clean on both legs",
     unit: " a hand",
     log: ["Bulgarian split squat"],
     sets: 2,
-    top: 6,
+    top: 8,
     step: "+5 a hand",
     kit: "fives",
   },
@@ -801,7 +801,7 @@ export const PIECES: Piece[] = [
         ]),
         rule: pressRule("top", "The back-offs go up with Thursday's press on that tool."),
       },
-      { name: "Bulgarian split squat", dose: "2 × 6 a leg", load: "splitSquat" },
+      { name: "Bulgarian split squat", dose: "2 × 6 to 8 a leg", cue: "from 6 at each new weight", load: "splitSquat" },
       { name: "Leg press", dose: "2 × 8", cue: "on trial: two or three reps left, hips on the pad, knees short of lockout", load: "legPress" },
       { name: "Pullups", dose: "2 × 5", load: "pullups" },
       { name: "Dips", dose: "1 × 10", cue: "straight after the first set of pullups", load: "dips" },
@@ -1461,7 +1461,7 @@ export const PROGRESSION: { what: string; rule: string }[] = [
   },
   {
     what: "Legs",
-    rule: "The split squat adds 5 lb a hand when both sets of 6 are clean on both legs. The leg press adds weight when both sets reach 8 with two reps left.",
+    rule: "The split squat starts at 45 a hand for 6 and adds reps first. When both sets reach 8 clean on both legs, add 5 lb a hand and go back to 6. The leg press adds weight when both sets reach 8 with two reps left.",
   },
   {
     what: "Rows, arms and shoulders",
@@ -1565,7 +1565,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Smith squat",
     target: "225 × 5",
-    plan: "Done Dec 9. The Smith is finished, to spare the spine, and the Bulgarian split squat has its slot: about 60 a hand for 6 a leg is the same work.",
+    plan: "Done Dec 9. The Smith is finished, to spare the spine, and the Bulgarian split squat has its slot, climbing from 45 a hand. About 60 for 6 a leg is the same work.",
     state: "done",
   },
   {

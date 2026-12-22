@@ -243,8 +243,9 @@ paused press and arms, knees. Sunday Zone 2 with the run first, then hips.
 - The trap bar is one easy set of 5 at 240, no belt, last, after 150 × 5. It stops at
   the first rep that changes shape, stays out when the back isn't quiet, and comes
   out for good if the back flags at 240 or under. Never step it.
-- No Smith squat. The split squat carries the legs, +5 a hand when both sets of 6
-  are clean on both legs. A leg press is on trial.
+- No Smith squat. The split squat carries the legs: 45 a hand for 6, reps first, then
+  +5 a hand and back to 6 when both sets reach 8 clean on both legs. A leg press is on
+  trial.
 - Chest work is about 11 hard sets a week. Forearm work waits for the right wrist.
 - Thursday and Saturday go by station: the row, the cable stack, then the dumbbells. A
   pair is two different muscles, so never the Y raise beside the lateral raise.
