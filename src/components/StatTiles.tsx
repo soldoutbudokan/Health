@@ -32,7 +32,7 @@ export function StatTile({
           {value}
           {unit && <small>{unit}</small>}
         </span>
-        {hint && <span className="tile-hint">{hint}</span>}
+        {hint && <span className="tile-hint">{typeset(hint)}</span>}
       </dd>
     </div>
   );

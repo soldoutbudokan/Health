@@ -475,7 +475,9 @@ main:has(> .iron) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
-  background: var(--grid);
+  /* The rules start under the worn edge, or it shows a nub of each. */
+  background: linear-gradient(var(--surface-1) 2px, var(--grid) 0);
+  box-shadow: 0 1px 2px rgba(28, 28, 26, 0.08);
 }
 /* The card's worn edge, which the cells would cover. */
 .tiles::after {
@@ -1840,7 +1842,7 @@ button.cal-cell:hover {
   display: flex;
   min-height: 5.25rem;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 0.25rem;
   border-radius: 3px;
   padding: 0.1875rem 0.1875rem 0.3125rem 0.25rem;
   text-align: left;

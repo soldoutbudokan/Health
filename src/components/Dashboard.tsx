@@ -136,7 +136,7 @@ export function Dashboard({ entries, goals, builtOn, builtHour, hits, date }: Pr
           <StatTile
             label="Days on target"
             value={pct(hits.days)}
-            hint={`${pct(hits.weeks)} of weeks, since ${first ? monthDay(first) : "the start"}`}
+            hint={`${pct(hits.weeks)} of weeks, since\u00a0${first ? monthDay(first) : "the start"}`}
           />
         </dl>
       </div>

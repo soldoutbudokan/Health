@@ -435,7 +435,7 @@ export default function NextBlockPage() {
           <Section
             id="calendar"
             title="Calendar"
-            sub="Tap a day for its sessions and the weight for each lift."
+            sub="Tap a day for its sessions and weights."
           >
             <NextBlockCalendar phases={phases} latest={latest} heavy={heavy} today={today} />
           </Section>
@@ -680,10 +680,15 @@ export default function NextBlockPage() {
 
 /** When, and what, with the detail a tap away. A date that repeats is said once. */
 function Timeline({ rows }: { rows: { when: string; what: string; detail: string; travel?: boolean }[] }) {
+  const half = Math.ceil(rows.length / 2);
   return (
-    <ol className="nb-timeline" style={{ "--half": Math.ceil(rows.length / 2) } as React.CSSProperties}>
+    <ol className="nb-timeline" style={{ "--half": half } as React.CSSProperties}>
       {rows.map((c, i) => (
-        <li key={`${c.when}-${c.what}`} data-again={rows[i - 1]?.when === c.when || undefined}>
+        <li
+          key={`${c.when}-${c.what}`}
+          data-again={rows[i - 1]?.when === c.when || undefined}
+          data-half={i === half || undefined}
+        >
           <details>
             <summary>
               <span className="nb-when">{c.when}</span>

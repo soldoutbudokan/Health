@@ -296,7 +296,7 @@ function Lifts({ piece, latest, deload, heavy }: { piece: Piece; latest: LatestM
         <p key={i.name} className="nb-warm">
           {i.anim && <ExerciseAnim id={i.anim} size={36} />}
           <span>
-            {i.name}, {typeset(i.dose)}
+            {typeset(i.name)}, {typeset(i.dose)}
           </span>
         </p>
       ))}

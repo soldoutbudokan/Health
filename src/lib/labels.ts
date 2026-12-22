@@ -25,7 +25,7 @@ export function formatDay(key: string, today: string): string {
 /**
  * A log line as it should be set: an en dash in a range ("700–1150 kcal"), sets
  * and reps as "2 × 5" however they were typed, "lb" for "lbs", and a set, a
- * date or a number and its unit that stay on one line. Dates written with
+ * date, a hyphened word or a number and its unit that stay on one line. Dates written with
  * hyphens are left alone. U+2060 joins what the line may not break. Display
  * only; the file keeps what was typed.
  */
@@ -34,6 +34,7 @@ export const typeset = (text: string): string =>
     .replace(/(?<![\d-])(\d[\d,.]*)-(\d[\d,.]*)(?![\d-])/g, "$1–$2")
     .replace(/(\d)–(?=\d)/g, "$1–\u2060")
     .replace(/\b([A-Z])-(?=[A-Z])/g, "$1-\u2060")
+    .replace(/([a-z])-(?=[a-z])/g, "$1-\u2060")
     .replace(/(\d) ?[x×] ?(?=\d)/g, "$1\u00a0×\u00a0")
     .replace(/\blbs\b/g, "lb")
     .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Zone|Block) (?=\d)/g, "$1\u00a0")
