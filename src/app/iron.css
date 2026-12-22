@@ -1516,29 +1516,6 @@ button.cal-cell:hover {
   min-width: 0;
   padding: 0.875rem 1rem 1rem;
 }
-.chart-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-.chart-head h3 {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-.chart-head span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.875rem;
-  color: var(--text-muted);
-}
-.chart-head span[data-live] {
-  font-weight: 500;
-  color: var(--text-primary);
-}
 .axis {
   display: flex;
   justify-content: space-between;
@@ -2504,5 +2481,1194 @@ button.cal-cell:hover {
   .notes dl {
     columns: 2;
     column-gap: 2.5rem;
+  }
+}
+
+/* ------------------------------------ the four pages the nav doesn't link */
+
+.board-top {
+  display: grid;
+  gap: 1rem;
+}
+/* One choice out of a few, on the board. */
+.seg {
+  display: flex;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--surface-1);
+}
+.seg button {
+  min-height: 2.75rem;
+  flex: 1 1 auto;
+  padding-inline: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.seg button + button {
+  border-left: 1px solid;
+  border-color: var(--board);
+}
+.seg button:hover {
+  color: var(--text-primary);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--text-primary);
+  font-weight: 700;
+  color: var(--board);
+}
+.figs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+.figs dt {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.figs dd > * {
+  display: block;
+}
+.figs .fig {
+  margin-top: 0.25rem;
+  font-size: 3rem;
+}
+.figs dd > :not(.fig) {
+  margin-top: 0.25rem;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+@media (min-width: 640px) {
+  .board-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+@media (min-width: 900px) {
+  .figs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.5rem;
+    margin-top: 2rem;
+  }
+  .figs .fig {
+    font-size: 3.5rem;
+  }
+}
+
+/* A day against its two targets: calories on the left, protein on the right. */
+.tm {
+  --tone: var(--text-muted);
+  display: block;
+  border-radius: 2px;
+}
+.tm[data-state="both"] {
+  background: var(--status-good);
+}
+.tm[data-state="protein"] {
+  --tone: var(--status-warning);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 32%, transparent) 50%, var(--tone) 50%);
+}
+.tm[data-state="calories"] {
+  --tone: var(--status-serious);
+  background: linear-gradient(90deg, var(--tone) 50%, color-mix(in srgb, var(--tone) 32%, transparent) 50%);
+}
+.tm[data-state="neither"] {
+  --tone: var(--status-critical);
+  background: color-mix(in srgb, var(--tone) 32%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+}
+.tm[data-state="open"] {
+  box-shadow: inset 0 0 0 1.5px var(--text-muted);
+}
+.tm[data-state="blank"] {
+  border: 1px dashed;
+  border-color: var(--text-muted);
+}
+.tm[data-away] {
+  opacity: 0.55;
+}
+
+.ds {
+  margin-top: 1.75rem;
+}
+.ds-read {
+  color: var(--text-secondary);
+}
+.ds-read b {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.ds-grid {
+  --gap: 2px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.5rem;
+}
+.ds-months {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--text-muted);
+}
+.ds-months span {
+  white-space: nowrap;
+  overflow: visible;
+  width: 0;
+}
+.ds-days {
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--text-muted);
+}
+.ds-days span {
+  align-self: center;
+}
+.ds-cells {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template: repeat(7, 0.875rem) / repeat(var(--weeks), minmax(0, 1fr));
+  gap: var(--gap);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.ds-cells .tm[data-faded] {
+  opacity: 0.18;
+}
+.ds-cells .tm[data-here] {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 1px;
+  opacity: 1;
+}
+.ds-key {
+  margin-top: 0.75rem;
+}
+.legend .tm {
+  width: 1rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+@media (min-width: 640px) {
+  .ds-grid {
+    --gap: 3px;
+  }
+  .ds-cells {
+    grid-template-rows: repeat(7, 1rem);
+  }
+}
+
+.wide-only {
+  display: none;
+}
+@media (min-width: 900px) {
+  .wide-only {
+    display: block;
+  }
+  .wide-only .fc-plot {
+    flex-basis: 7rem;
+  }
+  .narrow-only {
+    display: none;
+  }
+}
+.fc-ticks {
+  position: relative;
+  height: 1.25rem;
+  margin: 0.125rem var(--gutter) 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--text-muted);
+}
+.fc-ticks span {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.fc-ticks span[data-months] {
+  transform: none;
+}
+
+/* The months. The fold's own line and its days share the columns. */
+.ml {
+  --cols: minmax(0, 1fr) 3rem 2.5rem 4rem;
+}
+.ml > header {
+  padding: 1rem 1rem 0;
+}
+.ml > header p {
+  color: var(--text-secondary);
+}
+.ml-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--cols);
+  column-gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.5rem 2.25rem 0.5rem 1rem;
+}
+.ml-line > :not(:first-child) {
+  text-align: right;
+}
+.ml-line > :is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7)) {
+  display: none;
+}
+.ml-heads {
+  padding-block: 0.75rem 0.375rem;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+/* A heading's long form, then the one for a phone. */
+.ml-swap > :first-child {
+  display: none;
+}
+.ml-month {
+  border-top: 1px solid;
+  border-color: var(--border-strong);
+}
+.ml-month > summary {
+  padding-block: 0.75rem;
+  font-weight: 700;
+}
+.ml-month > summary:hover {
+  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+}
+.ml-month h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.ml-month h3 small,
+.ml-month > summary > span:last-of-type > span {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.ml-month > summary > span:last-of-type {
+  white-space: nowrap;
+  font-weight: 400;
+}
+.ml-month > summary > span:last-of-type > span {
+  display: none;
+}
+.ml-month > summary .fold-caret {
+  position: absolute;
+  top: 1rem;
+  right: 0.75rem;
+}
+.ml-month > table {
+  display: block;
+  padding-bottom: 0.5rem;
+}
+.ml-month tbody {
+  display: block;
+}
+.ml-month tr {
+  border-top: 1px solid;
+  border-color: var(--border);
+}
+/* A line over a Sunday, where a week ends. */
+.ml-month tr[data-week]:not(:first-child) {
+  border-color: var(--border-strong);
+}
+.ml-month th {
+  font-weight: 500;
+  text-align: left;
+}
+.ml-month th span {
+  display: inline-block;
+  width: 2.25rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.ml-month td {
+  color: var(--text-secondary);
+}
+.ml-month td:is(:nth-child(2), :nth-child(3)) {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.ml-month td.prot {
+  color: var(--protein-text);
+}
+.ml-month td:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.625rem;
+}
+.ml-month td:last-child > span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.ml-month td .tm {
+  width: 1.375rem;
+  height: 0.75rem;
+}
+.ml-none {
+  color: var(--text-muted);
+}
+@media (min-width: 768px) {
+  .ml {
+    --cols: minmax(0, 1.3fr) repeat(6, minmax(0, 1fr)) minmax(0, 1.5fr);
+  }
+  .ml > header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 1rem 1.25rem 0;
+  }
+  .ml-line {
+    padding: 0.4375rem 2.75rem 0.4375rem 1.25rem;
+  }
+  .ml-line > :is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7)) {
+    display: block;
+  }
+  .ml-swap > :first-child,
+  .ml-month > summary > span:last-of-type > span {
+    display: inline;
+  }
+  .ml-swap > :last-child {
+    display: none;
+  }
+  .ml-month > summary .fold-caret {
+    right: 1.125rem;
+  }
+  .ml-month td:last-child > span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
+.export {
+  padding: 1rem;
+}
+.export > p {
+  max-width: 46rem;
+  margin-top: 0.125rem;
+  color: var(--text-secondary);
+}
+.export code {
+  font-size: 0.875em;
+}
+.export-files {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.875rem;
+}
+.export-files button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.75rem;
+  align-items: center;
+  border: 1px solid;
+  border-color: var(--border-strong);
+  border-radius: 3px;
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+.export-files button:hover {
+  background: var(--surface-2);
+}
+.export-files button svg {
+  grid-row: span 2;
+}
+.export-files button span {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.export .fold {
+  margin-top: 0.875rem;
+}
+.export .fold > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+.export .fold > p {
+  max-width: 46rem;
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+}
+@media (min-width: 768px) {
+  .export {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+  .export-files {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Training: the six goals, then the lifts over the year. */
+.figs h2 {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+.figs li > p:not(.fig) {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+.figs li > p[data-hit] {
+  font-weight: 500;
+  color: var(--success-text);
+}
+.figs li > p[data-hit] svg {
+  display: inline;
+  margin-right: 0.0625rem;
+  vertical-align: -0.0625rem;
+}
+.figs-6 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+  .figs-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .figs-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .figs-6 .fig {
+    font-size: 3rem;
+  }
+}
+
+.lh .fc-row {
+  max-height: none;
+}
+.lh .fc-row + .fc-row {
+  margin-top: 0.75rem;
+}
+.lh .fc-row b i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.lh .fc-plot {
+  flex-basis: 7.5rem;
+}
+.lh .fc-ticks {
+  margin-top: 0.25rem;
+}
+/* Seven months in a fifth of a phone: the first one's name is all that fits. */
+@media (max-width: 899.98px) {
+  .fc-ticks [data-narrow],
+  .lh-wide {
+    display: none;
+  }
+}
+/* The set, then what it restates to. A phone gives the second its own line. */
+.lh .lh-says {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+}
+.lh .lh-says span + span {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.lh .lh-says b {
+  grid-column: 1 / -1;
+}
+@media (min-width: 640px) {
+  .lh .lh-says {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .lh .lh-says b {
+    grid-column: auto;
+  }
+}
+.lh path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.lh-best {
+  stroke: var(--text-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.lh-pace {
+  stroke: var(--text-muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 4;
+}
+.lh-sheet {
+  stroke: var(--text-muted);
+  stroke-width: 1.75;
+  stroke-dasharray: 0.1 4;
+  stroke-linecap: round;
+}
+.lh-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.lh-dot[data-old] {
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1.5px var(--text-muted);
+}
+.lh-dot[data-hit] {
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  background: var(--status-good);
+}
+.lh-dot[data-here] {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+/* A weight on the line, with a halo so a dotted line passing behind doesn't cut it. */
+.lh-val {
+  position: absolute;
+  transform: translate(0, calc(-100% - 5px));
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  line-height: 1;
+  color: var(--text-primary);
+  text-shadow:
+    0 0 2px var(--surface-1),
+    0 0 2px var(--surface-1),
+    0 0 3px var(--surface-1),
+    0 0 4px var(--surface-1);
+}
+.lh-val[data-end] {
+  transform: translate(-100%, calc(-100% - 5px));
+}
+.lh-note,
+.lh-foot {
+  max-width: 48rem;
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.lh-foot {
+  margin-top: 0.75rem;
+}
+.lh .legend {
+  margin-top: 0.75rem;
+}
+.legend .lh-key-dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.legend .lh-key-dot[data-old] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--text-muted);
+}
+.legend :is(.lh-key-pace, .lh-key-sheet) {
+  width: 1.125rem;
+  height: 0;
+  border-radius: 0;
+  border-top: 1.5px dashed;
+  border-color: var(--text-muted);
+}
+.legend .lh-key-sheet {
+  border-top: 2px dotted;
+  border-color: var(--text-muted);
+}
+.lh-max {
+  stroke: var(--text-primary);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+.lh-max[data-curve="e3"] {
+  opacity: 0.55;
+}
+.lh-max[data-curve="e5"] {
+  opacity: 0.32;
+}
+.lh-name {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.floor-head {
+  margin-bottom: 0.625rem;
+}
+.floor-head span {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.strip-card {
+  padding: 1rem;
+}
+.off > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+.off > summary > span {
+  color: var(--text-secondary);
+}
+.off > summary > .fold-caret {
+  align-self: center;
+  margin-left: auto;
+}
+.off > ul {
+  display: grid;
+  padding: 0 1rem 0.5rem;
+}
+.off li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  align-items: baseline;
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-block: 0.75rem;
+}
+.off h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.off li > p {
+  color: var(--text-secondary);
+}
+.off li > p + p {
+  grid-column: 1 / -1;
+  max-width: 48rem;
+}
+@media (min-width: 640px) {
+  .strip-card,
+  .off > summary {
+    padding-inline: 1.25rem;
+  }
+  .off > ul {
+    padding-inline: 1.25rem;
+  }
+}
+@media (min-width: 1024px) {
+  .off li {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    /* A long note stretches the second row and not the label's. */
+    grid-template-rows: auto 1fr;
+    gap: 0 2rem;
+    align-items: start;
+  }
+  .off li > p {
+    grid-column: 1;
+  }
+  .off li > p + p {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Program: the rules on the board, the four days under it, the rest folded. */
+.slots {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.slots li {
+  border-top: 2px solid;
+  border-color: var(--border-strong);
+  padding-top: 0.625rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.plans {
+  display: grid;
+  gap: 1.25rem;
+}
+.plans > section {
+  padding: 1rem;
+}
+.plans header p {
+  margin-top: 0.125rem;
+  color: var(--text-secondary);
+}
+.plan {
+  margin-top: 0.75rem;
+}
+.plan li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  align-items: baseline;
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-block: 0.5625rem;
+}
+.plan-kind {
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.plan-kind:not([data-turn]) {
+  display: none;
+}
+.plan li > p b {
+  font-weight: 600;
+}
+.plan li > p small {
+  font-size: inherit;
+  color: var(--text-muted);
+}
+.plan li > p:nth-of-type(2) {
+  font-weight: 500;
+  text-align: right;
+}
+.plan li > p:nth-of-type(3) {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.fold-halves {
+  display: grid;
+  gap: 1.25rem;
+}
+/* Down the page to a day, on a phone, in the order the cards stand on a desktop. */
+.plan-jumps {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0 2rem;
+  margin-top: 0.875rem;
+}
+.plan-jumps a {
+  padding-block: 0.625rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.2em;
+}
+.plans > section {
+  scroll-margin-top: 4.5rem;
+}
+.folds > h2 {
+  padding: 1rem 1rem 0.625rem;
+}
+.folds > details {
+  border-top: 1px solid;
+  border-color: var(--border);
+}
+.folds > details > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.8125rem 1rem;
+}
+.folds > details > summary:hover {
+  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+}
+.folds summary h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.folds summary > span {
+  color: var(--text-muted);
+}
+.folds summary > .fold-caret {
+  align-self: center;
+  flex: none;
+  margin-left: auto;
+}
+.folds-in {
+  padding: 0.125rem 1rem 1.25rem;
+}
+.folds-in > p {
+  max-width: 46rem;
+  color: var(--text-secondary);
+}
+.folds-in > :is(h4, .old, table, ul) {
+  margin-top: 1.25rem;
+}
+.folds-in h4 {
+  font-weight: 700;
+}
+.folds-in > h4 + p {
+  margin-top: 0.125rem;
+}
+.folds-in > dl + p {
+  margin-top: 1rem;
+}
+.rules {
+  display: grid;
+  gap: 0.625rem 2.5rem;
+  margin-top: 0.875rem;
+  counter-reset: rule;
+}
+.rules li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  counter-increment: rule;
+}
+.rules li::before {
+  content: counter(rule);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.terms > div {
+  break-inside: avoid;
+  padding-top: 0.875rem;
+}
+.terms dt {
+  font-weight: 700;
+}
+.terms dd {
+  margin-top: 0.125rem;
+  color: var(--text-secondary);
+}
+.drills {
+  display: grid;
+  gap: 0 2.5rem;
+}
+.folds-in > .drills {
+  margin-top: 0.625rem;
+}
+.drills li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  align-content: start;
+  align-items: baseline;
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-block: 0.625rem;
+}
+.drills li b {
+  font-weight: 600;
+}
+.drills li > span {
+  font-weight: 500;
+}
+.drills li > p {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.drills li > p:not(:last-child) {
+  color: var(--text-primary);
+}
+.old {
+  display: grid;
+  gap: 1.25rem 2.5rem;
+}
+.old ul {
+  margin-top: 0.25rem;
+}
+.old li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding-block: 0.4375rem;
+  line-height: 1.35;
+}
+.old li span + span {
+  color: var(--text-secondary);
+}
+.old li small {
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.old-table {
+  width: 100%;
+}
+.old-table th {
+  padding: 0 0.75rem 0.375rem 0;
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.old-table td {
+  border-top: 1px solid;
+  border-color: var(--border);
+  padding: 0.375rem 0.75rem 0.375rem 0;
+  line-height: 1.35;
+  vertical-align: top;
+}
+.old-table td:first-child {
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+.old-grip {
+  max-width: 20rem;
+}
+@media (max-width: 639.98px) {
+  .folds summary {
+    flex-wrap: wrap;
+    padding-right: 2.75rem !important;
+    position: relative;
+    row-gap: 0;
+  }
+  .folds summary > .fold-caret {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+  .old-table :is(th, td):nth-child(3):not(:last-child) {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .plans > section {
+    padding: 1.125rem 1.25rem 0.75rem;
+  }
+  .plan li {
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+  }
+  .plan-kind {
+    grid-column: 1;
+    font-size: 0.875rem;
+  }
+  .plan-kind:not([data-turn]) {
+    display: block;
+    visibility: hidden;
+  }
+  .plan li > p:nth-of-type(3) {
+    grid-column: 2 / -1;
+  }
+  .folds > h2 {
+    padding-inline: 1.25rem;
+  }
+  .folds > details > summary {
+    padding-inline: 1.25rem;
+  }
+  .folds-in {
+    padding-inline: 1.25rem;
+  }
+  .old {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+    margin-top: 2rem;
+  }
+  .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .plan-jumps {
+    display: none;
+  }
+  .fold-halves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+}
+
+/* Foods: the search and its two choices on the board, then a line a food. */
+.find {
+  position: relative;
+  margin-top: 1.25rem;
+}
+.find > svg {
+  position: absolute;
+  top: 0.9375rem;
+  left: 0.9375rem;
+  color: var(--text-secondary);
+}
+.find input {
+  width: 100%;
+  height: 3.125rem;
+  border: 1px solid;
+  border-color: var(--border-strong);
+  border-radius: 3px;
+  background: var(--surface-1);
+  padding-inline: 2.875rem;
+  font-size: 1.0625rem;
+  color: var(--text-primary);
+}
+.find input::placeholder {
+  color: var(--text-muted);
+}
+.find input::-webkit-search-cancel-button {
+  display: none;
+}
+.find > button {
+  position: absolute;
+  top: 0.1875rem;
+  right: 0.1875rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  color: var(--text-secondary);
+}
+.find-by {
+  display: grid;
+  gap: 0.875rem;
+  margin-top: 0.875rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.chips button {
+  min-height: 2.5rem;
+  border-radius: 3px;
+  background: var(--surface-1);
+  padding-inline: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.chips button:hover {
+  color: var(--text-primary);
+}
+.chips small {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.chips button[aria-pressed="true"] {
+  background: var(--text-primary);
+  font-weight: 700;
+  color: var(--board);
+}
+.chips button[aria-pressed="true"] small {
+  font-weight: 500;
+  color: inherit;
+}
+.food-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.75rem 2.75rem;
+  column-gap: 0.375rem;
+  align-items: baseline;
+  padding: 0.6875rem 2rem 0.6875rem 1rem;
+}
+.food-line > :not(:first-child):not(svg) {
+  text-align: right;
+}
+.food-line > :is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7)):not(svg) {
+  display: none;
+}
+.foods > header {
+  padding-block: 1rem 0.625rem;
+}
+.foods > header > span {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  line-height: 1.15;
+  color: var(--text-muted);
+}
+.foods > header > :nth-child(3) > :first-child,
+.foods:not([data-sort="cost"]) .food-cost {
+  display: none;
+}
+.foods li,
+.foods-rest {
+  border-top: 1px solid;
+  border-color: var(--border);
+}
+.foods li p {
+  line-height: 1.35;
+}
+.foods summary:hover {
+  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+}
+/* Where a decimal hangs, so units line up down a column. The head's word steps in as far. */
+.tenth {
+  display: inline-block;
+  width: 0.875em;
+  text-align: left;
+}
+.foods > header > span:not(:nth-child(2)) {
+  padding-right: 0.8125rem;
+}
+.food-line .src {
+  margin-left: 0.125rem;
+  font-weight: 400;
+}
+.foods .meal-more {
+  max-width: 48rem;
+}
+.foods .meal-more p {
+  line-height: 1.5;
+}
+.foods .meal-more p:first-child {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.foods code {
+  font-size: 0.9375em;
+  overflow-wrap: anywhere;
+}
+.foods-rest > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 0.625rem 0.875rem 1rem;
+  font-weight: 700;
+}
+.foods-rest[open] > summary {
+  background: var(--surface-2);
+}
+@media (min-width: 900px) {
+  .find-by {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+@media (min-width: 768px) {
+  .food-line {
+    grid-template-columns: minmax(0, 1fr) 3.5rem 4rem 3.5rem 3.5rem 3.5rem 5.5rem;
+    column-gap: 0.75rem;
+    padding-inline: 1.25rem 2.75rem;
+  }
+  .food-line > :is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7)):not(svg) {
+    display: block;
+  }
+  .foods > header > :nth-child(3) > :first-child {
+    display: inline;
+  }
+  .foods > header > :nth-child(3) > :last-child,
+  .foods[data-sort="cost"] .food-cost {
+    display: none;
+  }
+  .foods > header {
+    align-items: end;
+  }
+  .food-line > .meal-caret {
+    right: 1.125rem;
+  }
+  .foods .meal-more {
+    padding-inline: 1.25rem;
+  }
+  .foods-rest > summary {
+    padding-inline: 1.25rem 1.125rem;
   }
 }

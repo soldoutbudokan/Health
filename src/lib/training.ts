@@ -210,13 +210,15 @@ export function topSet(sets: WorkoutSet[], exercise: string): WorkoutSet | undef
  * counts — 165×5 against 145×8 — never to overwrite a raw weight with a
  * dressed-up one. The estimated-max chart is its one consumer, and it keeps
  * that rule arithmetically: restating a set at its own rep count is the
- * identity, so an e5RM drawn from a 5-rep set *is* the raw weight.
+ * identity, so an e5RM drawn from a 5-rep set *is* the raw weight. The formula
+ * itself breaks that at one rep, where it adds a thirtieth to a weight that was
+ * really lifted once, so a single stands as it was.
  *
  * Unrounded, because `rmSeries` derives the 3- and 5-rep figures from this
  * one and rounding belongs at the display edge, not in the middle of a chain.
  */
 export function estimated1RM(weightLbs: number, reps: number): number {
-  return weightLbs * (1 + reps / 30);
+  return reps === 1 ? weightLbs : weightLbs * (1 + reps / 30);
 }
 
 export interface RmPoint {

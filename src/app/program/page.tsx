@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   AWAY_FROM_THE_GYM,
@@ -11,279 +12,223 @@ import {
   type PlannedSession,
 } from "@/data/program";
 import { KIND_LABELS } from "@/lib/trainingTypes";
-import {
-  readArchiveChanges,
-  readArchiveRoutine,
-  readGrip,
-} from "@/lib/trainingFile";
-import { ArchiveTable } from "@/components/ArchiveTable";
+import { readArchiveChanges, readArchiveRoutine, readGrip } from "@/lib/trainingFile";
+import { monthDay, typeset } from "@/lib/labels";
+import { parseDateKey } from "@/lib/nutrition";
+import { ArchiveChanges, ArchiveRoutine, GripReadings } from "@/components/ArchiveTable";
+import { Caret } from "@/components/Marks";
 
 /**
- * The program, rendered from `src/data/program.ts` — the same object the
- * training page checks each session against, so the plan you read here and the
- * plan you are graded on cannot drift apart.
+ * The 2026 program, rendered from `src/data/program.ts`: the object
+ * `comparePlan()` grades each session against, so the plan you read here and the
+ * one you're graded on can't drift apart. Not in the nav; `/training` links here
+ * and back.
  *
- * The reasoning underneath each choice is included rather than summarised. A
- * plan whose rules you can't remember the reason for is a plan you will quietly
- * break in six weeks, and most of these rules exist because of hypermobility
- * rather than because of preference.
+ * The four gym days stand open, since they're what the page is for. Everything
+ * else folds under its name, reasons included: a rule nobody remembers the reason
+ * for gets broken in six weeks. It was one page nineteen phone screens long until
+ * December 22, 2026.
+ *
+ * What to do away from the gym is printed here and nowhere else. The dashboard
+ * shows what was logged and never what was suggested, so it doesn't belong there.
  */
 
 export const metadata = { title: "Program · Health" };
 
-function SessionTable({ session }: { session: PlannedSession }) {
+/** A session's exercises, each with its sets, its kind where that changes, and its note. */
+function Plan({ session }: { session: PlannedSession }) {
   return (
-    <section className="card overflow-hidden">
-      <header className="border-b border-hairline px-4 py-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h2 className="text-base font-semibold">{session.name}</h2>
-          <span className="text-xs uppercase tracking-wide text-muted">
-            {session.place}
-          </span>
+    <ol className="plan">
+      {session.exercises.map((e, i) => {
+        const kind = KIND_LABELS[e.kind];
+        const turn = i === 0 || session.exercises[i - 1].kind !== e.kind;
+        return (
+          <li key={`${e.name}-${i}`}>
+            <span className="plan-kind" data-turn={turn ? "" : undefined}>
+              {kind}
+            </span>
+            <p>
+              <b>{typeset(e.name)}</b>
+              {e.alternative && <> or {typeset(e.alternative.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()))}</>}
+              {e.optional && <small>, optional</small>}
+            </p>
+            <p className="tnum">{typeset(e.prescription)}</p>
+            {e.note && <p>{typeset(e.note)}</p>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** One fold in a list of them. */
+function Fold({ title, about, children }: { title: string; about?: string; children: ReactNode }) {
+  return (
+    <details className="fold">
+      <summary>
+        <h3>{title}</h3>
+        {about && <span className="tnum">{about}</span>}
+        <Caret className="fold-caret" size={16} />
+      </summary>
+      <div className="folds-in">{children}</div>
+    </details>
+  );
+}
+
+function Notes({ items }: { items: { title: string; body: string }[] }) {
+  return (
+    <dl className="terms">
+      {items.map((n) => (
+        <div key={n.title}>
+          <dt>{typeset(n.title)}</dt>
+          <dd>{typeset(n.body)}</dd>
         </div>
-        <p className="mt-1 text-xs leading-snug text-muted">{session.blurb}</p>
-      </header>
-
-      <ol className="divide-y divide-[color:var(--border)]">
-        {session.exercises.map((e, i) => (
-          <li key={`${e.name}-${i}`} className="px-4 py-2.5">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <span className="text-[15px]">
-                <span className="tnum mr-2 text-xs text-muted">{i + 1}</span>
-                {e.name}
-                {e.alternative && (
-                  <span className="text-ink-2"> or {e.alternative}</span>
-                )}
-                {e.optional && (
-                  <span className="ml-1.5 text-xs text-muted">optional</span>
-                )}
-              </span>
-              <span className="tnum text-sm font-medium">{e.prescription}</span>
-            </div>
-            <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-              <span className="text-[11px] uppercase tracking-wide text-muted">
-                {KIND_LABELS[e.kind]}
-              </span>
-              {e.note && (
-                <span className="flex-1 text-xs leading-snug text-muted">{e.note}</span>
-              )}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
+      ))}
+    </dl>
   );
 }
 
-function Notes({
-  title,
-  items,
-}: {
-  title: string;
-  items: { title: string; body: string }[];
-}) {
+/** A named drill, its dose, and why it's there. */
+function Drills({ items }: { items: { name: string; dose: string; how?: string; note: string }[] }) {
   return (
-    <section className="card p-4">
-      <h2 className="text-base font-semibold">{title}</h2>
-      <dl className="mt-3 space-y-3">
-        {items.map((n) => (
-          <div key={n.title}>
-            <dt className="text-sm font-medium">{n.title}</dt>
-            <dd className="mt-0.5 text-sm leading-relaxed text-ink-2">{n.body}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <ul className="drills">
+      {items.map((d) => (
+        <li key={d.name + d.dose}>
+          <b>{typeset(d.name)}</b>
+          <span className="tnum">{typeset(d.dose)}</span>
+          {d.how && <p>{typeset(d.how)}</p>}
+          <p>{typeset(d.note)}</p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-/**
- * The away-from-the-gym protocol. Rendered here and nowhere else on purpose:
- * this is the plan page, and the plan is allowed to say what to do. The
- * dashboard is not — a day there shows what was logged and never what was
- * suggested — so this must not migrate onto it, however convenient that would
- * be mid-trip.
- */
-function AwayFromTheGym() {
-  return (
-    <section className="card p-4">
-      <h2 className="text-base font-semibold">Away from the gym</h2>
-      <p className="mt-1 text-sm leading-relaxed text-ink-2">{AWAY_FROM_THE_GYM.blurb}</p>
-
-      <h3 className="mt-4 text-sm font-medium">One movement per goal lift, daily</h3>
-      <ol className="mt-2 divide-y divide-[color:var(--border)]">
-        {AWAY_FROM_THE_GYM.daily.map((d, i) => (
-          <li key={`${d.goal}-${i}`} className="py-2.5">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <span className="text-[15px] font-medium">{d.goal}</span>
-              <span className="tnum text-sm font-medium text-ink-2">{d.dose}</span>
-            </div>
-            <p className="mt-0.5 text-sm leading-snug text-ink-2">{d.movement}</p>
-            <p className="mt-0.5 text-xs leading-snug text-muted">{d.loading}</p>
-          </li>
-        ))}
-      </ol>
-
-      <h3 className="mt-4 text-sm font-medium">Trunk — for the lower back</h3>
-      <p className="mt-1 text-xs leading-snug text-muted">
-        Stability, not stretching. None of these takes the spine anywhere and all of
-        them make it stiffer, which is what a back that has strained twice needs and
-        what a hypermobile one can safely do every day. Added September 5, 2026.
-      </p>
-      <ol className="mt-2 divide-y divide-[color:var(--border)]">
-        {AWAY_FROM_THE_GYM.trunk.map((t) => (
-          <li key={t.name} className="py-2.5">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <span className="text-[15px]">{t.name}</span>
-              <span className="tnum text-sm font-medium text-ink-2">{t.dose}</span>
-            </div>
-            <p className="mt-0.5 text-xs leading-snug text-muted">{t.note}</p>
-          </li>
-        ))}
-      </ol>
-
-      <h3 className="mt-4 text-sm font-medium">Feet — supination</h3>
-      <p className="mt-1 text-xs leading-snug text-muted">
-        Barefoot, and safe to do every day. A hypermobile foot tends to collapse onto
-        its ligaments rather than hold its own arch, and supination is what turns the
-        foot into a rigid lever at takeoff — so this is jump work as much as foot work.
-      </p>
-      <ol className="mt-2 divide-y divide-[color:var(--border)]">
-        {AWAY_FROM_THE_GYM.feet.map((f) => (
-          <li key={f.name} className="py-2.5">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <span className="text-[15px]">{f.name}</span>
-              <span className="tnum text-sm font-medium text-ink-2">{f.dose}</span>
-            </div>
-            <p className="mt-0.5 text-xs leading-snug text-muted">{f.note}</p>
-          </li>
-        ))}
-      </ol>
-
-      <h3 className="mt-4 text-sm font-medium">What not to do</h3>
-      <dl className="mt-2 space-y-2.5">
-        {AWAY_FROM_THE_GYM.avoid.map((a) => (
-          <div key={a.title}>
-            <dt className="text-sm font-medium">{a.title}</dt>
-            <dd className="mt-0.5 text-sm leading-relaxed text-ink-2">{a.body}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <p className="mt-4 text-xs leading-snug text-muted">{AWAY_FROM_THE_GYM.returning}</p>
-    </section>
-  );
-}
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export default function ProgramPage() {
   const gym = PROGRAM.filter((s) => s.place === "gym");
   const home = PROGRAM.filter((s) => s.place === "home" && !s.retired);
   const retired = PROGRAM.filter((s) => s.retired);
   const changes = readArchiveChanges();
-  const oldRoutine = readArchiveRoutine();
+  const routine = readArchiveRoutine();
   const grip = readGrip();
+  const monthOf = (key: string) => parseDateKey(key).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const dated = changes.map((c) => c.date).sort();
+  const ran = dated.length > 0 ? `${monthOf(dated[0])} to ${monthOf(dated[dated.length - 1])}` : undefined;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h1 className="text-lg font-semibold">Program</h1>
-        <Link
-          href="/training"
-          className="text-sm font-medium text-ink-2 underline decoration-hairline underline-offset-4 hover:text-ink"
-        >
-          ← Back to the log
-        </Link>
-        <p className="w-full text-sm text-muted">
-          Four gym sessions a week — two upper, two lower, each with a heavy and a
-          light day — plus one short routine at home every day. Transcribed from{" "}
-          <code className="text-[13px]">docs/training-plan.md</code>, which stays the
-          source of truth for the reasoning.
-        </p>
-      </div>
-
-      <section className="card p-4">
-        <h2 className="text-base font-semibold">Slotting the week</h2>
-        <p className="mt-1 text-sm text-ink-2">
-          The days float. There are only two scheduling rules:
-        </p>
-        <ul className="mt-2 space-y-1.5">
-          {SCHEDULING_RULES.map((r) => (
-            <li key={r} className="flex gap-2 text-sm text-ink-2">
-              <span aria-hidden className="text-muted">
-                •
-              </span>
-              {r}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-xs leading-snug text-muted">
-          No exercise gets more than two sets, except bench press — two sets is
-          easier to lock in mentally, so both sets have to be treated as real work
-          sets. The home work is one bodyweight routine of about 20 minutes, done
-          every day and low intensity by design.
-        </p>
-      </section>
-
-      <h2 className="pt-1 text-sm font-semibold uppercase tracking-wide text-muted">
-        Gym days
-      </h2>
-      <div className="grid gap-5 lg:grid-cols-2">
-        {gym.map((s) => (
-          <SessionTable key={s.id} session={s} />
-        ))}
-      </div>
-
-      <h2 className="pt-1 text-sm font-semibold uppercase tracking-wide text-muted">
-        Every day, at home
-      </h2>
-      <div className="grid gap-5 lg:grid-cols-2">
-        {home.map((s) => (
-          <SessionTable key={s.id} session={s} />
-        ))}
-      </div>
-
-      {retired.length > 0 && (
-        <>
-          <h2 className="pt-1 text-sm font-semibold uppercase tracking-wide text-muted">
-            Retired
-          </h2>
-          <p className="-mt-3 text-xs leading-snug text-muted">
-            Replaced by the daily routine on November 11, 2026. Kept so sessions
-            logged before then still check against what they were asked to be.
+    <div className="iron">
+      <div className="board">
+        <div className="iron-in">
+          <h1>Program</h1>
+          <p className="board-lede">
+            The 2026 plan: two upper days and two lower, a heavy and a light of each, no exercise past two sets but the
+            bench. Sessions are checked against it on <Link href="/training">Training</Link>, and{" "}
+            <Link href="/next-block">Next Block (2027)</Link> replaces it on January 4.
           </p>
-          <div className="grid gap-5 lg:grid-cols-2">
-            {retired.map((s) => (
-              <SessionTable key={s.id} session={s} />
+          <ul className="slots">
+            {SCHEDULING_RULES.map((r) => (
+              <li key={r}>{typeset(r)}</li>
+            ))}
+          </ul>
+          <nav className="plan-jumps" aria-label="The four days">
+            {gym.map((s) => (
+              <a key={s.id} href={`#${s.id}`}>
+                {s.name}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+
+      <div className="floor">
+        <div className="iron-in space-y-5 lg:space-y-6">
+          <div className="plans">
+            {gym.map((s) => (
+              <section key={s.id} id={s.id} className="card">
+                <header>
+                  <h2>{s.name}</h2>
+                  <p>{typeset(s.blurb)}</p>
+                </header>
+                <Plan session={s} />
+              </section>
             ))}
           </div>
-        </>
-      )}
 
-      <AwayFromTheGym />
+          <div className="fold-halves">
+            <section className="card folds">
+              <h2>Rules and reasons</h2>
+              <Fold title="Hypermobility" about={count(HYPERMOBILITY_RULES.length, "rule")}>
+                <p>
+                  These hold in every session. End range is larger than it should be, so the joints need muscle working under
+                  tension near it and not at it.
+                </p>
+                <ol className="rules tnum">
+                  {HYPERMOBILITY_RULES.map((r) => (
+                    <li key={r}>{typeset(r)}</li>
+                  ))}
+                </ol>
+              </Fold>
+              <Fold title="How the weights go up">
+                <Notes items={PROGRESSION_RULES} />
+              </Fold>
+              <Fold title="The belt and the lower back">
+                <Notes items={BELT_AND_BACK} />
+              </Fold>
+              <Fold title="Why the plan looks like this">
+                <Notes items={RATIONALE} />
+              </Fold>
+              <Fold title="Open items">
+                <Notes items={OPEN_ITEMS} />
+              </Fold>
+              <Fold title="Away from the gym">
+                <p>{typeset(AWAY_FROM_THE_GYM.blurb)}</p>
+                <h4>One movement a goal lift, every day</h4>
+                <Drills
+                  items={AWAY_FROM_THE_GYM.daily.map((d) => ({ name: d.goal, dose: d.dose, how: d.movement, note: d.loading }))}
+                />
+                <h4>Trunk, for the lower back</h4>
+                <p>
+                  Stability and not stretching. None of these takes the spine anywhere, and all of them make it stiffer. A back
+                  that has strained twice needs that, and a hypermobile one can do it every day.
+                </p>
+                <Drills items={AWAY_FROM_THE_GYM.trunk} />
+                <h4>Feet</h4>
+                <p>
+                  Barefoot, and safe every day. A hypermobile foot sinks onto its ligaments when it should hold its own arch,
+                  and rolling outward is what makes the foot a rigid lever at takeoff, so this is jump work too.
+                </p>
+                <Drills items={AWAY_FROM_THE_GYM.feet} />
+                <h4>What not to do</h4>
+                <Notes items={AWAY_FROM_THE_GYM.avoid} />
+                <p>{typeset(AWAY_FROM_THE_GYM.returning)}</p>
+              </Fold>
+            </section>
 
-      <section className="card p-4">
-        <h2 className="text-base font-semibold">Hypermobility rules</h2>
-        <p className="mt-1 text-sm text-ink-2">
-          These apply everywhere, in every session. End range of motion is larger
-          than it should be, so the joints need muscle working under tension near
-          — not at — end range.
-        </p>
-        <ol className="mt-3 space-y-2">
-          {HYPERMOBILITY_RULES.map((r, i) => (
-            <li key={r} className="flex gap-2.5 text-sm leading-relaxed text-ink-2">
-              <span className="tnum shrink-0 font-semibold text-muted">{i + 1}</span>
-              {r}
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <Notes title="Progression and cycles" items={PROGRESSION_RULES} />
-      <Notes title="The belt and the lower back" items={BELT_AND_BACK} />
-      <Notes title="Why the plan looks like this" items={RATIONALE} />
-      <Notes title="Open items" items={OPEN_ITEMS} />
-
-      <ArchiveTable changes={changes} routine={oldRoutine} grip={grip} />
+            <section className="card folds">
+              <h2>Retired</h2>
+              {[...home, ...retired].map((s) => (
+                <Fold key={s.id} title={s.name.replace(" — ", ": ")} about={s.retired ? `until ${monthDay(s.retired)}` : count(s.exercises.length, "exercise")}>
+                  <p>{typeset(s.blurb)}</p>
+                  <Plan session={s} />
+                </Fold>
+              ))}
+              {routine.length > 0 && (
+                <Fold title="The routine before this one" about={ran}>
+                  <ArchiveRoutine rows={routine} />
+                  {grip.length > 0 && <GripReadings rows={grip} />}
+                </Fold>
+              )}
+              {changes.length > 0 && (
+                <Fold title="Every change to it" about={count(changes.length, "change")}>
+                  <ArchiveChanges rows={changes} />
+                </Fold>
+              )}
+            </section>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

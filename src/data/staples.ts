@@ -1042,7 +1042,7 @@ export const STAPLE_FOODS: Food[] = [
     tags: ["chips", "crisps", "potato chips", "kettle", "miss vickies", "cacio e pepe", "snack", "packaged"],
   },
   {
-    id: "pkg-miss-vickies-jalapeno",
+    id: "pkg-miss-vickies-jalapeno-200g",
     name: "Kettle Cooked Potato Chips",
     variant: "Jalapeño",
     brand: "Miss Vickie's",

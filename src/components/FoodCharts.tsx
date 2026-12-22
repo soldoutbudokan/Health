@@ -12,10 +12,9 @@ import {
   sumEntries,
 } from "@/lib/nutrition";
 import { dateRange, formatDay } from "@/lib/labels";
-import { awayAt, awayBands, recentByDay, slotsFor, type Slot } from "@/lib/trendWindow";
 import { useScrub } from "@/lib/useScrub";
-import { TrendDates, TrendParts } from "@/components/TrendAxis";
-import type { TrendBreak, TrendPoint } from "@/components/TrendChart";
+import { TrendDates, TrendParts, TrendTicks } from "@/components/TrendAxis";
+import { awayAt, awayBands, recentByDay, slotsFor, type Slot, type TrendBreak, type TrendPoint } from "@/lib/trendWindow";
 
 /**
  * The food's history: calories, protein, fiber and sodium, a row each on one
@@ -25,10 +24,12 @@ import type { TrendBreak, TrendPoint } from "@/components/TrendChart";
  * the names are the ones it stands on. It starts on the page's selected day; a
  * hover, a tap, a drag or the arrow keys move it, and that never changes the day.
  *
- * It covers the whole log, in weekly averages up to about a month ago and in
- * days since (`recentByDay()`). An average gets a wider bar than a day. Every
- * slot is kept, including the days with nothing in them: a gap is the point, and
- * the shading tells a trip from a lapse.
+ * On Today it covers the whole log, in weekly averages up to about a month ago
+ * and in days since (`recentByDay()`). An average gets a wider bar than a day.
+ * History gives it a window, reads the window's averages while nothing is
+ * pointed at, and draws a bar a day where the screen has room. Every slot is
+ * kept, including the days with nothing in them: a gap is the point, and the
+ * shading tells a trip from a lapse.
  *
  * Heights are shares of the plot, because the card grows to end level with the
  * column beside it (`.halves`).
@@ -47,21 +48,29 @@ export function FoodCharts({
   builtOn,
   breaks,
   date,
+  from,
+  to,
+  every = false,
 }: {
   entries: LogEntry[];
   goals: Goals;
   /** Local calendar date of the build. Stands in for "today". */
   builtOn: string;
   breaks: TrendBreak[];
-  /** The page's selected day, where the line stands until it is moved. */
-  date: string;
+  /** The page's selected day, where the line stands until it is moved. Without one the figures are averages. */
+  date?: string;
+  /** The first and last day drawn. The whole log, without them. */
+  from?: string;
+  to?: string;
+  /** A bar for every day, however many there are. */
+  every?: boolean;
 }) {
   const dates = useMemo(() => loggedDates(entries), [entries]);
-  const horizon = dates[0] && dates[0] > builtOn ? dates[0] : builtOn;
+  const horizon = to ?? (dates[0] && dates[0] > builtOn ? dates[0] : builtOn);
+  const first = from ?? dates[dates.length - 1];
 
-  const series = useMemo(() => {
+  const daily = useMemo(() => {
     const out: Record<Key, TrendPoint[]> = { calories: [], protein: [], fiber: [], sodium: [] };
-    const first = dates[dates.length - 1];
     if (!first) return out;
     for (let d = first; d <= horizon; d = addDays(d, 1)) {
       const es = entriesForDate(entries, d);
@@ -83,26 +92,34 @@ export function FoodCharts({
         });
       }
     }
+    return out;
+  }, [entries, first, horizon, goals]);
+
+  const series = useMemo(() => {
+    if (every) return daily;
+    const out = { ...daily };
     for (const key of Object.keys(out) as Key[]) out[key] = recentByDay(out[key], breaks, horizon);
     return out;
-  }, [entries, dates, horizon, goals, breaks]);
+  }, [daily, every, breaks, horizon]);
 
   // Every row shares the calories' slots.
   const points = series.calories;
   const slots = useMemo(() => slotsFor(points), [points]);
   const rest = Math.max(
     0,
-    points.findIndex((p) => date >= p.date && date <= (p.end ?? p.date)),
+    date ? points.findIndex((p) => date >= p.date && date <= (p.end ?? p.date)) : points.length - 1,
   );
   const { at, live, bind } = useScrub(
     slots.map((s) => (s.x + s.w / 2) / 100),
     rest,
-    date,
+    date ?? `${first} ${horizon}`,
   );
 
   if (points.length === 0) return null;
 
   const here = points[at];
+  /** Nothing is pointed at and no day is selected, so the figures cover the window. */
+  const averaged = !live && !date;
   const away = awayAt(breaks, here);
   const bands = awayBands(points, slots, breaks);
 
@@ -115,11 +132,23 @@ export function FoodCharts({
     { key: "sodium", name: "Sodium", unit: "mg", color: "var(--text-muted)" },
   ];
 
-  // A day with no food says so once, by its name, and not on every row.
-  const reading = (p: TrendPoint, unit: string) =>
-    p.logged ? `${p.partial ? "at least " : ""}${count(p.value)} ${unit}` : here.logged ? "not recorded" : "";
-  const when = here.end ? `${dateRange(here.date, here.end)}, averaged` : formatDay(here.date, builtOn);
-  const also = [!here.logged && "nothing logged", away?.label].filter(Boolean).join(", ");
+  const reading = (key: Key, unit: string) => {
+    if (averaged) {
+      const on = daily[key].filter((p) => p.logged);
+      if (on.length === 0) return "not recorded";
+      const mean = on.reduce((s, p) => s + p.value, 0) / on.length;
+      return `${on.some((p) => p.partial) ? "at least " : ""}${count(mean)} ${unit}`;
+    }
+    const p = series[key][at];
+    // A day with no food says so once, by its name, and not on every row.
+    return p.logged ? `${p.partial ? "at least " : ""}${count(p.value)} ${unit}` : here.logged ? "not recorded" : "";
+  };
+  const when = averaged
+    ? `Averages, ${dateRange(first, horizon)}`
+    : here.end
+      ? `${dateRange(here.date, here.end)}, averaged`
+      : formatDay(here.date, builtOn);
+  const also = averaged ? "" : [!here.logged && "nothing logged", away?.label].filter(Boolean).join(", ");
 
   return (
     <section className="card fc">
@@ -141,9 +170,9 @@ export function FoodCharts({
             points={series[r.key]}
             slots={slots}
             bands={bands}
-            at={at}
+            at={averaged ? undefined : at}
             live={live}
-            value={reading(series[r.key][at], r.unit)}
+            value={reading(r.key, r.unit)}
           />
         ))}
 
@@ -154,12 +183,12 @@ export function FoodCharts({
           aria-valuetext={
             [when, also].filter(Boolean).join(", ") +
             (here.logged
-              ? `: ${rows.map((r) => `${r.name.toLowerCase()} ${reading(series[r.key][at], r.unit)}`).join(", ")}`
+              ? `: ${rows.map((r) => `${r.name.toLowerCase()} ${reading(r.key, r.unit)}`).join(", ")}`
               : "")
           }
         />
 
-        <TrendDates points={points} slots={slots} first={dates[dates.length - 1]} last={horizon} />
+        {every ? <TrendTicks points={points} slots={slots} /> : <TrendDates points={points} slots={slots} first={first} last={horizon} />}
       </div>
 
       <ul className="legend">
@@ -215,8 +244,8 @@ function Row({
   slots: Slot[];
   /** The stretches away, shaded behind the bars. */
   bands: Slot[];
-  /** The slot the line stands on, and whether something is moving it. */
-  at: number;
+  /** The slot the line stands on, if it's drawn, and whether something is moving it. */
+  at?: number;
   live: boolean;
   value: string;
 }) {
@@ -252,14 +281,16 @@ function Row({
             <rect key={b.x} x={`${b.x}%`} width={`${b.w}%`} height="100%" fill="var(--away)" />
           ))}
           {/* Behind the bars, so it lands on one. */}
-          <line
-            className="fc-line"
-            data-live={live ? "" : undefined}
-            x1={`${slots[at].x + slots[at].w / 2}%`}
-            x2={`${slots[at].x + slots[at].w / 2}%`}
-            y1="0"
-            y2="100%"
-          />
+          {at !== undefined && (
+            <line
+              className="fc-line"
+              data-live={live ? "" : undefined}
+              x1={`${slots[at].x + slots[at].w / 2}%`}
+              x2={`${slots[at].x + slots[at].w / 2}%`}
+              y1="0"
+              y2="100%"
+            />
+          )}
           {max !== undefined && min !== undefined && (
             <rect x="0" width="100%" y={`${y(max)}%`} height={`${y(min) - y(max)}%`} fill={color} opacity="0.2" />
           )}

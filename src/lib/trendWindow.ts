@@ -1,6 +1,37 @@
-import type { TrendBreak, TrendPoint } from "@/components/TrendChart";
 import { addDays } from "@/lib/nutrition";
 import { breakAt, mondayOf } from "@/lib/foodDays";
+
+export interface TrendPoint {
+  date: string;
+  value: number;
+  /** False for days with no entries at all. Drawn as an empty slot. */
+  logged: boolean;
+  /**
+   * The day's total is a floor: some rows record this field and some leave it
+   * blank, and a blank is "not recorded" and not zero. Drawn pale and read out
+   * as "at least", or a day whose sodium came from two rows of nine would draw a
+   * short bar and look like a light day.
+   */
+  partial?: boolean;
+  /**
+   * The day's own target, where it can change from day to day: the calorie
+   * goal under a dated span in goals.json. When any point carries one, the
+   * reference line steps with it instead of reading the flat `goal`.
+   */
+  goal?: number;
+  /**
+   * Set on a weekly average: the week's Sunday, `date` being its Monday. These
+   * come first, from `recentByDay()`, and a slot's gap parts them from the days.
+   */
+  end?: string;
+}
+
+/** A stretch of not logging, with its reason. Shaded, so a gap reads as a trip. */
+export interface TrendBreak {
+  start: string;
+  end: string;
+  label: string;
+}
 
 /** At least this many days are drawn one bar each. */
 const RECENT_DAYS = 30;

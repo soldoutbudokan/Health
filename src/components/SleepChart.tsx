@@ -4,10 +4,9 @@ import { useMemo } from "react";
 import { dateRange, formatDay, monthDay } from "@/lib/labels";
 import { averageNight, clockAt, hoursAsleep, nightsIn, sleepPoints, weekTo } from "@/lib/sleep";
 import type { Checkin } from "@/lib/trainingTypes";
-import { awayAt, awayBands, slotsFor } from "@/lib/trendWindow";
 import { useScrub } from "@/lib/useScrub";
 import { TrendDates, TrendParts } from "@/components/TrendAxis";
-import type { TrendBreak } from "@/components/TrendChart";
+import { awayAt, awayBands, slotsFor, type TrendBreak } from "@/lib/trendWindow";
 
 /**
  * Sleep, asked for on December 22, 2026, and the last thing on the page. A bar

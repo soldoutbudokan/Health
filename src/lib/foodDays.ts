@@ -1,4 +1,4 @@
-import type { TrendBreak } from "@/components/TrendChart";
+import type { TrendBreak } from "@/lib/trendWindow";
 import {
   addDays,
   entryMacros,

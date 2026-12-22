@@ -22,7 +22,7 @@ import {
 } from "@/lib/foodDays";
 import { dateRange, formatDay, formatFullDay, monthDay } from "@/lib/labels";
 import { Caret } from "@/components/Marks";
-import type { TrendBreak } from "@/components/TrendChart";
+import type { TrendBreak } from "@/lib/trendWindow";
 
 /**
  * Every day since the log began, a row a week, each coloured by which targets

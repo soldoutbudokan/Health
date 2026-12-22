@@ -1,219 +1,202 @@
 import Link from "next/link";
 import { addDays, dayNumber, round, toDateKey } from "@/lib/nutrition";
-import { formatDay } from "@/lib/labels";
-import {
-  readBreaks,
-  readCheckins,
-  readSessions,
-  readTrainingGoals,
-  readWorkouts,
-} from "@/lib/trainingFile";
+import { dateRange, dayName, monthDay, typeset } from "@/lib/labels";
+import { readBreaks, readCheckins, readSessions, readTrainingGoals, readWorkouts } from "@/lib/trainingFile";
 import {
   bodyweightSeries,
-  gymSessionsIn,
-  trainingDaysIn,
   dailyDaysIn,
   goalProgress,
+  gymSessionsIn,
   latestSession,
   liftSeries,
   projectionSeries,
   rmSeries,
+  sameExercise,
+  trainingDaysIn,
   weekStrip,
   weeksSinceDeload,
+  type GoalProgress,
 } from "@/lib/training";
+import type { WorkoutSet } from "@/lib/trainingTypes";
 import { trainingByDay } from "@/lib/dayTraining";
 import { readLastStretch } from "@/lib/lastStretchFile";
-import { GOAL_COLOURS, type TrainingGoal } from "@/lib/trainingTypes";
-import { SessionCard } from "@/components/SessionCard";
-import { GoalPace } from "@/components/GoalPace";
-import { LiftChart } from "@/components/LiftChart";
-import { RmChart } from "@/components/RmChart";
-import { WeekStrip } from "@/components/WeekStrip";
 import { BodyweightChart } from "@/components/BodyweightChart";
+import { Maxes, TopSets, type LiftRow } from "@/components/LiftHistory";
+import { Caret, Check } from "@/components/Marks";
+import { SessionCard } from "@/components/SessionCard";
+import { WeekStrip } from "@/components/WeekStrip";
 import { CUT_TARGET } from "@/data/nextBlock";
 
 /**
- * Server component: reads the three training files at build time and renders
- * the lot. Only the charts are client components, because hover is the only
- * interaction on the page — everything else is a static read of committed
- * files, so it ships as HTML.
+ * The 2026 lifting in full: the six goals, every top set since January, the
+ * estimates drawn from them, and the weeks off that explain the gaps. Not in
+ * the nav; `/program` links here and back.
  *
- * The build day is computed here and threaded down as `today` for the same
- * reason it is on the nutrition dashboard: a label that reads the clock during
- * render says one thing while pre-rendering and another on hydration.
+ * Server component: it reads the training files at build time, and only the
+ * charts ship any JavaScript. The build day is worked out here and handed down,
+ * so a label can't say one day while pre-rendering and another on hydration.
  */
 
 export const metadata = { title: "Training · Health" };
 
-/** How far back the charts look. Seven months puts the layoff in frame. */
-const CHART_LOOKBACK_DAYS = 212;
+/** How far before the August baseline the charts start. Seven months puts January's numbers and the layoff in frame. */
+const LOOKBACK_DAYS = 212;
+
+const unitOf = (g: GoalProgress["goal"]) => (g.metric === "weight" ? `lb × ${g.reps ?? 5}` : "reps");
+
+/** The sets of `reps` or more that beat every one before them. */
+function bests(sets: WorkoutSet[], exercise: string, reps: number) {
+  const out: { date: string; value: number; reps: number }[] = [];
+  const did = sets
+    .filter((s) => sameExercise(s.exercise, exercise) && (s.reps ?? 0) >= reps && s.weightLbs !== undefined)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  for (const s of did) {
+    const top = out[out.length - 1];
+    if (top && s.weightLbs! <= top.value) continue;
+    // Two in one session are one step.
+    if (top?.date === s.date) out.pop();
+    out.push({ date: s.date, value: s.weightLbs!, reps: s.reps! });
+  }
+  return out;
+}
 
 export default function TrainingPage() {
   const sets = readWorkouts();
   const sessions = readSessions();
   const breaks = readBreaks();
-  const checkins = readCheckins();
   const goals = readTrainingGoals();
   const today = toDateKey(new Date());
+  const from = addDays(goals.baselineOn || today, -LOOKBACK_DAYS);
 
   const latest = latestSession(sessions);
   const last = latest && trainingByDay([latest], sets, readLastStretch())[latest.date][0];
-
   const progress = goalProgress(goals, sets, today);
-  const week = weekStrip(sessions, breaks, today);
-  const gymThisWeek = gymSessionsIn(sessions, addDays(today, -6), today);
-  const daysThisWeek = trainingDaysIn(sessions, addDays(today, -6), today);
-  const dailyThisWeek = dailyDaysIn(sessions, addDays(today, -6), today);
-  const sinceDeload = weeksSinceDeload(sessions, breaks, today);
+  const bodyweight = bodyweightSeries(readCheckins(), sessions);
 
-  const chartWindowStart = goals.baselineOn
-    ? addDays(goals.baselineOn, -CHART_LOOKBACK_DAYS)
-    : addDays(today, -CHART_LOOKBACK_DAYS);
+  const lifts: LiftRow[] = goals.goals
+    .filter((g) => g.metric === "weight")
+    .map((g) => ({
+      id: g.id,
+      name: g.name,
+      target: g.target,
+      reps: g.reps ?? 5,
+      pace: { from: goals.baselineOn, fromValue: g.baseline, to: goals.deadline },
+      projection: projectionSeries(goals, g.id),
+      bests: bests(sets, g.exercise, g.reps ?? 5),
+      sets: liftSeries(sets, g.exercise).map(({ date, value, reps, source }) => ({ date, value, reps, source })),
+      maxes: rmSeries(sets, g.exercise),
+      note: g.note,
+    }));
 
-  const charted = goals.goals.filter(
-    (g): g is TrainingGoal => g.metric === "weight",
-  );
-  const bodyweight = bodyweightSeries(checkins, sessions);
-
-  const rmCharted = charted
-    .map((g) => ({ goal: g, points: rmSeries(sets, g.exercise) }))
-    .filter((r) => r.points.length > 0);
+  const off = [...breaks].filter((b) => b.start <= today).reverse();
+  const offDays = off.reduce((s, b) => s + dayNumber(b.end < today ? b.end : today) - dayNumber(b.start) + 1, 0);
+  const strip = { from: addDays(today, -6), to: today };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h1 className="text-lg font-semibold">Training</h1>
-        <Link
-          href="/program"
-          className="text-sm font-medium text-ink-2 underline decoration-hairline underline-offset-4 hover:text-ink"
-        >
-          See the full program →
-        </Link>
-        <p className="w-full text-sm text-muted">
-          Four gym sessions a week against a December 31st deadline. The log is{" "}
-          <code className="text-[13px]">data/workouts.csv</code>; the plan it is
-          checked against is <code className="text-[13px]">docs/training-plan.md</code>.
-        </p>
-      </div>
-
-      {/* Week strip — orienting, so it sits above the detail. */}
-      <div className="card p-4">
-        <WeekStrip
-          week={week}
-          gymThisWeek={gymThisWeek}
-          daysThisWeek={daysThisWeek}
-          dailyThisWeek={dailyThisWeek}
-          sinceDeload={sinceDeload}
-          end={today}
-          today={today}
-        />
-      </div>
-
-      {latest ? (
-        <div>
-          {/* Same label the dashboard column carries: this is the last thing
-              logged, not anything scheduled for today. */}
-          <h2 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
-            Last logged session · {formatDay(latest.date, today)}
-          </h2>
-          <SessionCard session={last!} facts={last!.facts} />
-        </div>
-      ) : (
-        <p className="card p-8 text-center text-sm text-muted">
-          No sessions logged yet. Tell Claude Code what you lifted and it lands in{" "}
-          <code>data/workouts.csv</code>.
-        </p>
-      )}
-
-      <GoalPace progress={progress} today={today} deadline={goals.deadline} />
-
-      {(charted.length > 0 || bodyweight.length > 0) && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {charted.map((g) => (
-            <LiftChart
-              key={g.id}
-              title={g.name}
-              unit={g.unit}
-              points={liftSeries(sets, g.exercise)}
-              pace={{
-                from: goals.baselineOn,
-                fromValue: g.baseline,
-                to: goals.deadline,
-                toValue: g.target,
-              }}
-              projection={projectionSeries(goals, g.id)}
-              breaks={breaks}
-              windowStart={chartWindowStart}
-              windowEnd={goals.deadline}
-              today={today}
-              colour={GOAL_COLOURS[g.id] ?? "var(--series-protein)"}
-            />
-          ))}
-          {bodyweight.length > 0 && (
-            <BodyweightChart points={bodyweight} target={CUT_TARGET} today={today} />
-          )}
-        </div>
-      )}
-
-      {rmCharted.length > 0 && (
-        <div>
-          <h2 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
-            Estimated maxes
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {rmCharted.map(({ goal, points }) => (
-              <RmChart
-                key={goal.id}
-                title={goal.name}
-                points={points}
-                breaks={breaks}
-                windowStart={chartWindowStart}
-                windowEnd={goals.deadline}
-                today={today}
-                colour={GOAL_COLOURS[goal.id] ?? "var(--series-protein)"}
-              />
-            ))}
-          </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted">
-            Each day&rsquo;s best set turned into an estimated 1-, 3- and 5-rep max with
-            the Epley formula, weight × (1 + reps ÷ 30). These are estimates, not weights
-            anyone lifted: formulas like this are off by about ±5–10%, more so the higher
-            the reps. A set of 5 lands on the 5-rep line exactly, so that line always
-            agrees with the log. The goals above only count real sets.
+    <div className="iron">
+      <div className="board">
+        <div className="iron-in">
+          <h1>Training</h1>
+          <p className="board-lede">
+            The 2026 goals and every top set since January. What each session was checked against is the{" "}
+            <Link href="/program">Program</Link>, and what comes next is <Link href="/next-block">Next Block (2027)</Link>.
           </p>
-        </div>
-      )}
-
-      {breaks.length > 0 && (
-        <section className="card overflow-hidden">
-          <header className="border-b border-hairline px-4 py-3">
-            <h2 className="text-base font-semibold">Interruptions</h2>
-            <p className="mt-0.5 text-xs leading-snug text-muted">
-              So a gap shows up as a break from training, not a break from tracking, and a
-              lift that came back lower has a reason next to it.
-            </p>
-          </header>
-          <ul className="divide-y divide-[color:var(--border)]">
-            {breaks.map((b) => {
-              const days = dayNumber(b.end) - dayNumber(b.start) + 1;
+          <ul className="figs figs-6 tnum">
+            {progress.map((p) => {
+              const { goal } = p;
+              if (goal.metric === "skill") {
+                return (
+                  <li key={goal.id} className="figs-words">
+                    <h2>{goal.name}</h2>
+                    <p>Counted by milestone and not by a number: a rim grab, a hang, an attempt.</p>
+                  </li>
+                );
+              }
+              const hit = p.current !== undefined && p.current >= goal.target;
               return (
-                <li key={`${b.start}-${b.kind}`} className="px-4 py-3">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <span className="text-[15px] font-medium">{b.label}</span>
-                    <span className="tnum text-xs text-muted">
-                      {formatDay(b.start, today)} – {formatDay(b.end, today)} ·{" "}
-                      {round(days / 7, 1)} weeks
-                    </span>
-                  </div>
-                  {b.note && (
-                    <p className="mt-0.5 text-xs leading-snug text-muted">{b.note}</p>
-                  )}
+                <li key={goal.id}>
+                  <h2>{goal.name}</h2>
+                  <p className="fig">
+                    {p.current ?? "–"}
+                    <small>{unitOf(goal)}</small>
+                  </p>
+                  <p data-hit={hit ? "" : undefined}>
+                    {hit ? (
+                      <>
+                        <Check size={13} /> {goal.baseline >= goal.target ? "Held since August" : `Hit on ${monthDay(p.currentSet!.date)}`}
+                      </>
+                    ) : (
+                      `Of ${goal.target}, on ${p.currentSet ? monthDay(p.currentSet.date) : "no set yet"}`
+                    )}
+                  </p>
+                  {p.projected !== undefined && <p>January&rsquo;s sheet: {round(p.projected)}</p>}
                 </li>
               );
             })}
           </ul>
-        </section>
-      )}
+        </div>
+      </div>
+
+      <div className="floor">
+        <div className="iron-in space-y-5 lg:space-y-6">
+          <TopSets lifts={lifts} breaks={breaks} from={from} start={goals.baselineOn} to={goals.deadline} today={today} />
+          <Maxes lifts={lifts} breaks={breaks} from={from} start={goals.baselineOn} to={goals.deadline} today={today} />
+
+          <div className="halves">
+            <div>
+              {last ? (
+                <section className="last">
+                  <h2 className="floor-head">
+                    Last session, <span>{dayName(latest!.date, today)}</span>
+                  </h2>
+                  <SessionCard session={last} facts={last.facts} />
+                </section>
+              ) : (
+                <p className="card empty">No sessions logged yet.</p>
+              )}
+            </div>
+            <div>
+              <div className="card strip-card">
+                <WeekStrip
+                  week={weekStrip(sessions, breaks, today)}
+                  gymThisWeek={gymSessionsIn(sessions, strip.from, strip.to)}
+                  daysThisWeek={trainingDaysIn(sessions, strip.from, strip.to)}
+                  dailyThisWeek={dailyDaysIn(sessions, strip.from, strip.to)}
+                  sinceDeload={weeksSinceDeload(sessions, breaks, today)}
+                  end={today}
+                  today={today}
+                />
+              </div>
+              {bodyweight.length > 0 && (
+                <div className="grows">
+                  <BodyweightChart points={bodyweight} target={CUT_TARGET} today={today} />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {off.length > 0 && (
+            <details className="card fold off">
+              <summary>
+                <h2>Time off</h2>
+                <span className="tnum">
+                  {off.length} stretches, {offDays} days
+                </span>
+                <Caret className="fold-caret" size={16} />
+              </summary>
+              <ul>
+                {off.map((b) => (
+                  <li key={b.start}>
+                    <h3>{b.label}</h3>
+                    <p className="tnum">{dateRange(b.start, b.end)}</p>
+                    {b.note && <p>{typeset(b.note)}</p>}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

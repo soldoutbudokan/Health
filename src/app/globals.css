@@ -261,12 +261,6 @@ body {
   }
 }
 
-/* Card titles were sized for a wide face; the condensed one needs a step up. */
-:is(h2, h3):is(.text-sm, .text-base):not(.arena *) {
-  font-size: 1.0625rem;
-  line-height: 1.3;
-}
-
 /* The bar across the top. Its tabs fill its height and the current one is
    underlined at its foot. It was a solid white pill until December 22, 2026, the
    brightest block on every page. */

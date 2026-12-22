@@ -116,20 +116,20 @@ into a client component that owns nothing but presentation:
 
 ```
 src/app/page.tsx           the log + the training files → <TodayView>, one selected day, two columns
-src/app/history/page.tsx   readLog() + readGoals()  →  <History entries goals … />
+src/app/history/page.tsx   the log + the goals → <History>, a range over charts and months
 src/app/foods/page.tsx     static catalog only, so client-side outright
-src/app/training/page.tsx  the training files →  cards, plus <LiftChart> islands
+src/app/training/page.tsx  the training files → the 2026 goals, <TopSets> and <Maxes>
 src/app/program/page.tsx   src/data/program.ts + the archived spreadsheet
 src/app/last-stretch/page.tsx  the plan file + the training files → <LastStretchCalendar>, one open day
 src/app/next-block/page.tsx    src/data/nextBlock.ts + the training files → <NextBlockCalendar>, one open day
 ```
 
-The two training pages have no page-level state, so they ship as HTML with the
-charts as the only client islands — hover is the only interaction on either.
+Training and Program have no page-level state, so they ship as HTML. The charts
+are the only client islands, and everything else that opens is a `<details>`.
 
 `node:fs` runs at build; the browser gets JSON baked into the HTML. Client state
-is limited to which day you are looking at, which blocks are folded, the 7/14/30/90
-range selector, chart hover, and the catalog's search and sort.
+is limited to which day you are looking at, which blocks are folded, History's
+range, the line on a chart, and the catalog's search and sort.
 
 **Nothing reads the clock during render.** The build day and hour are computed
 in the server component and threaded down as props, and `proteinStreak` — which
@@ -162,20 +162,20 @@ src/
 │  ├─ FoodCharts.tsx        Client: calories, protein, fiber and sodium on one line of days
 │  ├─ BodyweightChart.tsx   Client: the 7-day average over the mornings
 │  ├─ SleepChart.tsx        Client: each night from bed to waking
-│  ├─ TrendAxis.tsx         The dates and the two halves those charts share
+│  ├─ TrendAxis.tsx         The dates, ticks and two halves those charts share
 │  ├─ GoalTrendsChart.tsx   Client: the 2027 goals
-│  ├─ History.tsx           Client: range selector, daily table, export
+│  ├─ History.tsx           Client: a range, its averages, its charts and its months
+│  ├─ DayStrip.tsx          Client: the whole log as a cell a day, in the calendar's colours
+│  ├─ MonthLog.tsx          A fold a month, its average on the line and its days inside
 │  ├─ Meters.tsx            Rings and the macro split — presentational
 │  ├─ MealList.tsx          The day's log grouped by meal — presentational
 │  ├─ StatTiles.tsx         KPI tiles and the gap-closer panel
-│  ├─ TrendChart.tsx        Client: a bar chart with a readout, on /history
 │  ├─ SourceBadge.tsx       The provenance badge every food carries
 │  ├─ TrainingDay.tsx       The selected day's session, check-in and context
 │  ├─ WeekStrip.tsx         The last seven days as a strip, shared with /training
 │  ├─ LiftTable.tsx         A session as one table, planned and done
 │  ├─ SessionCard.tsx       That table with its verdict and its note
-│  ├─ GoalPace.tsx          Six goals against a line to December 31st
-│  ├─ LiftChart.tsx         Client: top sets over time, layoffs shaded
+│  ├─ LiftHistory.tsx       Client: the barbell lifts over 2026, lifted and estimated
 │  ├─ ArchiveTable.tsx      The old spreadsheet, as a record not as data
 │  ├─ LastStretchCalendar.tsx  Client: the 2026 weeks, one open day
 │  ├─ GoalClimb.tsx         Client: a 2026 lift's way to its target
@@ -229,12 +229,15 @@ nothing in it counts until a row in `data/log.csv` references it. Reusing a
 catalog id keeps the numbers consistent, which is why the Foods page shows each
 id next to its food.
 
-| Group | Count | Notes |
-|---|---|---|
-| Recipes | 34 entries | The 23 recipe files, plus a separate entry per serving-suggestion column — "Chicken Curry, curry only" vs "with 1 cup rice", "Niku Udon +1 egg" vs "+2 eggs" |
-| Packaged | 5 | Grenade Oreo White, Gatorade Recover Chocolate Caramel, the ON Gold Standard shake (with and without a splash of 2% milk), Starbucks venti iced sugar-free vanilla protein latte |
-| Pantry (Toronto) | 4 | The catered plate broken into scoops so a future visit can be logged component by component |
-| Staples | 16 | Rice, eggs, milk, skyr, oats, chicken breast, tuna, peanut butter, oil |
+| Group | What's in it |
+|---|---|
+| Recipes | The recipe files, plus a separate entry per serving-suggestion column: "Chicken Curry, curry only" and "with 1 cup rice", "Niku Udon +1 egg" and "+2 eggs" |
+| Packaged | Bars, shakes, drinks and snacks, off their panels |
+| Staples | Rice, eggs, milk, skyr, oats, chicken breast, tuna, oil |
+| Restaurants | Plates and dishes, looked up or worked out |
+| Catered | The Toronto plate broken into scoops, so a visit can be logged a component at a time |
+
+The Foods page counts each group on its filter, so no count is kept here.
 
 Every food carries its **provenance** as a badge (`recipe`, `label`, `staple`,
 `manual`) and a note saying where the number came from. A recipe estimate and a
@@ -287,8 +290,7 @@ There is no CSV export and no JSON backup. `data/log.csv` already *is* the CSV,
 one row per logged item, and a download that regenerated it would be a second
 copy that could disagree with the first. Git is the backup.
 
-**On Apple Health and Health Connect, honestly:** neither accepts a file
-directly. iOS Health has no import button, and Health Connect only takes data
+**On Apple Health and Health Connect:** neither accepts a file directly. iOS Health has no import button, and Health Connect only takes data
 from apps that write to it. The XML uses Apple's real
 `HKQuantityTypeIdentifierDietary*` schema so third-party importers (Health Auto
 Export, HealthFit, Simple Health Export) can read it. For everything that wants
@@ -357,11 +359,9 @@ too late to act on:
   what you were *meant* to do is feedback. Reported flatly, and extras don't
   count against the score: an added exercise is not a failure to do a different
   one.
-- **The pace tick** — every goal bar carries an upright mark showing where a
-  straight line from the August baseline to December 31st says you should be
-  today. "165 of 225" means nothing without knowing whether it is early or
-  late, and a bare percentage on a five-month goal reads as failure for four of
-  those months.
+- **The pace line** — each lift is drawn against a straight line from the August
+  baseline to December 31st, and against what January's spreadsheet expected.
+  "165 of 225" means nothing without knowing whether it is early or late.
 - **Shaded layoffs** — May's travel and June's fortnight of illness are drawn
   behind the charts. A lift that came back lower needs the explanation attached
   to it, and the contrast is informative in itself: the deadlift and squat rode

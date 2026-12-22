@@ -1,231 +1,249 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { FoodSource, Macros } from "@/lib/types";
-import {
-  BUILTIN_FOODS,
-  caloriesPerProteinGram,
-  foodLabel,
-  searchFoods,
-} from "@/lib/search";
+import type { Food } from "@/lib/types";
+import { PANTRY_FOODS } from "@/data/pantry";
+import { RECIPE_FOODS } from "@/data/recipes";
+import { RESTAURANT_FOODS } from "@/data/restaurants";
+import { PACKAGED_FOODS, STAPLE_FOODS } from "@/data/staples";
+import { BUILTIN_FOODS, caloriesPerProteinGram, foodLabel, searchFoods } from "@/lib/search";
 import { round } from "@/lib/nutrition";
-import { SourceBadge } from "@/components/SourceBadge";
+import { typeset } from "@/lib/labels";
+import { Caret, Cross } from "@/components/Marks";
+import { SourceBadge, sourceSentence } from "@/components/SourceBadge";
 
 /**
- * The catalog browser. A client component rather than a server one because
- * everything on it is interactive — filtering, sorting, searching — and none
- * of it is data from disk: the catalog is a static module, shipped with the
- * app and identical in every build.
+ * The catalog. A client component because everything on it is interactive and
+ * none of it is data from disk: the foods are a static module, the same in every
+ * build.
  *
- * It is a reference, not a log. Nothing here can be eaten, starred or deleted;
- * the ids are the useful output, because a row in `data/log.csv` that reuses a
- * catalog id inherits numbers that have already been checked.
+ * It is a reference, not a log. Nothing here can be eaten, starred or deleted.
+ * A row opens for its note and its id, and a log row that copies a catalog entry
+ * gets numbers that have already been checked.
+ *
+ * It was every note printed in full until December 22, 2026: 49,000 pixels of
+ * them, under filters that could reach 155 of the 413 foods.
  */
 
-const FILTERS: Array<{ key: FoodSource | "all"; label: string }> = [
-  { key: "all", label: "All" },
-  { key: "recipe", label: "Recipes" },
-  { key: "packaged", label: "Packaged" },
-  { key: "staple", label: "Staples" },
-  { key: "custom", label: "Manual" },
+const KINDS: { name: string; foods: Food[] }[] = [
+  { name: "All", foods: BUILTIN_FOODS },
+  { name: "Recipes", foods: RECIPE_FOODS },
+  { name: "Packaged", foods: PACKAGED_FOODS },
+  { name: "Staples", foods: STAPLE_FOODS },
+  { name: "Restaurants", foods: RESTAURANT_FOODS },
+  { name: "Catered", foods: PANTRY_FOODS },
 ];
+
+const SORTS = [
+  { key: "name", name: "A to Z" },
+  { key: "protein", name: "Most protein" },
+  { key: "cost", name: "Leanest" },
+] as const;
+
+/** How many stand open. The rest are behind a fold, so the page works without its JavaScript. */
+const SHOWN = 40;
+
+const kcal = (n: number) => round(n).toLocaleString("en-US");
+const grams = (n: number | undefined) => (n === undefined ? undefined : round(n, 1).toLocaleString("en-US"));
+
+/** A number in a column. Its decimal hangs in a slot of its own, so the units line up whether it has one or not. */
+function Num({ n }: { n: number | null | undefined }) {
+  if (n === undefined || n === null) return null;
+  const [whole, tenth] = round(n, 1).toLocaleString("en-US").split(".");
+  return (
+    <>
+      {whole}
+      <span className="tenth">{tenth && `.${tenth}`}</span>
+    </>
+  );
+}
 
 export default function Foods() {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
-  const [sort, setSort] = useState<"name" | "protein" | "cost">("name");
+  const [kind, setKind] = useState("All");
+  const [sort, setSort] = useState<(typeof SORTS)[number]["key"]>("name");
 
-  const shown = useMemo(() => {
-    let list = searchFoods(BUILTIN_FOODS, query, 500);
-    if (filter !== "all") list = list.filter((f) => f.source === filter);
-
-    if (sort === "protein") {
-      list = [...list].sort((a, b) => b.macros.protein - a.macros.protein);
-    } else if (sort === "cost") {
-      // Cheapest protein first. A food with no protein has no ratio at all, so
-      // it sorts to the bottom rather than to either extreme.
-      list = [...list].sort(
-        (a, b) =>
-          (caloriesPerProteinGram(a.macros) ?? Infinity) -
-          (caloriesPerProteinGram(b.macros) ?? Infinity),
-      );
-    } else if (!query) {
-      list = [...list].sort((a, b) => foodLabel(a).localeCompare(foodLabel(b)));
+  const found = useMemo(() => {
+    const from = KINDS.find((k) => k.name === kind)!.foods;
+    const list = searchFoods(from, query, 9999);
+    if (sort === "protein") return [...list].sort((a, b) => b.macros.protein - a.macros.protein);
+    if (sort === "cost") {
+      // Fewest calories a gram first. A food with no protein has no ratio, so it goes last.
+      const cost = (f: Food) => caloriesPerProteinGram(f.macros) ?? Infinity;
+      return [...list].sort((a, b) => cost(a) - cost(b));
     }
-    return list;
-  }, [query, filter, sort]);
+    // A search keeps its own order, the best match first.
+    return query ? list : [...list].sort((a, b) => foodLabel(a).localeCompare(foodLabel(b)));
+  }, [query, kind, sort]);
+
+  const rows = (foods: Food[]) => (
+    <ul>
+      {foods.map((f) => (
+        <Row key={f.id} food={f} />
+      ))}
+    </ul>
+  );
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-lg font-semibold">Foods</h1>
-        <p className="mt-1 text-sm text-muted">
-          {BUILTIN_FOODS.length} in the catalog, with the numbers already checked.
-          Log one by its id.
-        </p>
-      </div>
+    <div className="iron">
+      <div className="board">
+        <div className="iron-in">
+          <h1>Foods</h1>
+          <p className="board-lede">
+            {BUILTIN_FOODS.length} foods with their numbers checked. Open one for where they came from.
+          </p>
 
-      {/* A placeholder is not a label — it vanishes on the first keystroke and
-          screen readers announce the field as unnamed. */}
-      <input
-        id="food-filter"
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Filter foods…"
-        aria-label="Filter foods by name or brand"
-        className="w-full rounded-lg border border-hairline bg-surface-2 px-3.5 py-2.5 text-[15px] outline-none placeholder:text-muted"
-      />
+          <div className="find">
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+              <path
+                d="M13.2 13.2L18 18M15 8.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <input
+              id="food-filter"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Name, brand or kind of food"
+              aria-label="Search the foods by name, brand or kind"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            {query && (
+              <button type="button" onClick={() => setQuery("")} aria-label="Clear the search">
+                <Cross size={16} />
+              </button>
+            )}
+          </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Filter by source">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
-              aria-pressed={filter === f.key}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
-                filter === f.key
-                  ? "bg-surface-2 text-ink"
-                  : "text-ink-2 hover:bg-surface-2"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+          <div className="find-by">
+            <div className="chips tnum" role="group" aria-label="Kind">
+              {KINDS.map((k) => (
+                <button key={k.name} type="button" onClick={() => setKind(k.name)} aria-pressed={kind === k.name}>
+                  {k.name} <small>{k.foods.length}</small>
+                </button>
+              ))}
+            </div>
+            <div className="seg" role="group" aria-label="Order">
+              {SORTS.map((s) => (
+                <button key={s.key} type="button" onClick={() => setSort(s.key)} aria-pressed={sort === s.key}>
+                  {s.key === "name" && query ? "Best match" : s.name}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-        <label className="ml-auto flex items-center gap-1.5 text-xs text-muted">
-          Sort
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as typeof sort)}
-            className="rounded-lg border border-hairline bg-surface-2 px-2 py-1.5 text-xs text-ink outline-none"
-          >
-            <option value="name">Name</option>
-            <option value="protein">Most protein</option>
-            <option value="cost">Calories per gram of protein</option>
-          </select>
-        </label>
       </div>
 
-      {shown.length === 0 ? (
-        <p className="card p-8 text-center text-sm text-muted">
-          Nothing matches. The catalog only holds what ships with the app — a
-          one-off gets its numbers written straight into the log instead.
-        </p>
-      ) : (
-        <ul className="card divide-y divide-[color:var(--border)] overflow-hidden">
-          {shown.map((f) => (
-            <li key={f.id} className="flex items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="truncate text-[15px] font-medium">
-                    {foodLabel(f)}
-                  </span>
-                  <SourceBadge source={f.source} />
-                </div>
-                <div className="tnum truncate text-xs text-muted">
-                  {f.brand ? `${f.brand} · ` : ""}
-                  {f.per}
-                </div>
-                {/* Six columns don't fit a phone, so the same numbers wrap into
-                    a strip below the serving they're "per". */}
-                <MacroStrip macros={f.macros} />
-                {/* The id is what you hand Claude Code to log this thing. */}
-                <div className="mt-0.5 truncate font-mono text-[11px] text-muted">
-                  {f.id}
-                </div>
-                {f.note && (
-                  <div className="mt-1 line-clamp-2 text-xs leading-snug text-muted">
-                    {f.note}
-                  </div>
-                )}
-              </div>
-
-              <MacroColumns macros={f.macros} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="floor">
+        <div className="iron-in">
+          {found.length === 0 ? (
+            <p className="card empty">
+              Nothing matches &ldquo;{query}&rdquo;{kind !== "All" && ` in ${kind.toLowerCase()}`}. A one-off is logged with
+              its own numbers and never gets an entry here.
+            </p>
+          ) : (
+            <section className="card foods" data-sort={sort}>
+              <header className="food-line">
+                <h2 className="tnum" aria-live="polite">
+                  {found.length === 1 ? "1 food" : `${found.length} foods`}
+                </h2>
+                <span>kcal</span>
+                <span>
+                  <span>Protein</span>
+                  <span>Prot.</span>
+                </span>
+                <span>Carbs</span>
+                <span>Fat</span>
+                <span>Fiber</span>
+                <span>kcal a gram of protein</span>
+              </header>
+              {rows(found.slice(0, SHOWN))}
+              {found.length > SHOWN && (
+                <details className="fold foods-rest">
+                  <summary>
+                    <span className="tnum">The other {found.length - SHOWN}</span>
+                    <Caret className="fold-caret" size={16} />
+                  </summary>
+                  {rows(found.slice(SHOWN))}
+                </details>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
 
-/**
- * The per-serving numbers, aligned so the catalog can be read down a column
- * rather than across a row — which is the point of sorting it by one of them.
- *
- * Protein, carbs and fat carry the same three series colours the dashboard's
- * macro split uses. Fibre doesn't: it is logged less reliably than the macros,
- * and an absent value is *not recorded*, which is not the same as zero, so it
- * renders as a dash. The same goes for calories per gram of protein on a food
- * with no protein in it.
- */
-function MacroColumns({ macros: m }: { macros: Macros }) {
+/** A food, its serving and its numbers. Opens for the rest: the micros, the note, the source and the id. */
+function Row({ food: f }: { food: Food }) {
+  const m = f.macros;
   const cost = caloriesPerProteinGram(m);
+  const more = [
+    ["Carbs", grams(m.carbs), "g"],
+    ["Fat", grams(m.fat), "g"],
+    ["Fiber", grams(m.fiber), "g"],
+    ["Sugar", grams(m.sugar), "g"],
+    ["Sodium", m.sodium === undefined ? undefined : kcal(m.sodium), "mg"],
+  ] as const;
 
   return (
-    <div className="tnum hidden shrink-0 gap-3 text-right text-[11px] text-muted sm:flex">
-      <Column label="kcal" value={round(m.calories)} />
-      <Column
-        label="prot"
-        value={round(m.protein, 1)}
-        color="var(--series-protein)"
-      />
-      <Column label="carb" value={round(m.carbs, 1)} color="var(--series-carbs)" />
-      <Column label="fat" value={round(m.fat, 1)} color="var(--series-fat)" />
-      <Column
-        label="fibre"
-        value={m.fiber === undefined ? "—" : round(m.fiber, 1)}
-      />
-      <Column
-        label="kcal/g P"
-        value={cost === null ? "—" : round(cost, 1)}
-        width="w-14"
-      />
-    </div>
-  );
-}
-
-function Column({
-  label,
-  value,
-  color,
-  width = "w-10",
-}: {
-  label: string;
-  value: string | number;
-  color?: string;
-  width?: string;
-}) {
-  return (
-    <span className={`${width} whitespace-nowrap`}>
-      <span
-        className="block text-sm font-semibold text-ink"
-        style={color ? { color } : undefined}
-      >
-        {value}
-      </span>
-      {label}
-    </span>
-  );
-}
-
-function MacroStrip({ macros: m }: { macros: Macros }) {
-  const cost = caloriesPerProteinGram(m);
-
-  return (
-    <div className="tnum mt-1 flex flex-wrap gap-x-2 text-xs text-muted sm:hidden">
-      <span className="font-semibold text-ink">{round(m.calories)} kcal</span>
-      <span style={{ color: "var(--series-protein)" }}>
-        {round(m.protein, 1)}g P
-      </span>
-      <span style={{ color: "var(--series-carbs)" }}>{round(m.carbs, 1)}g C</span>
-      <span style={{ color: "var(--series-fat)" }}>{round(m.fat, 1)}g F</span>
-      <span>{m.fiber === undefined ? "—" : `${round(m.fiber, 1)}g`} fibre</span>
-      <span className="text-ink">
-        {cost === null ? "—" : round(cost, 1)} kcal/g P
-      </span>
-    </div>
+    <li>
+      <details className="fold">
+        <summary className="food-line tnum">
+          <div>
+            <p className="meal-name">
+              {typeset(foodLabel(f))} <SourceBadge source={f.source} />
+            </p>
+            <p className="meal-sub">
+              {f.brand && `${f.brand}, `}
+              {/* "1 order" stays on one line. */}
+              {typeset(f.per).replace(/^(\d+) /, "$1\u00a0")}
+              <span className="food-cost">{cost !== null && `, ${grams(cost)} kcal a gram of protein`}</span>
+            </p>
+          </div>
+          <span>{kcal(m.calories)}</span>
+          <span className="prot">
+            <Num n={m.protein} />
+          </span>
+          <span>
+            <Num n={m.carbs} />
+          </span>
+          <span>
+            <Num n={m.fat} />
+          </span>
+          <span>
+            <Num n={m.fiber} />
+          </span>
+          <span>
+            <Num n={cost} />
+          </span>
+          <Caret className="fold-caret meal-caret" />
+        </summary>
+        <div className="meal-more">
+          <p className="tnum">
+            {more
+              .filter(([, v]) => v !== undefined)
+              .map(([name, v, unit]) => `${name} ${v}\u00a0${unit}`)
+              .join(", ")}
+            {more.some(([, v]) => v === undefined) &&
+              `. No ${more
+                .filter(([, v]) => v === undefined)
+                .map(([name]) => name.toLowerCase())
+                .join(" or ")} recorded`}
+            .
+          </p>
+          {f.note && <p>{typeset(f.note)}</p>}
+          <p>
+            {sourceSentence(f.source)} Its id is <code>{f.id}</code>.
+          </p>
+        </div>
+      </details>
+    </li>
   );
 }
