@@ -17,7 +17,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1c1c1a",
+  // The bar in light. `Nav` keeps it on the bar's colour after that.
+  themeColor: "#f7f6f3",
   width: "device-width",
   initialScale: 1,
 };

@@ -19,9 +19,9 @@ import type { SetupCue } from "@/lib/lastStretch";
  *    the breath, so the brace is taken in the position the rep starts from.
  *  - each cue is the words said in the head, so reading the titles top to
  *    bottom is the whole routine.
- *  - the type gets heavier toward the last cue, which is the only one on
- *    chalk. It is worded as a push at the floor, an outside target, which is
- *    the kind of cue that produces force.
+ *  - the type gets heavier toward the last cue, which is the only one with the
+ *    card's colours turned over. It is worded as a push at the floor, an
+ *    outside target, which is the kind of cue that produces force.
  *  - the line above it is a set already in the log, as proof.
  *
  * It lays out by its own width (`.setup` in `iron.css`): one column beside a
@@ -30,8 +30,7 @@ import type { SetupCue } from "@/lib/lastStretch";
  *
  * Nothing here is clickable or saves anything: this page's ticks are derived
  * from the log, and a checklist that kept its own ticks would be a second
- * writer. The colours are the nav's iron and chalk, so no macro or status
- * colour is borrowed.
+ * writer. The colours are the nav's, so no macro or status colour is borrowed.
  */
 
 type Cue = { cue: string; detail: string };

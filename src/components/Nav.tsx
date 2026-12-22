@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -17,12 +18,20 @@ const LINKS: { href: string; label: string; year?: string }[] = [
   { href: "/last-stretch", label: "Last Stretch", year: "(2026)" },
 ];
 
+/** A phone paints its status bar in `theme-color`, so that follows the bar under it: chalk, iron or Next Block's navy. */
+function tintStatusBar() {
+  const bar = document.querySelector(".site-nav");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (bar && meta) meta.setAttribute("content", getComputedStyle(bar).backgroundColor);
+}
+
 /** Light unless this button has said otherwise. The system's setting has no say. */
 function flipTheme() {
   const root = document.documentElement;
   const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
   root.setAttribute("data-theme", next);
   localStorage.setItem("nc-theme", next);
+  tintStatusBar();
 }
 
 function ThemeToggle() {
@@ -57,6 +66,7 @@ export function Nav() {
   const home = () => {
     if (pathname === "/") window.dispatchEvent(new Event(TO_TODAY));
   };
+  useEffect(tintStatusBar, [pathname]);
 
   return (
     <header className="site-nav">

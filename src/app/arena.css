@@ -117,7 +117,15 @@ body:has(> main > .arena) {
   background: var(--arena-apron);
 }
 body:has(> main > .arena) .site-nav {
+  --nav-ink: #c9c8c1;
+  --nav-on-bg: #f0efec;
+  --nav-shadow: none;
+  --series-protein: #3987e5;
   background: var(--arena-apron);
+}
+:root[data-theme="dark"] body:has(> main > .arena) .site-nav {
+  --nav-ink: #a3a29b;
+  --nav-on-bg: #efeee9;
 }
 
 .arena :is(p, dd, li) {

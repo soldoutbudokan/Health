@@ -78,6 +78,8 @@ import { blockPhases, blockSeason, latestLoads } from "@/lib/nextBlockCalendar";
  */
 
 export const metadata = { title: "Next Block (2027) · Health" };
+/** `--arena-apron`, so the phone's status bar is navy from the first paint. */
+export const viewport = { themeColor: "#101e38" };
 
 const display = Big_Shoulders({ subsets: ["latin"], variable: "--font-arena-display" });
 const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-arena-body" });

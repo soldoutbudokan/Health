@@ -170,7 +170,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Health — snapshot</title>
-<meta name="theme-color" content="#1c1c1a">
+<meta name="theme-color" content="#f7f6f3">
 <style>
 ${css}
 </style>

@@ -339,8 +339,8 @@ Longer reasoning goes in `docs/training-plan.md`.
 - **One selected day, two columns**: food left, training right, both showing only
   what was logged that day. An empty day is empty. Only `/last-stretch` and
   `/next-block` schedule; never put a planned session anywhere else.
-- The dark board across the top is the selected day, with the week strip. Under it are
-  the tiles, the meals and the trend charts on the left, and the 2027 goals, the
+- The board across the top is the selected day, with the week strip. Under it are the
+  tiles, the meals and the trend charts on the left, and the 2027 goals, the
   calendar, bodyweight and sleep on the right. On a phone the calendar stays above the
   meals, the charts and bodyweight below them, then training, the goals and sleep last.
 - The two columns end level on every day: the charts and the calendar's rows stretch
@@ -380,15 +380,17 @@ Longer reasoning goes in `docs/training-plan.md`.
 - **Dates are local, never UTC.** Use `toDateKey()`, not `toISOString()`.
 - The nav shows Today, Next Block (2027) and Last Stretch (2026). History, Foods,
   Training and Program build but aren't linked; leave them out of the nav. They follow
-  Last Stretch's pattern: what the page is and its figures on the dark board, cards on
-  the floor, and long lists in folds. History's range drives every average, chart and
+  Last Stretch's pattern: what the page is and its figures on the board, cards on the
+  floor, and long lists in folds. History's range drives every average, chart and
   month on it, and no average counts the build day. A day on History links to that day
   on Today, `/#2026-12-11`, and the nav's Today always goes back to the build day.
 - Two-part time axes name both parts and break the baseline between them. The lift
   charts narrow January to July, since two numbers and a layoff is all they hold.
 - **The site opens light**, whatever the phone or laptop is set to, at the owner's word
   on December 22, 2026. Dark is only the button in the bar. Don't add a
-  `prefers-color-scheme` rule.
+  `prefers-color-scheme` rule. Light is light all the way up: the bar, the board and an
+  opened day too, so no dark panels in it. Next Block's navy scoreboard is the exception,
+  the look he picked on November 4.
 - The skin is Iron (`src/app/iron.css`) everywhere but `/next-block`, which wears
   `.arena` (`arena.css`). A restyle changes surfaces and type, never content or what a
   colour means. No text under 12px, and text from the data prints through `typeset()`.

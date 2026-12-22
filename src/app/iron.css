@@ -1,14 +1,15 @@
 /*
  * The board and the floor: the layout the Iron pages share since December 22,
- * 2026. The nav bar runs down into a dark board that carries the headline, on
- * Today the selected day and on Last Stretch the four goals, and everything
- * that stands behind it sits on the floor in chalk panels. Next Block has the
- * same shape in its own colours (arena.css).
+ * 2026. The nav bar runs down into a board that carries the headline, on Today
+ * the selected day and on Last Stretch the four goals, and everything that
+ * stands behind it sits on the floor in chalk panels. Next Block has the same
+ * shape in its own colours (arena.css).
  *
- * `.board` takes the dark theme's tokens whatever the theme is, so a ring or a
- * chip on it uses the step validated for a dark ground. Labels are sentence
- * case and nothing is set under 12px. Imported by globals.css, because the
- * snapshot inlines only the front page's stylesheet.
+ * The board follows the theme, chalk in light and iron in dark, so a control on
+ * it takes `--control` and a day opened inside a panel takes `--slab`: either
+ * would vanish in the board's own colour. Labels are sentence case and nothing
+ * is set under 12px. Imported by globals.css, because the snapshot inlines only
+ * the front page's stylesheet.
  */
 main:has(> .iron) {
   max-width: none;
@@ -31,14 +32,26 @@ main:has(> .iron) {
 }
 /* The board and the bar above it are one surface in either theme. */
 :root {
-  --board: #1c1c1a;
+  --board: #f7f6f3;
+  --slab: #ffffff;
+  --slab-ring: 2px;
+  --notch: 0.71875rem;
+  --slab-2: #f0eee9;
+  --control: #e8e6e0;
   --protein-text: #1c62b8;
-  /* Carbs on the board, where the orange means calories. */
-  --macro-carbs: #b9b7ad;
+  /* Carbs on the board, where the orange means calories. The grey is dark here
+     and pale in dark mode: a middle one is the fat's green to a deutan eye. */
+  --macro-carbs: #66655f;
 }
 :root[data-theme="dark"] {
   --board: #0f0f0e;
+  --slab: #0f0f0e;
+  --slab-ring: 0px;
+  --notch: 0.875rem;
+  --slab-2: #2d2d2b;
+  --control: #212120;
   --protein-text: #6fadf5;
+  --macro-carbs: #b9b7ad;
 }
 .floor {
   padding-block: 1rem 4rem;
@@ -1831,10 +1844,15 @@ main:has(> .iron) {
   }
 }
 
-/* A piece of the board, for a day opened inside a panel. */
+/* A day opened inside a panel: a white sheet that wears the picked tile's ring
+   in light, a piece of the board in dark. */
 .slab {
+  --surface-2: var(--slab-2);
+  /* The tile's ring stands a pixel off it, so this one lines up from a pixel out. */
+  margin-inline: calc(var(--slab-ring) / -2);
   border-radius: 3px;
-  background: var(--board);
+  background: var(--slab);
+  box-shadow: 0 0 0 var(--slab-ring) var(--text-primary);
   color: var(--text-primary);
 }
 
@@ -2138,12 +2156,13 @@ main:has(> .iron) {
 .ls-under::before {
   content: "";
   position: absolute;
-  top: -0.375rem;
+  top: calc(var(--notch) / -2 + 0.0625rem);
   left: calc((var(--col) + 0.5) * 100% / 7);
-  width: 0.875rem;
-  height: 0.875rem;
-  margin-left: -0.4375rem;
-  background: var(--board);
+  width: var(--notch);
+  height: var(--notch);
+  margin-left: calc(var(--notch) / -2);
+  background: var(--slab);
+  box-shadow: calc(var(--slab-ring) * -1) calc(var(--slab-ring) * -1) var(--text-primary);
   transform: rotate(45deg);
 }
 .ls-day > header {
@@ -2335,7 +2354,7 @@ main:has(> .iron) {
 .ls-ramp li[data-top] {
   font-weight: 700;
 }
-/* The trap bar's checklist, in the nav's iron and chalk. It lays out by its own
+/* The trap bar's checklist, in the nav's colours. It lays out by its own
    width: a slab's half is one column, the heavy day's card is wide. */
 .setup {
   container-type: inline-size;
@@ -2633,7 +2652,7 @@ main:has(> .iron) {
   display: flex;
   overflow: hidden;
   border-radius: 3px;
-  background: var(--surface-1);
+  background: var(--control);
 }
 .seg button {
   min-height: 2.75rem;
@@ -3824,7 +3843,7 @@ main:has(> .iron) {
   border: 1px solid;
   border-color: var(--border-strong);
   border-radius: 3px;
-  background: var(--surface-1);
+  background: var(--control);
   padding-inline: 2.875rem;
   font-size: 1.0625rem;
   color: var(--text-primary);
@@ -3858,7 +3877,7 @@ main:has(> .iron) {
 .chips button {
   min-height: 2.75rem;
   border-radius: 3px;
-  background: var(--surface-1);
+  background: var(--control);
   padding-inline: 0.75rem;
   font-weight: 500;
   color: var(--text-secondary);

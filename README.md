@@ -150,7 +150,7 @@ src/
 │  ├─ last-stretch/page.tsx Server: the 2026 plan, ticked from the log
 │  ├─ next-block/page.tsx   Server: the 2027 plan, ticked from the log
 │  ├─ globals.css           Tokens, the nav and what every page shares
-│  ├─ iron.css              The rubber floor and the dark board, on every page but one
+│  ├─ iron.css              The rubber floor and the board, on every page but one
 │  └─ arena.css             The court, on /next-block
 ├─ components/
 │  ├─ Nav.tsx               The site's navigation
