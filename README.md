@@ -198,6 +198,7 @@ src/
    ├─ nextBlockCalendar.ts  Pure: the same for 2027, and each lift's last sets.
    ├─ planCompare.ts        Pure: a session against its plan, for both pages that show one.
    ├─ planLoads.ts          Pure: the weights a planned day prints.
+   ├─ planMarks.ts          Pure: both plans' lifting days and deloads, as dates.
    ├─ dayTraining.ts        Pure: a logged session as the pages show it.
    ├─ foodDays.ts           Pure: the calendar's days and weeks.
    ├─ sleep.ts              Pure: a check-in's night, and the averages of them.

@@ -204,8 +204,11 @@ December 14. What's left is buffer.
 - When a session stalls or is skipped, the weight repeats and later rows slide.
 - A `full-body`, `conditioning` or `other` day is written out in `DAY_PLANS` in
   `src/data/lastStretchDays.ts`. Change it in the same commit as its row. The note
-  prints above that list, so it says only what the list doesn't.
+  prints above that list, so it says only what the list doesn't. `big` heads the tile
+  and the opened day in two or three words, "Ride 45".
 - Ticks come from `sessions.csv`. Nothing on the page is clickable to save.
+- A tile keeps its session's colour from the plan to the log. A missed day says so in a
+  word, with no red cross. An optional day counts only when it was done.
 - The stretch ends January 3, whatever the bench is doing. The daily routine came
   off on December 15; don't put it back unasked.
 - BC, December 24 to about January 10: one gym day a week, a bike every other day,
@@ -258,9 +261,9 @@ paused press and arms, knees. Sunday Zone 2 with the run first, then hips.
   more than 10% past the longest of the past 30 days.** A sore shin, Achilles or knee
   repeats a row and slides the rest; hard breathing doesn't.
 - Wednesday adds a second run from March 3, 15 minutes and then 20, if February left
-  no joint sore. It is on a treadmill at 1%, at `RUN_SPEED`: 5.2 mph, then 5.3, 5.5 and 5.6 by block. The race is the Toronto
-  Waterfront half, October 17, 2027, in about 2 hours, which is 6.6 mph at 1%.
-
+  no joint sore. It is on a treadmill at 1%, at `RUN_SPEED`: 5.2 mph, then 5.3, 5.5 and
+  5.6 by block. The race is the Toronto Waterfront half, October 17, 2027, in about 2
+  hours, which is 6.6 mph at 1%.
 - Every cardio card carries a pace challenge, `challengeFor()` in
   `src/lib/cardioChallenge.ts`: 1% faster at the same level on the same machine, the
   next level at 5%. On easy days it counts only if he can still talk. None in a
@@ -280,7 +283,8 @@ jump of about 28 in.
   lift's own rule.
 - `BC_ENDS` and the BC row in `data/breaks.csv` move together.
 - `LOADS` has one entry a lift: start, basis, rule. When a trial finds a real number,
-  change the start. A guess is marked `guess`.
+  change the start. A guess is marked `guess`, there and in `PRESS_TOOLS`: take the mark
+  out in the commit that logs the first real set.
 - A deload card prints one weight the plates or pins can make, from `deloadOf()` and
   the lift's `kit`, and those sets don't count as its last ones the week after.
 - A new lift needs a stick figure under its `LoadId` in `src/data/exerciseAnims/`,
@@ -354,8 +358,13 @@ Longer reasoning goes in `docs/training-plan.md`.
 - The goals chart (`goalTrends()`) shows resting heart rate, each week's longest run,
   the incline press by tool and the approach jump, plotted from a goal's second
   reading and printed as a line of text before that. It is computed on the server so
-  the plan's data stays out of the dashboard's bundle. `/training` still charts the
-  2026 lifts.
+  the plan's data stays out of the dashboard's bundle. A goal goes by one name on every
+  page.
+- The 2026 lifts are on `/training`: what was lifted on one card, the estimated single
+  on another, so an estimate never sits on the scale the goals are read from. Light days
+  don't feed the estimate.
+- The strip of seven days counts lifting and deloads against the two plans
+  (`planMarks()`), never against a fixed four a week.
 - Bodyweight draws the 7-day average, with each morning as a faint dot and 175–178
   shaded.
 - Sleep draws each night as a bar from bed to waking, in weekly averages and then a
@@ -372,7 +381,8 @@ Longer reasoning goes in `docs/training-plan.md`.
   Training and Program build but aren't linked; leave them out of the nav. They follow
   Last Stretch's pattern: what the page is and its figures on the dark board, cards on
   the floor, and long lists in folds. History's range drives every average, chart and
-  month on it, and no average counts the build day.
+  month on it, and no average counts the build day. A day on History links to that day
+  on Today, `/#2026-12-11`, and the nav's Today always goes back to the build day.
 - Two-part time axes name both parts and break the baseline between them. The lift
   charts narrow January to July, since two numbers and a layoff is all they hold.
 - **The site opens light**, whatever the phone or laptop is set to, at the owner's word
@@ -385,9 +395,9 @@ Longer reasoning goes in `docs/training-plan.md`.
 
 **Tried and removed. Don't bring back unasked:** a calories-burned estimate, a
 wattage estimate, tonnage charts, a "latest session" card, browser storage and gist
-sync, API routes (`output: "export"` fails the build on one). Estimated 1/3/5RM
-curves on `/training` are the one estimate allowed, and nothing estimated feeds a
-goal's grade.
+sync, API routes (`output: "export"` fails the build on one). The estimated single on
+`/training`, with its 3RM and 5RM beside it, is the one estimate allowed, and nothing
+estimated feeds a goal's grade.
 
 **Don't invent units.** The old spreadsheet mixes pounds with machine pin numbers,
 so it is shown verbatim on `/program` and nothing computes on it.
