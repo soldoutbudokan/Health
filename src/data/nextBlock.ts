@@ -1040,7 +1040,7 @@ export function slotMinutes(slot: Slot): number {
 /** Which piece names a day when several share it: the heavy day, then bench, jumps, cardio. */
 export const KIND_RANK: Record<PieceKind, number> = { heavy: 0, bench: 1, jump: 2, cardio: 3, joint: 4 };
 
-/** One piece of a day, with minutes where the piece is Zone 2. */
+/** One piece of a day, with minutes where the day sets them: Zone 2's, and the longer heavy day in BC. */
 export interface Slot {
   id: PieceId;
   minutes?: number;
@@ -1309,7 +1309,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
 export const BC_WEEK: WeekDay[] = [
   {
     day: "Mon",
-    slots: [{ id: "H" }],
+    slots: [{ id: "H", minutes: 70 }],
     detail: "The week's gym day in BC. Approach jumps go first, 3 × 3, if that gym has the headroom the house doesn't. Then the heavy day as written, with two more sets of incline press on a second tool, 8 to 12 reps, in place of the dips, and lateral raises, 2 × 12 to 15, since nothing else this week has a machine. That keeps it near 70 minutes. The trap bar is 240, or the nearest load under it on that gym's bar. If the gym day lands on another day, swap the two.",
   },
   {
