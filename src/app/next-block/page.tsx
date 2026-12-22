@@ -34,7 +34,7 @@ import {
   type WeekDay,
 } from "@/data/nextBlock";
 import { NextBlockCalendar } from "@/components/NextBlockCalendar";
-import { Caret, Check } from "@/components/Marks";
+import { Caret } from "@/components/Marks";
 import { NextBlockSeason } from "@/components/NextBlockSeason";
 import { StillFigures } from "@/components/StillFigures";
 import { Part, hueOf, type HeavyExtras, type LatestMap } from "@/components/NextBlockSession";
@@ -66,11 +66,10 @@ import { blockPhases, blockSeason, latestLoads } from "@/lib/nextBlockCalendar";
  * the owner's: resting heart rate, the vertical a dunk needs and the best
  * incline press on each tool, each with its date.
  *
- * A second pass the same day took the page from eleven phone screens to about
- * six. The week was drawn three times, so the normal week and the short ones
- * share a section; each goal keeps its two numbers in view and folds the how
- * away; and the dates went under Reference, since the chart, the calendar and
- * the goals already carry all but one of them.
+ * It was eleven phone screens long that morning and is about four and a half
+ * now. Each goal keeps its two numbers in view and folds the how away; one block
+ * of the calendar stands open; and what is only looked up, the short weeks, the
+ * dates and the finished lifts among it, is under Reference.
  *
  * A day in the week opens to its sessions, asked for on November 29, 2026:
  * each tile is the `<summary>` of a `<details>`, and the seven share a name so
@@ -102,35 +101,30 @@ function filmed(): { inches: string; date: string } | undefined {
   return { inches: verticalFromAirTime(air).toFixed(1), date: last };
 }
 
-/**
- * A header box: where the figure stands and where it is meant to get to, in
- * the goals' two colours. Each number has its own caption, so neither can be
- * taken for the other.
- */
-function Stat({
-  label,
-  now,
-  under,
-  goal,
-  goalUnder,
-}: {
-  label: string;
-  now?: string;
+/** A number and what it is. `now` is where something stands, in the goals' orange. */
+interface Figure {
+  now?: boolean;
+  value: string;
   under: string;
-  goal: string;
-  goalUnder: string;
-}) {
+}
+
+/**
+ * A header box: where the figure stands and where it is meant to get to, in the
+ * goals' two colours. Each number has its own caption, so neither can be taken
+ * for the other. Only what has been measured is here, since December 22, 2026:
+ * a dash apiece for a jump, a machine and dumbbells nobody had logged made half
+ * the header blank.
+ */
+function Stat({ label, figures }: { label: string; figures: Figure[] }) {
   return (
-    <div className="nb-stat">
+    <div className="nb-stat" data-figures={figures.length}>
       <dt>{label}</dt>
-      <dd className="nb-stat-now">
-        <b className="tnum">{now ?? "–"}</b>
-        <span>{under}</span>
-      </dd>
-      <dd>
-        <b className="tnum">{goal}</b>
-        <span>{goalUnder}</span>
-      </dd>
+      {figures.map((f) => (
+        <dd key={f.under} className={f.now ? "nb-stat-now" : undefined}>
+          <b className="tnum">{f.value}</b>
+          <span>{f.under}</span>
+        </dd>
+      ))}
     </div>
   );
 }
@@ -234,7 +228,11 @@ function goalNow(checkins: Checkin[], sets: WorkoutSet[], weight?: { date: strin
     .filter((s) => s.durationMin !== undefined && runNames.some((n) => sameExercise(s.exercise, n)))
     .sort((a, b) => a.durationMin! - b.durationMin!)
     .at(-1);
-  const now: Record<string, { figure?: string; unit?: string; under: string; target: string; targetUnder?: string }> = {
+  /** `what` names the reading where there is room; a phone has the goal's own name beside it. */
+  const now: Record<
+    string,
+    { figure?: string; unit?: string; what?: string; under: string; target: string; targetUnder?: string }
+  > = {
     "Resting heart rate": {
       figure: hr ? `${hr.restingHrBpm}` : undefined,
       unit: "bpm",
@@ -252,23 +250,26 @@ function goalNow(checkins: Checkin[], sets: WorkoutSet[], weight?: { date: strin
     Dunk: {
       figure: jump ? verticalFromAirTime(jump.airTimeS).toFixed(1) : undefined,
       unit: "in",
-      under: jump ? `Approach jump, ${shortDay(jump.date)}` : "No jump filmed yet",
+      what: jump && "Approach jump, ",
+      under: jump ? shortDay(jump.date) : "No jump filmed yet",
       target: `${DUNK.measured ? "" : "~"}${dunkVerticalIn} in`,
       targetUnder: "by the first try, May 22",
     },
     "Half marathon": {
       figure: run ? `${round(run.durationMin!)}` : undefined,
       unit: "min",
-      under: run ? `Longest run, ${shortDay(run.date)}` : "No run logged yet",
+      what: run && "Longest run, ",
+      under: run ? shortDay(run.date) : "No run logged yet",
       target: `${RUN_TOP} min`,
       targetUnder: "by Jun 6, then 2 hours on Oct 17",
     },
     "Chest, arms and shoulders": {
       figure: chest ? `${chest.chestIn}` : undefined,
       unit: "in",
-      under: chest ? `Chest tape, ${shortDay(chest.date)}` : "No tape yet",
+      what: chest && "Chest tape, ",
+      under: chest ? shortDay(chest.date) : "No tape yet",
       target: "Bigger",
-      targetUnder: "by the tape and the mirror",
+      targetUnder: "by tape and mirror",
     },
   };
   return now;
@@ -345,11 +346,12 @@ export default function NextBlockPage() {
     .filter((c) => c.restingHrBpm !== undefined)
     .sort((a, b) => a.date.localeCompare(b.date))
     .at(-1);
-  const presses = PRESS_TOOLS.map((tool) => ({
-    id: tool.id,
-    short: tool.short,
-    best: bestPress(workouts, tool.log),
-  }));
+  const presses = PRESS_TOOLS.flatMap((tool): Figure[] => {
+    const best = bestPress(workouts, tool.log);
+    return best
+      ? [{ now: true, value: typeset(`${best.weightLbs} × ${best.reps}`), under: `${tool.short}, ${shortDay(best.date)}` }]
+      : [];
+  });
   const jump = filmed();
   const on = NORMAL_WEEK.filter((d) => d.slots.length > 0);
   const phases = blockPhases(sessions, workouts, today);
@@ -360,7 +362,6 @@ export default function NextBlockPage() {
   const lifts = GOALS.filter((g) => g.state !== "new");
   const before = today < BLOCK_START;
   const inside = !before && today <= BLOCK_END;
-  const flat = bestWeight(workouts, "Bench press", 5);
   const behind = KEY_DATES.filter((d) => d.until < today);
   const ahead = KEY_DATES.filter((d) => d.until >= today);
 
@@ -401,30 +402,22 @@ export default function NextBlockPage() {
           <dl className="nb-stats">
             <Stat
               label="Resting heart rate"
-              now={hr && `${hr.restingHrBpm}`}
-              under={hr ? shortDay(hr.date) : "None logged"}
-              goal={`${RESTING_HR.min}–${RESTING_HR.max}`}
-              goalUnder="bpm, the goal"
+              figures={[
+                ...(hr ? [{ now: true, value: `${hr.restingHrBpm}`, under: shortDay(hr.date) }] : []),
+                { value: `${RESTING_HR.min}–${RESTING_HR.max}`, under: "bpm, the goal" },
+              ]}
             />
             <Stat
               label="Vertical for a dunk"
-              now={jump?.inches}
-              under={jump ? shortDay(jump.date) : "None yet"}
-              goal={`${DUNK.measured ? "" : "~"}${dunkVerticalIn}`}
-              goalUnder={DUNK.measured ? "in" : "in, estimated"}
+              figures={[
+                ...(jump ? [{ now: true, value: jump.inches, under: shortDay(jump.date) }] : []),
+                {
+                  value: `${DUNK.measured ? "" : "~"}${dunkVerticalIn}`,
+                  under: DUNK.measured ? "in" : "in, estimated",
+                },
+              ]}
             />
-            <div className="nb-stat nb-stat-press">
-              <dt>Incline press best</dt>
-              {presses.map((p) => (
-                <dd key={p.id} className="nb-stat-now">
-                  <b className="tnum">{p.best ? typeset(`${p.best.weightLbs} × ${p.best.reps}`) : "–"}</b>
-                  <span>
-                    {p.short}
-                    {p.best && `, ${shortDay(p.best.date)}`}
-                  </span>
-                </dd>
-              ))}
-            </div>
+            <Stat label="Incline press best" figures={presses} />
           </dl>
           <NextBlockSeason season={season} />
         </div>
@@ -451,38 +444,13 @@ export default function NextBlockPage() {
           <Section
             id="week"
             title="The week"
-            sub="Four fixed sessions, and Wednesday's floats to any free weekday. Monday is heavy because the machines are free then. The weekend is fasted, so it gets the jumps and the cardio."
+            sub="Four fixed sessions, and Wednesday's floats to any free weekday. Monday is heavy because the machines are free then. The weekend is fasted, so it gets the jumps and the cardio. A week with fewer free days is under Reference."
           >
             <ol className="nb-wks">
               {NORMAL_WEEK.map((d, i) => (
                 <WeekTile key={d.day} day={d} index={{ all: i, on: on.indexOf(d) }} heavy={heavy} latest={latest} />
               ))}
             </ol>
-
-            <h3 className="nb-sub">When fewer weekdays are free</h3>
-            <p className="nb-sub-note">
-              Four heavy days in a month hold the goals; a month of cardio is what moves the heart rate.
-              Sunday&apos;s 75 minutes gives way to the block&apos;s own figure once that is longer.
-            </p>
-            {SHORT_WEEKS.filter((w) => w.weekdays.length < 3).map((w) => (
-              <div key={w.free} className="nb-short">
-                <p className="nb-short-free">
-                  <span className="nb-fig">{w.free}</span> free
-                </p>
-                <ol className="nb-short-days">
-                  {ORDINAL.map((nth, i) =>
-                    w.weekdays[i] ? (
-                      <ShortDay key={nth} when={nth} slots={w.weekdays[i]} />
-                    ) : (
-                      <li key={nth} aria-hidden="true" />
-                    ),
-                  )}
-                  <ShortDay when="Sat" slots={w.saturday} />
-                  <ShortDay when="Sun" slots={w.sunday} />
-                </ol>
-                {w.note && <p className="nb-short-note">{typeset(w.note)}</p>}
-              </div>
-            ))}
           </Section>
 
           <Section id="goals" title="The goals">
@@ -496,18 +464,19 @@ export default function NextBlockPage() {
                         <summary>
                           <h3>{g.name}</h3>
                           <p className="nb-goal-now">
-                            {n.figure ? (
+                            {n.figure && (
                               <b>
                                 {n.figure} <small>{n.unit}</small>
                               </b>
-                            ) : (
-                              <b aria-hidden="true">–</b>
                             )}
-                            <span>{n.under}</span>
+                            <span>
+                              {n.what && <span className="nb-goal-what">{n.what}</span>}
+                              {n.under}
+                            </span>
                           </p>
-                          <p>
+                          <p className="nb-goal-to">
                             <b>{n.target}</b>
-                            <span>{n.targetUnder}</span>
+                            <span>{n.targetUnder && typeset(n.targetUnder)}</span>
                           </p>
                           <Caret className="nb-caret" size={16} />
                         </summary>
@@ -517,17 +486,6 @@ export default function NextBlockPage() {
                   );
                 })}
               </ul>
-              <div className="nb-lifts">
-                <h3>The 2026 lifts</h3>
-                <ul>
-                  {lifts.map((g) => (
-                    <li key={g.name} data-open={g.state === "open" || undefined}>
-                      {g.state === "done" && <Check size={15} />}
-                      <span>{g.name}</span> <b>{g.state === "done" ? g.target : `${flat?.weightLbs ?? 0} of ${g.target}, set aside`}</b>
-                    </li>
-                  ))}
-                </ul>
-              </div>
             </div>
           </Section>
 
@@ -555,6 +513,32 @@ export default function NextBlockPage() {
                     ))}
                   </ol>
                 </div>
+              </Fold>
+
+              <Fold title="When fewer weekdays are free">
+                <p className="nb-lede">
+                  Four heavy days in a month hold the goals; a month of cardio is what moves the heart rate.
+                  Sunday&apos;s 75 minutes gives way to the block&apos;s own figure once that is longer.
+                </p>
+                {SHORT_WEEKS.filter((w) => w.weekdays.length < 3).map((w) => (
+                  <div key={w.free} className="nb-short">
+                    <p className="nb-short-free">
+                      <span className="nb-fig">{w.free}</span> free
+                    </p>
+                    <ol className="nb-short-days">
+                      {ORDINAL.map((nth, i) =>
+                        w.weekdays[i] ? (
+                          <ShortDay key={nth} when={nth} slots={w.weekdays[i]} />
+                        ) : (
+                          <li key={nth} aria-hidden="true" />
+                        ),
+                      )}
+                      <ShortDay when="Sat" slots={w.saturday} />
+                      <ShortDay when="Sun" slots={w.sunday} />
+                    </ol>
+                    {w.note && <p className="nb-short-note">{typeset(w.note)}</p>}
+                  </div>
+                ))}
               </Fold>
 
               <Fold title="The incline press, three ways">

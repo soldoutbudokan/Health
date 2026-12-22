@@ -336,11 +336,13 @@ export function NextBlockCalendar({
 }) {
   const all = phases.flatMap((p) => p.weeks.flatMap((w) => w.days));
   const inside = today >= BLOCK_START && today <= BLOCK_END;
-  const at = Math.max(0, phases.findIndex((p) => p.weeks.some((w) => w.days.some((d) => d.date === today))));
+  const found = phases.findIndex((p) => p.weeks.some((w) => w.days.some((d) => d.date === today)));
+  // The block today is in, the first one before it all starts, the last one after.
+  const at = found >= 0 ? found : today > BLOCK_END ? phases.length - 1 : 0;
   // Today's drawer starts open when there is something in it.
   const now = all.find((d) => d.date === today);
   const { selected, select, close, onKeyDown } = useDrawer(inside && now && now.slots.length + now.logged.length > 0 ? today : "");
-  const [open, setOpen] = useState<string[]>(() => phases.slice(at, at + 2).map((p) => p.id));
+  const [open, setOpen] = useState<string[]>([phases[at].id]);
   const day = all.find((d) => d.date === selected);
 
   const everything = open.length === phases.length;

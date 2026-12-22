@@ -287,12 +287,14 @@ measured reach replaces `DUNK.reachIn`, which is an estimate.
 - A day fills when any session is logged on it, and a passed empty day fades. It is
   never a red miss.
 - The tiles in "The week" are `<details>` so the snapshot keeps them. No second week
-  diagram.
+  diagram: the short weeks are a fold under Reference.
 - The header has three boxes, resting heart rate, the dunk and the incline press
   bests, sharing the full width, then the season on one chart. `blockSeason()` draws
-  that from the plan's dates, so it needs no edit.
+  that from the plan's dates, so it needs no edit. A box or a goal prints a number once
+  there is one, never a dash.
 - An opened day leads with the weight to load, and the press comes first on its own
-  line of three tools. A folded block says its `gist` until it starts, then its count.
+  line of three tools. Only the block today is in, or the first one before January 4,
+  starts open. A folded block says its `gist` until it starts, then its count.
 
 **Not built.** The new sessions have no `program.ts` entries. The leg press,
 pushdown, reverse curl, wrist curl and dumbbell press starts are guesses.
