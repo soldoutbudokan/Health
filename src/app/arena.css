@@ -978,13 +978,17 @@ details[open] > summary .nb-caret {
     font-size: 0.8125rem;
   }
   .nb-tile {
-    padding-left: 0.1875rem;
+    padding-inline: 0.125rem 0;
+  }
+  .nb-weekdays span {
+    padding-left: 0.125rem;
   }
   .nb-tile-name {
     font-size: 0.875rem;
   }
   .nb-tile-sub {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
+    letter-spacing: -0.02em;
   }
 }
 @media (min-width: 640px) {

@@ -585,7 +585,7 @@ export default function NextBlockPage() {
                     {PRESS_LINES.map((l) => (
                       <tr key={l.id}>
                         <th scope="row">
-                          {l.line} <small>{l.reps}</small>
+                          {typeset(l.line)} <small>{typeset(l.reps)}</small>
                         </th>
                         {PRESS_TOOLS.map((t) => (
                           <td key={t.id}>{pressWeight(l.id, t.id)}</td>
