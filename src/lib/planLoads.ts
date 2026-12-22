@@ -68,6 +68,14 @@ export function plannedNumber(plan: PlanDay, exercise: string): number | undefin
   return undefined;
 }
 
+/** The weight of the sets after the top one, where the plan takes some off. */
+export function plannedBackoff(plan: PlanDay, exercise: string): number | undefined {
+  if (sameExercise(exercise, "Trap bar deadlift")) return plan.trapBarBackoff;
+  if (sameExercise(exercise, "Smith machine squat")) return plan.squatBackoff;
+  if (sameExercise(exercise, "Bench press")) return plan.benchBackoff;
+  return undefined;
+}
+
 /** Reps the plan sets for a lift, where it overrides the program's. */
 export function plannedReps(plan: PlanDay, exercise: string): number | undefined {
   if (sameExercise(exercise, "Trap bar deadlift")) return plan.trapBarReps;

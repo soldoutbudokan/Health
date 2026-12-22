@@ -1,27 +1,34 @@
 import { round } from "@/lib/nutrition";
 import { dayName, typeset } from "@/lib/labels";
 import { clockAt, hoursAsleep, nightOf } from "@/lib/sleep";
-import {
-  breakOn,
-  dailyDaysIn,
-  gymSessionsIn,
-  trainingDaysIn,
-  weekStrip,
-  weeksSinceDeload,
-} from "@/lib/training";
+import { breakOn, type PlanMarks } from "@/lib/training";
 import type { Checkin, Session, TrainingBreak } from "@/lib/trainingTypes";
 import type { DaySession } from "@/lib/dayTraining";
-import { WeekStrip, stripStart } from "@/components/WeekStrip";
+import { WeekStrip } from "@/components/WeekStrip";
 
-/** The morning's readings as figures. Only what was taken is shown. */
-function CheckinFacts({ checkin }: { checkin: Checkin }) {
-  const facts: { what: string; value: string; unit?: string; sub?: string }[] = [];
+/**
+ * The morning's readings as figures. Only what was taken is shown. `charted`
+ * marks the two with a chart of their own, which a phone reads a card away.
+ */
+function CheckinFacts({ checkin, average }: { checkin: Checkin; average?: number }) {
+  const facts: { what: string; value: string; unit?: string; sub?: string; charted?: boolean }[] = [];
   if (checkin.bodyweightLbs !== undefined) {
-    facts.push({ what: "Weight", value: `${round(checkin.bodyweightLbs, 1)}`, unit: "lb" });
+    facts.push({
+      what: "Weight",
+      value: `${round(checkin.bodyweightLbs, 1)}`,
+      unit: "lb",
+      sub: average === undefined ? undefined : `7-day average ${round(average, 1)}`,
+      charted: true,
+    });
   }
   const night = nightOf(checkin);
   if (night) {
-    facts.push({ what: "Sleep", value: hoursAsleep(night), sub: `${clockAt(night.bed)} to ${clockAt(night.wake)}` });
+    facts.push({
+      what: "Sleep",
+      value: hoursAsleep(night),
+      sub: `${clockAt(night.bed)} to ${clockAt(night.wake)}`,
+      charted: true,
+    });
   }
   if (checkin.restingHrBpm !== undefined) {
     facts.push({ what: "Resting heart rate", value: `${checkin.restingHrBpm}`, unit: "bpm" });
@@ -37,7 +44,7 @@ function CheckinFacts({ checkin }: { checkin: Checkin }) {
       {facts.length > 0 && (
         <dl className="tday-facts">
           {facts.map((f) => (
-            <div key={f.what}>
+            <div key={f.what} data-charted={f.charted ? "" : undefined}>
               <dt>{f.what}</dt>
               <dd className="fig tnum">
                 {f.value}
@@ -59,14 +66,16 @@ function CheckinFacts({ checkin }: { checkin: Checkin }) {
  * are in `SessionCard`, on the floor. The site never schedules here, so an
  * empty day is empty, not a plan.
  *
- * The check-in keeps its height and the strip its place at the foot, so the
- * board holds still while the days go by.
+ * The strip stands at the foot of the board and grows into whatever the day
+ * leaves it.
  */
 export function TrainingSummary({
   done,
   sessions,
   breaks,
+  plan,
   checkins,
+  average,
   date,
   today,
 }: {
@@ -74,19 +83,21 @@ export function TrainingSummary({
   done: DaySession[];
   sessions: Session[];
   breaks: TrainingBreak[];
+  plan: PlanMarks;
   checkins: Checkin[];
+  /** Bodyweight's 7-day average on the day, when it was weighed. */
+  average?: number;
   date: string;
   today: string;
 }) {
   const checkin = checkins.find((c) => c.date === date);
   const dayBreak = breakOn(breaks, date);
-  const from = stripStart(date);
 
   return (
     <div className="tday">
       <section className="tday-morning">
         <h2>Morning check-in</h2>
-        {checkin ? <CheckinFacts checkin={checkin} /> : <p className="tday-none">None logged.</p>}
+        {checkin ? <CheckinFacts checkin={checkin} average={average} /> : <p className="tday-none">None logged.</p>}
       </section>
       <section>
         <h2>Training</h2>
@@ -105,15 +116,7 @@ export function TrainingSummary({
           </p>
         )}
       </section>
-      <WeekStrip
-        week={weekStrip(sessions, breaks, date)}
-        gymThisWeek={gymSessionsIn(sessions, from, date)}
-        daysThisWeek={trainingDaysIn(sessions, from, date)}
-        dailyThisWeek={dailyDaysIn(sessions, from, date)}
-        sinceDeload={weeksSinceDeload(sessions, breaks, date)}
-        end={date}
-        today={today}
-      />
+      <WeekStrip sessions={sessions} breaks={breaks} plan={plan} end={date} today={today} />
     </div>
   );
 }

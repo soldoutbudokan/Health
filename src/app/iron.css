@@ -148,6 +148,11 @@ main:has(> .iron) {
 
 /* ---------------------------------------- the day, food left and training right */
 
+/* The page holds a picked square still itself. */
+.today {
+  overflow-anchor: none;
+}
+
 .day {
   margin-top: 1rem;
 }
@@ -319,6 +324,19 @@ main:has(> .iron) {
 .tday-card {
   padding: 1rem;
 }
+/* On a phone the weight stands in its own chart one card up, and the night in
+   another, so the check-in keeps what neither shows. */
+.tday-card .tday-facts > [data-charted],
+.tday-card .tday-morning:not(:has(.tday-note, .tday-facts > :not([data-charted]))) {
+  display: none;
+}
+.tday-card .tday-morning:not(:has(.tday-note, .tday-facts > :not([data-charted]))) + section {
+  border-top: 0;
+  padding-top: 0;
+}
+.tday-card .tday-facts:not(:has(> :not([data-charted]))) {
+  display: none;
+}
 @media (min-width: 640px) {
   .tday-card {
     padding-inline: 1.25rem;
@@ -346,15 +364,27 @@ main:has(> .iron) {
   .dials {
     margin-top: 1rem;
   }
-  /* The rule above the training holds its place from day to day, and the strip
-     keeps to the foot of the board. */
+  /* The strip takes the height the check-in and the training leave, so the
+     board has no hole on a quiet day. */
   .tday-morning {
-    min-height: 9.875rem;
+    min-height: 7.625rem;
   }
   .tday > .strip-week {
-    margin-top: auto;
-    border-top: 0;
-    padding-top: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .tday .strip {
+    flex: 1;
+  }
+  .tday .strip li {
+    display: flex;
+    flex-direction: column;
+  }
+  .tday .strip li > div {
+    height: auto;
+    min-height: 3.25rem;
+    flex: 1;
   }
 }
 
@@ -542,8 +572,16 @@ main:has(> .iron) {
   padding: 1rem;
 }
 .gap-need {
-  margin-block: 0.25rem 0.75rem;
+  margin-top: 0.25rem;
   color: var(--text-secondary);
+}
+.gap-head {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 0.625rem 0.25rem;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  color: var(--text-muted);
 }
 .gap-need b {
   color: var(--text-primary);
@@ -663,6 +701,9 @@ main:has(> .iron) {
 }
 .meals .meal-more p {
   line-height: 1.45;
+}
+.meals-day strong {
+  font-weight: inherit;
 }
 .meals-day {
   border-top: 2px solid;
@@ -930,26 +971,37 @@ main:has(> .iron) {
 }
 /* The height never changes with the day, or the squares would move under a finger. */
 .cal-read {
-  min-height: 4.3125rem;
+  min-height: 5.75rem;
   margin-block: 0.25rem 0.75rem;
   color: var(--text-secondary);
 }
 .cal-read b {
   color: var(--text-primary);
 }
-.cal-read p {
+.cal-read p:first-child {
   display: flex;
+  gap: 0.75rem;
 }
-.cal-read p + p {
-  flex-direction: column;
+.cal-sum {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.875rem;
+}
+.cal-says {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.cal-says i {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+  border-radius: 2px;
+  background: var(--fill);
 }
 @media (min-width: 640px) {
   .cal-read {
-    min-height: 2.875rem;
-  }
-  .cal-read p + p {
-    flex-direction: row;
-    gap: 0.875rem;
+    min-height: 4.3125rem;
   }
 }
 .cal-read a {
@@ -966,14 +1018,16 @@ main:has(> .iron) {
 .cal-grid {
   display: grid;
   grid-template-columns: 1.625rem repeat(7, minmax(0, 1fr)) 4.375rem;
+  grid-auto-rows: 2.25rem;
   gap: 0.25rem;
 }
 /* The weeks standing open. Their rows grow with the card. */
 .cal-weeks {
   flex: 1;
-  grid-auto-rows: minmax(2rem, 1fr);
+  grid-auto-rows: minmax(2.25rem, 1fr);
 }
 .cal-heads {
+  grid-auto-rows: auto;
   margin-bottom: 0.25rem;
   font-size: 0.8125rem;
   line-height: 1.3;
@@ -1017,16 +1071,16 @@ main:has(> .iron) {
 .cal-cell > span > i[data-met] {
   opacity: 1;
 }
-.cal-cell[data-state="both"] {
+:is(.cal-cell, .cal-says i, .cal-pale i)[data-state="both"] {
   --fill: var(--status-good);
 }
-.cal-cell[data-state="protein"] {
+:is(.cal-cell, .cal-says i, .cal-pale i)[data-state="protein"] {
   --fill: var(--status-warning);
 }
-.cal-cell[data-state="calories"] {
+:is(.cal-cell, .cal-says i, .cal-pale i)[data-state="calories"] {
   --fill: var(--status-serious);
 }
-.cal-cell[data-state="neither"] {
+:is(.cal-cell, .cal-says i, .cal-pale i)[data-state="neither"] {
   --fill: var(--status-critical);
 }
 .cal-cell:is([data-state="both"], [data-state="protein"], [data-state="calories"], [data-state="neither"]) {
@@ -1054,7 +1108,6 @@ main:has(> .iron) {
 .cal-cell[data-state="out"] {
   padding-bottom: 0;
   color: var(--text-muted);
-  opacity: 0.7;
 }
 button.cal-cell:hover {
   outline: 2px solid color-mix(in srgb, var(--text-primary) 45%, transparent);
@@ -1106,6 +1159,13 @@ button.cal-cell:hover {
   min-height: 0;
   border: 0;
   font: inherit;
+}
+/* The whole word where there's room for it. */
+.cal-swap i {
+  font-style: normal;
+}
+.cal-swap > :first-child {
+  display: none;
 }
 .cal-week > span[data-met="yes"] {
   border-color: var(--status-good);
@@ -1177,6 +1237,17 @@ button.cal-cell:hover {
 .cal-key .cal-cell > span {
   bottom: 0.4375rem;
 }
+/* Every state has its paler one. */
+.cal-key .cal-pale {
+  display: flex;
+  overflow: hidden;
+  padding: 0;
+}
+.cal-pale i {
+  flex: 1;
+  align-self: stretch;
+  background: color-mix(in srgb, var(--fill) 42%, var(--surface-1));
+}
 .cal-foot {
   margin-top: 0.875rem;
   border-top: 1px solid;
@@ -1185,87 +1256,32 @@ button.cal-cell:hover {
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
-.cal-card {
-  z-index: 20;
-  padding: 0.75rem;
-  font-size: 0.8125rem;
-  pointer-events: none;
-}
-.cal-card > p {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  color: var(--text-secondary);
-}
-.cal-card > p > b {
-  font-size: 0.9375rem;
-  color: var(--text-primary);
-}
-.cal-card > p:has(> i) {
-  justify-content: flex-start;
-  align-items: center;
-}
-.cal-card > p > i {
-  width: 0.625rem;
-  height: 0.625rem;
-  flex: none;
-  border-radius: 1px;
-  box-shadow: inset 0 0 0 1px var(--border-strong);
-}
-.cal-card dl {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-block: 0.625rem 0.25rem;
-  border-top: 1px solid;
-  border-color: var(--border);
-  padding-top: 0.5rem;
-}
-.cal-card dt {
-  color: var(--text-muted);
-}
-.cal-meter {
-  margin-block: 0.5rem;
-}
-.cal-meter p {
-  display: flex;
-  justify-content: space-between;
-}
-.cal-meter p span:first-child {
-  color: var(--text-muted);
-}
-.cal-meter div {
-  position: relative;
-  height: 6px;
-  margin-top: 0.1875rem;
-  border-radius: 1px;
-  background: var(--surface-2);
-}
-.cal-meter div > i {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  border-radius: 1px;
-}
-.cal-meter div > u {
-  position: absolute;
-  top: -2px;
-  width: 2px;
-  height: 10px;
-  margin-left: -1px;
-  background: var(--text-primary);
-}
 @media (min-width: 640px) {
   .cal {
     padding: 1rem 1.25rem 1.25rem;
   }
   .cal-grid {
-    grid-template-columns: 2.25rem repeat(7, minmax(0, 1fr)) 6.25rem;
+    grid-template-columns: 2.25rem repeat(7, minmax(0, 1fr)) 6.625rem;
   }
   .cal-week {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
     padding-left: 0.5rem;
+  }
+  .cal-grid {
+    grid-auto-rows: 2rem;
+  }
+  .cal-weeks {
+    grid-auto-rows: minmax(2rem, 1fr);
+  }
+  .cal-heads {
+    grid-auto-rows: auto;
+  }
+  .cal-swap > :first-child {
+    display: inline;
+  }
+  .cal-swap > :last-child {
+    display: none;
   }
   .cal-cell > span {
     right: 30%;
@@ -1399,6 +1415,11 @@ button.cal-cell:hover {
   stroke: var(--text-primary);
   stroke-width: 1.5;
 }
+.fc-mean {
+  stroke: var(--text-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 1.5 3.5;
+}
 .fc-target,
 .fc-plateau {
   position: absolute;
@@ -1412,6 +1433,9 @@ button.cal-cell:hover {
   padding-left: 0.375rem;
   transform: translateY(-50%);
 }
+.fc-target-mean {
+  color: var(--text-muted);
+}
 .fc-plateau {
   padding: 0 0 0.1875rem 0.125rem;
   text-shadow:
@@ -1419,6 +1443,11 @@ button.cal-cell:hover {
     0 0 3px var(--surface-1),
     0 0 2px var(--surface-1);
   transform: translateY(-100%);
+}
+.fc-plateau[data-corner] {
+  padding: 0 0.25rem 0.0625rem 0.125rem;
+  background: var(--surface-1);
+  transform: translateY(calc(-100% + 0.25rem));
 }
 .fc .legend {
   margin-top: 0.75rem;
@@ -1432,11 +1461,48 @@ button.cal-cell:hover {
   background: var(--away);
   box-shadow: inset 0 0 0 1px var(--border-strong);
 }
+.legend .fc-key-mean {
+  height: 0;
+  border-top: 2px dotted;
+  border-color: var(--text-primary);
+  border-radius: 0;
+}
+.legend .fc-key-band {
+  background: color-mix(in srgb, var(--series-protein) 28%, transparent);
+}
+/* Half fiber's, half sodium's, the two rows that have it. */
 .legend .fc-key-floor {
   border-radius: 0;
-  border-top: 2px solid;
-  border-color: var(--series-fat);
-  background: color-mix(in srgb, var(--series-fat) 38%, transparent);
+  background:
+    linear-gradient(90deg, var(--series-fat) 50%, var(--text-muted) 0) top / 100% 2px no-repeat,
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--series-fat) 38%, transparent) 50%,
+      color-mix(in srgb, var(--text-muted) 38%, transparent) 0
+    );
+}
+.legend .bw-key-line {
+  height: 2px;
+  border-radius: 0;
+  background: var(--text-primary);
+}
+.legend .bw-key-dot {
+  width: 5px;
+  height: 5px;
+  margin-inline: 3.5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-muted) 60%, transparent);
+}
+.legend .bw-key-band {
+  background: color-mix(in srgb, var(--status-good) 20%, transparent);
+}
+:is(.bw, .sl) .legend {
+  margin-top: 0.5rem;
+}
+.legend .sl-key {
+  width: 0.4375rem;
+  height: 0.875rem;
+  background: color-mix(in oklab, var(--text-primary) 68%, var(--surface-1));
 }
 
 /* Weight and sleep stand one over the other, so they share an axis's width. */
@@ -1481,12 +1547,14 @@ button.cal-cell:hover {
   background: var(--text-muted);
   opacity: 0.6;
 }
+.bw-plot i[data-under] {
+  opacity: 0;
+}
 .bw-plot i[data-here] {
   width: 11px;
   height: 11px;
   margin: -5.5px;
   background: var(--text-primary);
-  box-shadow: 0 0 0 2px var(--surface-1);
   opacity: 1;
 }
 :is(.bw-plot, .sl-plot) .fc-scrub {
@@ -2544,10 +2612,12 @@ button.cal-cell:hover {
     align-items: center;
     justify-content: space-between;
   }
+  .figs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 @media (min-width: 900px) {
   .figs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2.5rem;
     margin-top: 2rem;
   }
@@ -2817,7 +2887,7 @@ button.cal-cell:hover {
 }
 @media (min-width: 768px) {
   .ml {
-    --cols: minmax(0, 1.3fr) repeat(6, minmax(0, 1fr)) minmax(0, 1.5fr);
+    --cols: minmax(7.25rem, 1.3fr) repeat(6, minmax(0, 1fr)) minmax(8.25rem, 1.5fr);
   }
   .ml > header {
     display: flex;
@@ -2845,6 +2915,7 @@ button.cal-cell:hover {
     position: static;
     width: auto;
     height: auto;
+    white-space: nowrap;
     clip-path: none;
   }
 }
@@ -3538,7 +3609,7 @@ button.cal-cell:hover {
   gap: 0.5rem;
 }
 .chips button {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   border-radius: 3px;
   background: var(--surface-1);
   padding-inline: 0.75rem;

@@ -141,9 +141,6 @@ export const GYM_SESSIONS: SessionType[] = [
 /** The cardio, whichever kind. A ride planned as `conditioning` is done by any of them. */
 export const CARDIO_SESSIONS: SessionType[] = ["conditioning", "intervals", "zone-2", "run"];
 
-/** Lifting days the plan asks for in a week: four through 2026, three in the 2027 block. */
-export const liftingTarget = (today: string): number => (today < "2027-01-04" ? 4 : 3);
-
 /**
  * What sort of work a set is. Drives how the session card groups things, so
  * these are presentation categories as much as physiological ones — the sled

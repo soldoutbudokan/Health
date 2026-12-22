@@ -23,7 +23,7 @@ import type { Checkin, WorkoutSet } from "./trainingTypes";
 export interface TrendPoint {
   date: string;
   value: number;
-  /** "100 × 5", "31 min · 5.1 km". */
+  /** "100 lb × 5", "31 min · 5.1 km". */
   label: string;
 }
 
@@ -86,7 +86,7 @@ export function goalTrends(checkins: Checkin[], sets: WorkoutSet[], from: string
       points: bestBy(mine, (s) => s.date, (s) => s.weightLbs! + s.reps! / 100).map((s) => ({
         date: s.date,
         value: s.weightLbs!,
-        label: `${round(s.weightLbs!, 1)} × ${s.reps}`,
+        label: `${round(s.weightLbs!, 1)} lb × ${s.reps}`,
       })),
     };
   }).filter((t) => t.points.length > 0);

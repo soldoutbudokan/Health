@@ -112,7 +112,7 @@ export function Dashboard({ entries, goals, builtOn, builtHour, hits, date }: Pr
             unit={loggedDays > 0 ? "a day" : undefined}
             hint={
               loggedDays > 0
-                ? `Target ${kcal(goal7)}${past7 === 0 ? "" : `, ${kcal(Math.abs(past7))} ${past7 > 0 ? "over" : "under"}`}${covers}`
+                ? `${past7 === 0 ? "On" : `${kcal(Math.abs(past7))} ${past7 > 0 ? "over" : "under"}`} target${covers}`
                 : "None of the seven logged"
             }
             tone={loggedDays > 0 && past7 <= 0 ? "good" : "neutral"}
@@ -123,7 +123,7 @@ export function Dashboard({ entries, goals, builtOn, builtHour, hits, date }: Pr
             unit={loggedDays > 0 ? "g a day" : undefined}
             hint={
               loggedDays > 0
-                ? `Target ${goals.proteinMin}–${goals.proteinMax}${covers}`
+                ? `Target ${goals.proteinMin}–${goals.proteinMax} g${covers}`
                 : "None of the seven logged"
             }
             tone={loggedDays > 0 && avg.protein >= goals.proteinMin ? "good" : "neutral"}
@@ -142,7 +142,7 @@ export function Dashboard({ entries, goals, builtOn, builtHour, hits, date }: Pr
           <StatTile
             label="Days on target"
             value={pct(hits.days)}
-            hint={`${pct(hits.weeks)} of weeks, since\u00a0${first ? monthDay(first) : "the start"}`}
+            hint={`${pct(hits.weeks)} of weeks. Since\u00a0${first ? monthDay(first) : "the start"}, trips\u00a0aside`}
           />
         </dl>
       </div>
@@ -156,8 +156,8 @@ export function Dashboard({ entries, goals, builtOn, builtHour, hits, date }: Pr
             remainingCalories={progress.calories.remaining}
             pace={
               pace.mealsLeft === 1
-                ? "One meal left today."
-                : `That is about ${round(pace.perMeal)}\u00a0g a meal across ${pace.mealsLeft} more.`
+                ? "with one meal left today"
+                : `about ${round(pace.perMeal)}\u00a0g a meal across ${pace.mealsLeft} more`
             }
           />
         )}

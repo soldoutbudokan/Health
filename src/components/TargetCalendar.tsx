@@ -1,14 +1,14 @@
 "use client";
 
-import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Goals, LogEntry, MealSlot } from "@/lib/types";
 import {
   addDays,
+  dayNumber,
   goalsOn,
   parseDateKey,
   round,
   targetStatus,
-  type HitRate,
   type TargetStatus,
 } from "@/lib/nutrition";
 import {
@@ -46,23 +46,28 @@ import type { TrendBreak } from "@/lib/trendWindow";
  *
  * Standing, like the charts: the weeks don't move with the selected day. It is
  * outlined, and any day since the log began can be picked. A day in the folded
- * weeks is named on the fold, which stays as it was left. The line under the
- * heading reads the day, since on a phone the rings are a screen away, and a
- * mouse or the keyboard also gets a card with the day's meters and its meals.
+ * weeks is named on the fold, which stays as it was left.
+ *
+ * The lines under the heading read the selected day, or whichever one is being
+ * pointed at, against its own target, since the calories have had two. They
+ * were half that and a card over the squares until later on December 22.
  */
 
-const STATUS: Record<TargetStatus, { color: string; label: string; detail: string }> = {
-  both: { color: "var(--status-good)", label: "Both met", detail: "Both targets met" },
-  protein: { color: "var(--status-warning)", label: "Protein only", detail: "Protein met, calories over" },
-  calories: { color: "var(--status-serious)", label: "Calories only", detail: "Calories met, protein short" },
-  neither: { color: "var(--status-critical)", label: "Neither", detail: "Calories over, protein short" },
+/** What each state is called, here and on History. */
+export const STATUS: Record<TargetStatus, string> = {
+  both: "Both met",
+  protein: "Calories over",
+  calories: "Protein short",
+  neither: "Both missed",
 };
 
-const SLOTS: MealSlot[] = ["breakfast", "lunch", "dinner", "snack"];
+const SLOTS: { slot: MealSlot; name: string }[] = [
+  { slot: "breakfast", name: "breakfast" },
+  { slot: "lunch", name: "lunch" },
+  { slot: "dinner", name: "dinner" },
+  { slot: "snack", name: "snacks" },
+];
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
-
-/** The hover card's width, so it can be kept inside the panel. */
-const CARD_W = 256;
 
 /** Weeks that stand open. The ones before them fold, so a phone's meals don't start lower every week. */
 const OPEN_WEEKS = 8;
@@ -77,10 +82,9 @@ interface Props {
   builtOn: string;
   /** The diet breaks, paler rather than left out. */
   breaks: TrendBreak[];
-  /** Days and weeks on target, without the breaks and with them. */
-  hits: Record<"home" | "all", { days: HitRate; weeks: HitRate }>;
   selected: string;
-  onSelect: (date: string) => void;
+  /** The day, and its square, so the page can hold it still. */
+  onSelect: (date: string, square: HTMLElement) => void;
 }
 
 interface Spot {
@@ -89,12 +93,10 @@ interface Spot {
   week: boolean;
 }
 
-export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected, onSelect }: Props) {
+export function TargetCalendar({ entries, goals, builtOn, breaks, selected, onSelect }: Props) {
   const section = useRef<HTMLElement>(null);
-  /** What the line under the heading reads, while it isn't the selected day. */
+  /** What the lines under the heading read, while it isn't the selected day. */
   const [spot, setSpot] = useState<Spot | null>(null);
-  /** Where the card goes. Never set by a finger. */
-  const [card, setCard] = useState<{ x: number; top: number; bottom: number; width: number } | null>(null);
   /** The day the arrow keys are on. */
   const [cursor, setCursor] = useState<string | null>(null);
   const [unfolded, setUnfolded] = useState(false);
@@ -109,25 +111,9 @@ export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected
 
   if (entries.length === 0) return null;
 
-  const show = (next: Spot, el: HTMLElement) => {
-    const box = section.current?.getBoundingClientRect();
-    if (!box) return;
-    const r = el.getBoundingClientRect();
-    setSpot(next);
-    setCard({
-      x: r.left + r.width / 2 - box.left,
-      top: r.top - box.top,
-      bottom: r.bottom - box.top,
-      width: box.width,
-    });
-  };
-  const hide = () => {
-    setSpot(null);
-    setCard(null);
-  };
   const hover = (next: Spot) => ({
     onPointerEnter: (e: PointerEvent<HTMLElement>) => {
-      if (e.pointerType === "mouse") show(next, e.currentTarget);
+      if (e.pointerType === "mouse") setSpot(next);
     },
   });
 
@@ -183,22 +169,23 @@ export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected
         aria-label={[
           formatFullDay(date),
           t ? `${kcal(t.calories)} kcal, ${round(t.protein)} g protein` : "nothing logged",
-          status ? STATUS[status].detail.toLowerCase() : t && "in progress",
+          status ? STATUS[status].toLowerCase() : t && "in progress",
           away?.label,
         ]
           .filter(Boolean)
           .join(", ")}
         className="cal-cell tnum"
-        onClick={() => {
+        onClick={(e) => {
           setCursor(null);
-          onSelect(date);
+          setSpot(null);
+          onSelect(date, e.currentTarget);
         }}
         onKeyDown={(e) => keys(e, date)}
         onFocus={(e) => {
           setCursor(date);
-          if (e.currentTarget.matches(":focus-visible")) show({ date, week: false }, e.currentTarget);
+          if (e.currentTarget.matches(":focus-visible")) setSpot({ date, week: false });
         }}
-        onBlur={hide}
+        onBlur={() => setSpot(null)}
         {...hover({ date, week: false })}
         {...line}
       >
@@ -234,7 +221,6 @@ export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected
         className="cal-week tnum"
         data-away={w?.breakOnly ? "" : undefined}
         data-open={done ? undefined : ""}
-        // A tap reads the week in the line above; the card needs a mouse.
         onClick={() => setSpot({ date: monday, week: true })}
         {...hover({ date: monday, week: true })}
       >
@@ -244,15 +230,18 @@ export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected
     );
   };
 
+  /** The month most of a week is in, named on its first such week and on the top row, unless the fold above has said it. */
+  const monthOf = (monday: string) => addDays(monday, 3);
+  const named = (monday: string, i: number, standing: boolean) =>
+    monthOf(monday).slice(0, 7) !== monthOf(addDays(monday, -7)).slice(0, 7) || (i === 0 && !(standing && unfolded));
+
   const grid = (shown: string[], standing = false) => (
     <div className={standing ? "cal-grid cal-weeks" : "cal-grid"}>
       {shown.flatMap((monday, i) => {
         const days = Array.from({ length: 7 }, (_, k) => addDays(monday, k));
-        // Named on the row its first falls in, and on the top row whatever that holds.
-        const named = days.find((d) => d.endsWith("-01")) ?? (i === 0 ? monday : undefined);
         return [
           <span key={`month-${monday}`} className="cal-month">
-            {named && parseDateKey(named).toLocaleDateString("en-US", { month: "short" })}
+            {named(monday, i, standing) && parseDateKey(monthOf(monday)).toLocaleDateString("en-US", { month: "short" })}
           </span>,
           ...days.map((d) => cell(d, i === 0)),
           average(monday),
@@ -269,24 +258,20 @@ export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected
       ))}
       <div className="cal-week">
         <span>kcal</span>
-        <span>prot.</span>
+        <span className="cal-swap">
+          <i>Protein</i>
+          <i>Prot.</i>
+        </span>
       </div>
     </div>
   );
 
   const older = mondays.filter((m) => m < openFrom);
-  const place: CSSProperties | undefined = card
-    ? {
-        width: CARD_W,
-        left: Math.max(4, Math.min(card.x - CARD_W / 2, card.width - CARD_W - 4)),
-        // Above the cell when there's room, which keeps the pointer off it.
-        ...(card.top > 220 ? { top: card.top - 8, transform: "translateY(-100%)" } : { top: card.bottom + 8 }),
-      }
-    : undefined;
-  const { home, all } = hits;
+  // A day in the log's run with nothing in it, which is drawn as one.
+  const gaps = dayNumber(builtOn) - dayNumber(first) + 1 > totals.size + (totals.has(builtOn) ? 0 : 1);
 
   return (
-    <section ref={section} id="calendar" className="card cal" onMouseLeave={hide}>
+    <section ref={section} id="calendar" className="card cal" onMouseLeave={() => setSpot(null)}>
       <h2>Calendar</h2>
       <Readout
         spot={spot ?? { date: selected, week: false }}
@@ -329,41 +314,44 @@ export function TargetCalendar({ entries, goals, builtOn, breaks, hits, selected
                 <i data-met={s === "both" || s === "protein" ? "" : undefined} />
               </span>
             </span>
-            {STATUS[s].label}
+            {STATUS[s]}
           </li>
         ))}
-        <li>
-          <span className="cal-cell" data-state="both" data-away="" aria-hidden="true" />
-          Away
-        </li>
-        <li>
-          <span className="cal-cell" data-state="blank" aria-hidden="true" />
-          Not logged
-        </li>
+        {breaks.length > 0 && (
+          <li>
+            <span className="cal-cell cal-pale" aria-hidden="true">
+              {(Object.keys(STATUS) as TargetStatus[]).map((s) => (
+                <i key={s} data-state={s} />
+              ))}
+            </span>
+            Paler: away
+          </li>
+        )}
+        {gaps && (
+          <li>
+            <span className="cal-cell" data-state="blank" aria-hidden="true" />
+            Not logged
+          </li>
+        )}
       </ul>
-      <p className="cal-foot tnum">
-        On target at home: {home.days.hit} of {home.days.of} days and {home.weeks.hit} of {home.weeks.of} weeks.
-        Counting trips: {all.days.hit} of {all.days.of} and {all.weeks.hit} of {all.weeks.of}.
-      </p>
-
-      {card && spot?.week && (
-        <WeekCard monday={spot.date} w={weeks.get(spot.date)} done={addDays(spot.date, 6) < builtOn} style={place!} />
-      )}
-      {card && spot && !spot.week && (
-        <DayCard
-          date={spot.date}
-          t={totals.get(spot.date)}
-          goals={goalsOn(goals, spot.date)}
-          builtOn={builtOn}
-          brk={breakAt(breaks, spot.date)}
-          style={place!}
-        />
-      )}
+      <p className="cal-foot tnum">{targets(goals, first, builtOn)}</p>
     </section>
   );
 }
 
-/** The day or the week being pointed at, or else the selected day, in two short lines. */
+/** What a day is held to, with every stretch the calories had another target. */
+function targets(goals: Goals, first: string, builtOn: string) {
+  const spans = (goals.calorieSpans ?? [])
+    .filter((s) => s.end >= first && s.start <= builtOn)
+    .map((s) => `${kcal(s.calories)} from ${monthDay(s.start)} to ${monthDay(s.end)}`);
+  return `Met is ${kcal(goals.calories)} kcal or less${spans.length > 0 ? ` (${spans.join(", ")})` : ""}, and ${goals.proteinMin} g of protein or more.`;
+}
+
+/**
+ * The day or the week being pointed at, or else the selected day: its totals
+ * against its own target, then what they are made of. Always three lines, or
+ * the squares would move under a finger.
+ */
 function Readout({
   spot,
   totals,
@@ -379,177 +367,71 @@ function Readout({
   breaks: TrendBreak[];
   builtOn: string;
 }) {
-  const t = spot.week ? weeks.get(spot.date) : totals.get(spot.date);
-  const running = spot.week ? addDays(spot.date, 6) >= builtOn : spot.date >= builtOn;
-  const goal = spot.week ? weeks.get(spot.date)?.goals : goalsOn(goals, spot.date);
+  const day = spot.week ? undefined : totals.get(spot.date);
+  const week = spot.week ? weeks.get(spot.date) : undefined;
+  const t = day ?? week;
+  const goal = week?.goals ?? goalsOn(goals, spot.date);
+  const running = (spot.week ? addDays(spot.date, 6) : spot.date) >= builtOn;
+  const status = t && !running ? targetStatus(t, goal) : undefined;
   const away = spot.week ? undefined : breakAt(breaks, spot.date);
 
   return (
     <div className="cal-read tnum">
       <p>
         <b>{spot.week ? dateRange(spot.date, addDays(spot.date, 6)) : formatDay(spot.date, builtOn)}</b>
-        {spot.week ? ", averaged" : away && `, ${away.label}`}
-        {!spot.week && <a href="#day">See the day</a>}
+        {t && (
+          <span className="cal-says">
+            {status ? (
+              <>
+                <i data-state={status} aria-hidden="true" />
+                {STATUS[status]}
+              </>
+            ) : (
+              "Still going"
+            )}
+          </span>
+        )}
+        {!spot.week && (
+          <a
+            href="#day"
+            onClick={(e) => {
+              // The address keeps the day rather than the way up to it.
+              e.preventDefault();
+              document.getElementById("day")?.scrollIntoView();
+            }}
+          >
+            See the day
+          </a>
+        )}
+      </p>
+      <p className="cal-sum">
+        {t ? (
+          <>
+            <span>
+              <b>{kcal(t.calories)}</b> of {kcal(goal.calories)} kcal{spot.week && " a day"}
+            </span>
+            <span>
+              <b>{round(t.protein)}</b> g protein
+            </span>
+          </>
+        ) : (
+          "Nothing logged"
+        )}
       </p>
       <p>
-        <span>{t ? `${kcal(t.calories)} kcal, ${round(t.protein)} g protein` : "Nothing logged"}</span>{" "}
-        {t && goal && <span>{running ? "Still going" : STATUS[targetStatus(t, goal)].detail}</span>}
+        {away && `${away.label}. `}
+        {day &&
+          sentence(SLOTS.filter((m) => day.meals[m.slot] > 0).map((m) => `${m.name} ${kcal(day.meals[m.slot])}`))}
+        {week &&
+          `Over ${plural(week.days, "logged day")}${
+            week.breakOnly ? ", all of them away" : week.skipped > 0 ? `, leaving out ${week.skipped} away` : ""
+          }`}
       </p>
     </div>
   );
 }
 
-function DayCard({
-  date,
-  t,
-  goals,
-  builtOn,
-  brk,
-  style,
-}: {
-  date: string;
-  t: DayTotals | undefined;
-  goals: Goals;
-  builtOn: string;
-  brk: TrendBreak | undefined;
-  style: CSSProperties;
-}) {
-  const status = t && date !== builtOn ? STATUS[targetStatus(t, goals)] : undefined;
-  const meals = t ? SLOTS.filter((s) => t.meals[s] > 0) : [];
-
-  return (
-    <div aria-hidden className="card absolute cal-card" style={style}>
-      <p>
-        <b>{formatDay(date, builtOn)}</b>
-        <span>{brk?.label}</span>
-      </p>
-      {t === undefined ? (
-        <p>Nothing logged.</p>
-      ) : (
-        <>
-          <p>
-            <i style={status && { background: status.color }} />
-            {status ? status.detail : "Still going"}
-          </p>
-          <Meter
-            label="Calories"
-            value={`${kcal(t.calories)} of ${kcal(goals.calories)}`}
-            amount={t.calories}
-            scale={Math.max(goals.calories, t.calories) * 1.08}
-            color="var(--series-carbs)"
-            ticks={[goals.calories]}
-          />
-          <Meter
-            label="Protein"
-            value={`${round(t.protein)} of ${goals.proteinMin}–${goals.proteinMax} g`}
-            amount={t.protein}
-            scale={Math.max(goals.proteinMax, t.protein) * 1.08}
-            color="var(--series-protein)"
-            ticks={[goals.proteinMin, goals.proteinMax]}
-          />
-          {meals.length > 0 && (
-            <dl className="tnum">
-              {meals.map((s) => (
-                <div key={s}>
-                  <dt>{s[0].toUpperCase() + s.slice(1)}</dt>
-                  <dd>{kcal(t.meals[s])}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <p className="tnum">
-            <span className="truncate">Biggest: {t.top.name}</span>
-            <span className="shrink-0">{kcal(t.top.calories)}</span>
-          </p>
-        </>
-      )}
-    </div>
-  );
-}
-
-/** The week's two averages against their targets, for the figures after a Sunday. */
-function WeekCard({
-  monday,
-  w,
-  done,
-  style,
-}: {
-  monday: string;
-  w: WeekTotals | undefined;
-  done: boolean;
-  style: CSSProperties;
-}) {
-  const status = w && done ? STATUS[targetStatus(w, w.goals)] : undefined;
-
-  return (
-    <div aria-hidden className="card absolute cal-card" style={style}>
-      <p>
-        <b>{dateRange(monday, addDays(monday, 6))}</b>
-        <span>Week’s average</span>
-      </p>
-      {w === undefined ? (
-        <p>{done ? "Nothing logged." : "No finished days yet."}</p>
-      ) : (
-        <>
-          <p>
-            <i style={status && { background: status.color }} />
-            {status ? status.detail : "Still going"}
-          </p>
-          <Meter
-            label="Calories"
-            value={`${kcal(w.calories)} of ${kcal(w.goals.calories)}`}
-            amount={w.calories}
-            scale={Math.max(w.goals.calories, w.calories) * 1.08}
-            color="var(--series-carbs)"
-            ticks={[w.goals.calories]}
-          />
-          <Meter
-            label="Protein"
-            value={`${round(w.protein)} of ${w.goals.proteinMin}–${w.goals.proteinMax} g`}
-            amount={w.protein}
-            scale={Math.max(w.goals.proteinMax, w.protein) * 1.08}
-            color="var(--series-protein)"
-            ticks={[w.goals.proteinMin, w.goals.proteinMax]}
-          />
-          <p>
-            Over {plural(w.days, "logged day")}
-            {w.breakOnly ? ", all of them away" : w.skipped > 0 ? `, leaving out ${w.skipped} away` : ""}
-          </p>
-        </>
-      )}
-    </div>
-  );
-}
-
-/** A thin bar against its target, with a tick at the goal or at both ends of a band. */
-function Meter({
-  label,
-  value,
-  amount,
-  scale,
-  color,
-  ticks,
-}: {
-  label: string;
-  value: string;
-  amount: number;
-  scale: number;
-  color: string;
-  ticks: number[];
-}) {
-  const pct = (n: number) => `${Math.min(100, (n / scale) * 100)}%`;
-  return (
-    <div className="cal-meter tnum">
-      <p>
-        <span>{label}</span>
-        <span>{value}</span>
-      </p>
-      <div>
-        <i style={{ width: pct(amount), background: color }} />
-        {ticks.map((v) => (
-          <u key={v} style={{ left: pct(v) }} />
-        ))}
-      </div>
-    </div>
-  );
-}
+const sentence = (parts: string[]) => {
+  const said = parts.join(", ");
+  return said && said[0].toUpperCase() + said.slice(1);
+};

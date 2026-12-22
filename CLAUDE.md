@@ -173,7 +173,7 @@ start,end,kind,label,deload,note
 
 `kind` is `travel` \| `illness` \| `deload` \| `other`. Travel and illness also
 shade the food charts, so a trip that counted as a deload stays `travel` with
-`deload` set to `yes`. `weeksSinceDeload()` reads that flag and the one in
+`deload` set to `yes`. `lastDeload()` reads that flag and the one in
 `sessions.csv`.
 
 ### `data/checkins.csv`: one row per morning

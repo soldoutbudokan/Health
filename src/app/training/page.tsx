@@ -4,28 +4,25 @@ import { dateRange, dayName, monthDay, typeset } from "@/lib/labels";
 import { readBreaks, readCheckins, readSessions, readTrainingGoals, readWorkouts } from "@/lib/trainingFile";
 import {
   bodyweightSeries,
-  dailyDaysIn,
+  dietBreaks,
   goalProgress,
-  gymSessionsIn,
   latestSession,
   liftSeries,
   projectionSeries,
   rmSeries,
   sameExercise,
-  trainingDaysIn,
-  weekStrip,
-  weeksSinceDeload,
   type GoalProgress,
 } from "@/lib/training";
 import type { WorkoutSet } from "@/lib/trainingTypes";
 import { trainingByDay } from "@/lib/dayTraining";
 import { readLastStretch } from "@/lib/lastStretchFile";
+import { planMarks } from "@/lib/planMarks";
 import { BodyweightChart } from "@/components/BodyweightChart";
 import { Maxes, TopSets, type LiftRow } from "@/components/LiftHistory";
 import { Caret, Check } from "@/components/Marks";
 import { SessionCard } from "@/components/SessionCard";
 import { WeekStrip } from "@/components/WeekStrip";
-import { CUT_TARGET } from "@/data/nextBlock";
+import { CUT_TARGET, MILESTONES } from "@/data/nextBlock";
 
 /**
  * The 2026 lifting in full: the six goals, every top set since January, the
@@ -65,11 +62,12 @@ export default function TrainingPage() {
   const sessions = readSessions();
   const breaks = readBreaks();
   const goals = readTrainingGoals();
+  const stretch = readLastStretch();
   const today = toDateKey(new Date());
   const from = addDays(goals.baselineOn || today, -LOOKBACK_DAYS);
 
   const latest = latestSession(sessions);
-  const last = latest && trainingByDay([latest], sets, readLastStretch())[latest.date][0];
+  const last = latest && trainingByDay([latest], sets, stretch)[latest.date][0];
   const progress = goalProgress(goals, sets, today);
   const bodyweight = bodyweightSeries(readCheckins(), sessions);
 
@@ -90,7 +88,7 @@ export default function TrainingPage() {
 
   const off = [...breaks].filter((b) => b.start <= today).reverse();
   const offDays = off.reduce((s, b) => s + dayNumber(b.end < today ? b.end : today) - dayNumber(b.start) + 1, 0);
-  const strip = { from: addDays(today, -6), to: today };
+  const dunkOn = Object.keys(MILESTONES).find((d) => MILESTONES[d].jump === "dunk");
 
   return (
     <div className="iron">
@@ -98,8 +96,8 @@ export default function TrainingPage() {
         <div className="iron-in">
           <h1>Training</h1>
           <p className="board-lede">
-            The 2026 goals and every top set since January. What each session was checked against is the{" "}
-            <Link href="/program">Program</Link>, and what comes next is <Link href="/next-block">Next Block (2027)</Link>.
+            The 2026 goals and the year&rsquo;s top sets. The <Link href="/program">Program</Link> is what the sessions were
+            checked against, and 2027 is on <Link href="/next-block">Next Block</Link>.
           </p>
           <ul className="figs figs-6 tnum">
             {progress.map((p) => {
@@ -108,7 +106,7 @@ export default function TrainingPage() {
                 return (
                   <li key={goal.id} className="figs-words">
                     <h2>{goal.name}</h2>
-                    <p>Counted by milestone and not by a number: a rim grab, a hang, an attempt.</p>
+                    <p>Not a number, so no pace.{dunkOn && ` The first attempt is ${monthDay(dunkOn)}, ${dunkOn.slice(0, 4)}.`}</p>
                   </li>
                 );
               }
@@ -129,7 +127,7 @@ export default function TrainingPage() {
                       `Of ${goal.target}, on ${p.currentSet ? monthDay(p.currentSet.date) : "no set yet"}`
                     )}
                   </p>
-                  {p.projected !== undefined && <p>January&rsquo;s sheet: {round(p.projected)}</p>}
+                  {p.projected !== undefined && <p>January expected {round(p.projected)}</p>}
                 </li>
               );
             })}
@@ -157,19 +155,11 @@ export default function TrainingPage() {
             </div>
             <div>
               <div className="card strip-card">
-                <WeekStrip
-                  week={weekStrip(sessions, breaks, today)}
-                  gymThisWeek={gymSessionsIn(sessions, strip.from, strip.to)}
-                  daysThisWeek={trainingDaysIn(sessions, strip.from, strip.to)}
-                  dailyThisWeek={dailyDaysIn(sessions, strip.from, strip.to)}
-                  sinceDeload={weeksSinceDeload(sessions, breaks, today)}
-                  end={today}
-                  today={today}
-                />
+                <WeekStrip sessions={sessions} breaks={breaks} plan={planMarks(stretch)} end={today} today={today} />
               </div>
               {bodyweight.length > 0 && (
                 <div className="grows">
-                  <BodyweightChart points={bodyweight} target={CUT_TARGET} today={today} />
+                  <BodyweightChart points={bodyweight} target={CUT_TARGET} breaks={dietBreaks(breaks)} today={today} />
                 </div>
               )}
             </div>

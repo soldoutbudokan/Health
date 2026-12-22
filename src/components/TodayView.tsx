@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Goals, LogEntry } from "@/lib/types";
 import type { Checkin, Session, TrainingBreak } from "@/lib/trainingTypes";
 import { entriesForDate, loggedDates, type HitRate } from "@/lib/nutrition";
 import { formatFullDay } from "@/lib/labels";
-import { bodyweightSeries } from "@/lib/training";
+import { bodyweightSeries, weeklyAverage, type PlanMarks } from "@/lib/training";
 import type { DaySession } from "@/lib/dayTraining";
 import type { GoalTrend } from "@/lib/goalTrends";
 import { BodyweightChart } from "@/components/BodyweightChart";
@@ -35,6 +35,7 @@ export function TodayView({
   training,
   sessions,
   breaks,
+  plan,
   dietBreaks,
   checkins,
   trends,
@@ -45,12 +46,15 @@ export function TodayView({
   goals: Goals;
   builtOn: string;
   builtHour: number;
-  hits: Record<"home" | "all", { days: HitRate; weeks: HitRate }>;
+  /** Days and weeks on target, without the trips. */
+  hits: { days: HitRate; weeks: HitRate };
   /** Each day's sessions against their plan, from `trainingByDay()`. */
   training: Record<string, DaySession[]>;
   /** Dates, types, deloads and weights only: the notes are in `training`. */
   sessions: Session[];
   breaks: TrainingBreak[];
+  /** What both plans ask for by date, for the strip's count. */
+  plan: PlanMarks;
   /* Training breaks the food column should shade — see dietBreaks(). The
      training column takes the unfiltered list, because every row in the file
      is by definition a training break. */
@@ -63,9 +67,14 @@ export function TodayView({
   // Open on the newest day that has food in it. On a snapshot that is almost
   // always the build day, and when it isn't — a rebuild triggered by a code
   // change rather than a meal — landing on data beats landing on an empty day.
-  const [date, setDate] = useState(() => loggedDates(entries)[0] ?? builtOn);
+  const opening = loggedDates(entries)[0] ?? builtOn;
+  const [date, setDate] = useState(opening);
 
   const bodyweight = useMemo(() => bodyweightSeries(checkins, sessions), [checkins, sessions]);
+  const average = useMemo(
+    () => weeklyAverage(bodyweight).find((p) => p.date === date)?.lbs,
+    [bodyweight, date],
+  );
 
   // Don't walk forward past the snapshot, or past the last logged day if the
   // log somehow runs ahead of the build.
@@ -75,12 +84,47 @@ export function TodayView({
   );
   const done = training[date] ?? [];
 
+  // The address says which day is open, so Back returns to it, and a day on
+  // History links here as `/#2026-12-14`.
+  useLayoutEffect(() => {
+    const read = () => {
+      const day = location.hash.slice(1);
+      if (/^\d{4}-\d\d-\d\d$/.test(day) && day <= last) setDate(day);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [last]);
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (arrived.current) history.replaceState(null, "", date === opening ? location.pathname : `#${date}`);
+    arrived.current = true;
+  }, [date, opening]);
+
+  // A day with a session has its card over the calendar and a day without has
+  // none, so a pick used to move the calendar up to a screen away. The page now
+  // scrolls by whatever the picked square moved.
+  const picked = useRef<{ square: HTMLElement; top: number } | null>(null);
+  const pick = (to: string, square: HTMLElement) => {
+    if (to === date) return;
+    picked.current = { square, top: square.getBoundingClientRect().top };
+    setDate(to);
+  };
+  useLayoutEffect(() => {
+    if (!picked.current) return;
+    const { square, top } = picked.current;
+    picked.current = null;
+    window.scrollBy({ top: square.getBoundingClientRect().top - top, behavior: "instant" });
+  }, [date]);
+
   const summary = (
     <TrainingSummary
       done={done}
       sessions={sessions}
       breaks={breaks}
+      plan={plan}
       checkins={checkins}
+      average={average}
       date={date}
       today={builtOn}
     />
@@ -99,7 +143,7 @@ export function TodayView({
   // track. On a 430 px phone that made both columns 466 px and scrolled the
   // whole page sideways, including the header.
   return (
-    <div className="iron">
+    <div className="iron today">
       <div className="board" id="day">
         <div className="iron-in">
           <DayBar date={date} builtOn={builtOn} horizon={last} onDateChange={setDate} />
@@ -119,7 +163,7 @@ export function TodayView({
                 goals={goals}
                 builtOn={builtOn}
                 builtHour={builtHour}
-                hits={hits.home}
+                hits={hits}
                 date={date}
               />
               <div className="order-4 grows min-w-0">
@@ -144,14 +188,13 @@ export function TodayView({
                   goals={goals}
                   builtOn={builtOn}
                   breaks={dietBreaks}
-                  hits={hits}
                   selected={date}
-                  onSelect={setDate}
+                  onSelect={pick}
                 />
               </div>
               {bodyweight.length > 0 && (
                 <div className="order-5 grows min-w-0">
-                  <BodyweightChart points={bodyweight} target={weightTarget} today={builtOn} date={date} />
+                  <BodyweightChart points={bodyweight} target={weightTarget} breaks={dietBreaks} today={builtOn} date={date} />
                 </div>
               )}
               <div className="order-8 grows min-w-0">

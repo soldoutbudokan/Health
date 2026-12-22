@@ -32,7 +32,7 @@ export function MealList({ entries }: { entries: LogEntry[] }) {
       <div className="meals-line meals-head">
         <h2>Meals</h2>
         <span>kcal</span>
-        <span>protein, g</span>
+        <span>Protein, g</span>
       </div>
       {slots.map((slot) => {
         const rows = bySlot[slot];
@@ -41,13 +41,8 @@ export function MealList({ entries }: { entries: LogEntry[] }) {
           <section key={slot}>
             <div className="meals-line meal-head tnum">
               <h3>{MEAL_LABELS[slot]}</h3>
-              {/* One item's total is the item. */}
-              {rows.length > 1 && (
-                <>
-                  <span>{kcal(totals.calories)}</span>
-                  <span className="prot">{round(totals.protein)}</span>
-                </>
-              )}
+              <span>{kcal(totals.calories)}</span>
+              <span className="prot">{round(totals.protein)}</span>
             </div>
             <ul>
               {rows.map((e) => (

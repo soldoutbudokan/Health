@@ -1,6 +1,6 @@
 import type { PlannedExercise } from "@/data/program";
 import type { PlanDay } from "./lastStretch";
-import { benchMaxReps, plannedLoad, plannedNumber, plannedReps, prescriptionOn } from "./planLoads";
+import { benchMaxReps, plannedBackoff, plannedLoad, plannedNumber, plannedReps, prescriptionOn } from "./planLoads";
 import { saySets } from "./setUnits";
 import { byExercise, comparePlan, planFor, sessionSets, topSet } from "./training";
 import type { Session, WorkoutSet } from "./trainingTypes";
@@ -19,7 +19,7 @@ import { round } from "./nutrition";
  */
 export interface LiftLine {
   lift: string;
-  /** "2 × 5 at 300 lb, back-off 270". Absent when nothing planned the lift. */
+  /** "300 × 5 · 270 × 5". Absent when nothing planned the lift. */
   planned?: string;
   /** "300 × 5 · 270 × 5". Absent when it wasn't done. */
   done?: string;
@@ -45,7 +45,7 @@ export interface SessionCheck {
 /** What was done, or "Done" for a warmup logged with no figures. */
 function done(sets: WorkoutSet[]): Pick<LiftLine, "done" | "effort" | "note"> {
   const said = byExercise(sets)
-    .map((g) => saySets(g.exercise, g.sets))
+    .map((g) => (g.sets.some((s) => s.weightLbs !== undefined) ? saySets(g.exercise, g.sets) : counted(saySets(g.exercise, g.sets))))
     .filter((t) => !/^—(, —)*$/.test(t))
     .join(" · ");
   const rpe = sets.filter((s) => s.rpe !== undefined).map((s) => s.rpe);
@@ -98,19 +98,34 @@ function differences(
   return out.length > 0 ? { differs: out.join(", "), way: short ? "short" : "over" } : {};
 }
 
+/** "2 × 5" with nothing on it, spelled out: beside "300 × 5" the same sign is a weight. */
+const counted = (text: string) =>
+  text
+    .replace(/^(\d+(?:–\d+)?) ?[x×] ?(?=\d)/, (_, n: string) => `${n} ${n === "1" ? "set" : "sets"} of `)
+    .replace(/\/side/g, " a side");
+
+/**
+ * What was asked for, written the way `saySets()` writes what was done, so the
+ * two columns can be read against each other: "300 × 5 · 270 × 5". It said
+ * "2 × 5 at 300 lb, back-off 270" until December 22, 2026.
+ */
 function plannedText(e: PlannedExercise, row: PlanDay | undefined, lift = e.name): string {
-  let load = row && plannedLoad(row, e.name);
-  // Pullups and dips are written out whole in the row.
-  if (load !== undefined && /pullups|dips/i.test(e.name)) return load;
-  // The curl's row holds two weights, one for each way of doing it.
-  if (load !== undefined && row?.curlBackup !== undefined && load.includes(", or ")) {
-    load = /incline/i.test(lift) ? `${row.curlBackup} a hand` : load.split(", or ")[0];
-  }
+  const load = row && plannedLoad(row, e.name);
   const dose = prescriptionOn(row, e);
-  if (load === undefined) return dose.replace(" @ ", " at ");
-  // "2 × 8 a side at 25 a hand" says the side twice.
-  const each = load.endsWith(" a hand");
-  return `${dose.replace(/ @ .*$/, "").replace(/ a side$/, each ? "" : "$&")} at ${load.replace(/ lb a hand$/, " a hand")}`;
+  // Pullups and dips are written out whole in the row.
+  if (load !== undefined && /pullups|dips/i.test(e.name)) return counted(load);
+  if (!row || load === undefined) return counted(dose.replace(" @ ", " at "));
+  if (/^bench press$/i.test(e.name) && benchMaxReps(row)) return `${row.bench} × max reps`;
+
+  // The curl's row holds two weights, one for each way of doing it.
+  const top = /incline/i.test(lift) ? row.curlBackup : plannedNumber(row, e.name);
+  const { sets = 1, reps } = wanted(e, row);
+  if (top === undefined || reps === undefined) return `${dose} at ${load.replace(/^.* lb, (?=.* a hand$)/, "")}`;
+  const after = plannedBackoff(row, e.name) ?? top;
+  return saySets(
+    lift,
+    Array.from({ length: sets }, (_, i) => ({ reps, weightLbs: i === 0 ? top : after }) as WorkoutSet),
+  );
 }
 
 /** `row` is the session's day in `data/last-stretch.csv`, when it was planned there. */

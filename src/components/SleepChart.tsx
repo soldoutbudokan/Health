@@ -126,15 +126,25 @@ export function SleepChart({
         <TrendDates points={points} slots={slots} first={nights[0].date} last={today} />
       </div>
 
-      <p className="chart-note">
-        A bar runs from bed to waking.{" "}
-        {recent && all && (
-          <>
-            The week to {monthDay(date)} averages {hoursAsleep(recent)}, against {hoursAsleep(all)} over all{" "}
-            {nights.length} nights.
-          </>
+      <ul className="legend">
+        <li>
+          <i className="sl-key" />
+          Bed to waking
+        </li>
+        {bands.length > 0 && (
+          <li>
+            <i className="fc-key-away" />
+            Away
+          </li>
         )}
-      </p>
+        <li>A gap is a night not written down</li>
+      </ul>
+      {recent && all && (
+        <p className="chart-note">
+          The week to {monthDay(date)} averages {hoursAsleep(recent)}, against {hoursAsleep(all)} over all{" "}
+          {nights.length} nights.
+        </p>
+      )}
     </section>
   );
 }

@@ -3,11 +3,10 @@ import { typeset } from "@/lib/labels";
 
 const MARK: Record<NonNullable<LiftLine["way"]>, string> = { short: "−", over: "+", missed: "×" };
 
-/** "50 a hand × 6, 6" and "back-off 270" stay whole; a line may turn at the dot between two weights. */
+/** "50 a hand × 6, 6" stays whole; a line may turn at the dot between two weights. */
 const sets = (text: string) =>
   typeset(text)
     .replace(/(\d) a (hand|side)\b/g, "$1\u00a0a\u00a0$2")
-    .replace(/back-(offs?) /g, "back-\u2060$1\u00a0")
     .replace(/, (?=\d)/g, ",\u00a0");
 
 /**
@@ -29,7 +28,7 @@ export function LiftTable({ check }: { check: SessionCheck }) {
       <table role="table" data-planned={planned ? "" : undefined}>
         <thead role="rowgroup">
           <tr role="row">
-            <th role="columnheader">Lift</th>
+            <th role="columnheader">Lift, lb × reps</th>
             {planned && <th role="columnheader">Planned</th>}
             <th role="columnheader">Done</th>
           </tr>

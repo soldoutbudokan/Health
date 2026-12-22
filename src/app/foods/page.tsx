@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import type { Food } from "@/lib/types";
 import { PANTRY_FOODS } from "@/data/pantry";
 import { RECIPE_FOODS } from "@/data/recipes";
@@ -62,10 +62,22 @@ export default function Foods() {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("All");
   const [sort, setSort] = useState<(typeof SORTS)[number]["key"]>("name");
+  // The fold's rows are in the page as built, for a copy with no JavaScript. Once
+  // the search or a button is used they are drawn only while the fold is open:
+  // redrawing 373 hidden rows held a slow phone for a second on the first letter.
+  const [used, setUsed] = useState(false);
+  const [unfolded, setUnfolded] = useState(false);
+
+  // The field keeps up with the typing and the list follows it.
+  const asked = useDeferredValue(query);
+  const ask = (text: string) => {
+    setUsed(true);
+    setQuery(text);
+  };
 
   const found = useMemo(() => {
     const from = KINDS.find((k) => k.name === kind)!.foods;
-    const list = searchFoods(from, query, 9999);
+    const list = searchFoods(from, asked, 9999);
     if (sort === "protein") return [...list].sort((a, b) => b.macros.protein - a.macros.protein);
     if (sort === "cost") {
       // Fewest calories a gram first. A food with no protein has no ratio, so it goes last.
@@ -73,8 +85,8 @@ export default function Foods() {
       return [...list].sort((a, b) => cost(a) - cost(b));
     }
     // A search keeps its own order, the best match first.
-    return query ? list : [...list].sort((a, b) => foodLabel(a).localeCompare(foodLabel(b)));
-  }, [query, kind, sort]);
+    return asked ? list : [...list].sort((a, b) => foodLabel(a).localeCompare(foodLabel(b)));
+  }, [asked, kind, sort]);
 
   const rows = (foods: Food[]) => (
     <ul>
@@ -107,14 +119,14 @@ export default function Foods() {
               id="food-filter"
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => ask(e.target.value)}
               placeholder="Name, brand or kind of food"
               aria-label="Search the foods by name, brand or kind"
               autoComplete="off"
               spellCheck={false}
             />
             {query && (
-              <button type="button" onClick={() => setQuery("")} aria-label="Clear the search">
+              <button type="button" onClick={() => ask("")} aria-label="Clear the search">
                 <Cross size={16} />
               </button>
             )}
@@ -123,14 +135,30 @@ export default function Foods() {
           <div className="find-by">
             <div className="chips tnum" role="group" aria-label="Kind">
               {KINDS.map((k) => (
-                <button key={k.name} type="button" onClick={() => setKind(k.name)} aria-pressed={kind === k.name}>
+                <button
+                  key={k.name}
+                  type="button"
+                  onClick={() => {
+                    setUsed(true);
+                    setKind(k.name);
+                  }}
+                  aria-pressed={kind === k.name}
+                >
                   {k.name} <small>{k.foods.length}</small>
                 </button>
               ))}
             </div>
             <div className="seg" role="group" aria-label="Order">
               {SORTS.map((s) => (
-                <button key={s.key} type="button" onClick={() => setSort(s.key)} aria-pressed={sort === s.key}>
+                <button
+                  key={s.key}
+                  type="button"
+                  onClick={() => {
+                    setUsed(true);
+                    setSort(s.key);
+                  }}
+                  aria-pressed={sort === s.key}
+                >
                   {s.key === "name" && query ? "Best match" : s.name}
                 </button>
               ))}
@@ -164,12 +192,12 @@ export default function Foods() {
               </header>
               {rows(found.slice(0, SHOWN))}
               {found.length > SHOWN && (
-                <details className="fold foods-rest">
+                <details className="fold foods-rest" open={unfolded} onToggle={(e) => setUnfolded(e.currentTarget.open)}>
                   <summary>
                     <span className="tnum">The other {found.length - SHOWN}</span>
                     <Caret className="fold-caret" size={16} />
                   </summary>
-                  {rows(found.slice(SHOWN))}
+                  {(unfolded || !used) && rows(found.slice(SHOWN))}
                 </details>
               )}
             </section>

@@ -27,7 +27,9 @@ const feelOf = (s: Session): string | undefined =>
   s.fatigue === undefined ? undefined : (FATIGUE_LABELS[s.fatigue] ?? `fatigue ${s.fatigue}`).toLowerCase();
 
 function factsOf(s: Session, sets: WorkoutSet[]): string {
-  const exercises = byExercise(sets);
+  // A warmup is on the table, but it isn't one of the lifts.
+  const lifted = sets.filter((x) => x.kind !== "warmup");
+  const exercises = byExercise(lifted.length > 0 ? lifted : sets);
   const working = workingSets(sets).length;
   // One ride or run says what it was, not "1 exercise".
   const lone = exercises.length === 1 ? exercises[0] : undefined;

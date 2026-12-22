@@ -132,12 +132,16 @@ export function FoodCharts({
     { key: "sodium", name: "Sodium", unit: "mg", color: "var(--text-muted)" },
   ];
 
+  /** Over the days that have a figure. */
+  const mean = (key: Key) => {
+    const on = daily[key].filter((p) => p.logged);
+    return on.length > 0 ? on.reduce((s, p) => s + p.value, 0) / on.length : undefined;
+  };
   const reading = (key: Key, unit: string) => {
     if (averaged) {
-      const on = daily[key].filter((p) => p.logged);
-      if (on.length === 0) return "not recorded";
-      const mean = on.reduce((s, p) => s + p.value, 0) / on.length;
-      return `${on.some((p) => p.partial) ? "at least " : ""}${count(mean)} ${unit}`;
+      const m = mean(key);
+      if (m === undefined) return "not recorded";
+      return `${daily[key].some((p) => p.logged && p.partial) ? "at least " : ""}${count(m)} ${unit}`;
     }
     const p = series[key][at];
     // A day with no food says so once, by its name, and not on every row.
@@ -167,6 +171,7 @@ export function FoodCharts({
           <Row
             key={r.key}
             {...{ name: r.name, color: r.color, min: r.min, max: r.max }}
+            mean={r.key === "sodium" ? mean(r.key) : undefined}
             points={series[r.key]}
             slots={slots}
             bands={bands}
@@ -197,13 +202,23 @@ export function FoodCharts({
           Target
         </li>
         <li>
-          <i className="fc-key-away" />
-          Away
+          <i className="fc-key-band" />
+          Protein, {goals.proteinMin}–{goals.proteinMax} g
+        </li>
+        <li>
+          <i className="fc-key-mean" />
+          Sodium’s average, with no target set
         </li>
         <li>
           <i className="fc-key-floor" />
           At least this much: some items had no figure
         </li>
+        {bands.length > 0 && (
+          <li>
+            <i className="fc-key-away" />
+            Away
+          </li>
+        )}
       </ul>
     </section>
   );
@@ -228,6 +243,7 @@ function Row({
   color,
   min,
   max,
+  mean,
   points,
   slots,
   bands,
@@ -240,6 +256,8 @@ function Row({
   /** The line, or the floor of the band. Calories carry a goal a day instead. */
   min?: number;
   max?: number;
+  /** For a measure with no target, so its bars have something to be read against. */
+  mean?: number;
   points: TrendPoint[];
   slots: Slot[];
   /** The stretches away, shaded behind the bars. */
@@ -264,10 +282,13 @@ function Row({
   const y = (v: number) => 100 - (v / top) * 100;
   const from = (i: number) => slots[i].x;
   const to = (i: number) => slots[i].x + slots[i].w;
-  // The long plateau that isn't today's goal gets its own figure, over whichever
-  // stretch of it has the lowest bars.
+  // The long plateau that isn't today's goal gets its own figure: in the corner
+  // before its step up, where the bars clear it, or else over whichever stretch
+  // of it has the lowest ones.
   const plateau = runs.filter((r) => last && r.goal !== last.goal && r.last - r.first >= 9).at(-1);
-  const label = plateau && lowest(points, plateau);
+  const before = plateau ? points.slice(Math.max(0, plateau.first - LABEL_SLOTS / 2), plateau.first) : [];
+  const corner = plateau && before.length === LABEL_SLOTS / 2 && before.every((p) => p.value < plateau.goal);
+  const label = plateau && !corner ? lowest(points, plateau) : undefined;
 
   return (
     <div className="fc-row">
@@ -311,6 +332,9 @@ function Row({
             );
           })}
           <line className="fc-base" x1="0" x2="100%" y1="100%" y2="100%" />
+          {mean !== undefined && (
+            <line className="fc-mean" x1="0" x2="100%" y1={`${y(mean)}%`} y2={`${y(mean)}%`} />
+          )}
           {runs.map((r, i) => (
             <g key={r.first} className="fc-goal">
               <line x1={`${from(r.first)}%`} x2={`${to(r.last)}%`} y1={`${y(r.goal)}%`} y2={`${y(r.goal)}%`} />
@@ -324,6 +348,15 @@ function Row({
             </g>
           ))}
         </svg>
+        {plateau && corner && (
+          <span
+            className="fc-plateau tnum"
+            data-corner=""
+            style={{ right: `${100 - from(plateau.first)}%`, top: `${y(plateau.goal)}%` }}
+          >
+            {count(plateau.goal)}
+          </span>
+        )}
         {plateau && label && (
           <span
             className="fc-plateau tnum"
@@ -335,6 +368,11 @@ function Row({
         {last && (
           <span className="fc-target tnum" style={{ top: `${y(last.goal)}%` }}>
             {count(last.goal)}
+          </span>
+        )}
+        {mean !== undefined && (
+          <span className="fc-target fc-target-mean tnum" style={{ top: `${y(mean)}%` }}>
+            {count(mean)}
           </span>
         )}
       </div>

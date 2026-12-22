@@ -11,6 +11,7 @@ import { hitRate, toDateKey } from "@/lib/nutrition";
 import { dietBreaks } from "@/lib/training";
 import { trainingByDay } from "@/lib/dayTraining";
 import { goalTrends } from "@/lib/goalTrends";
+import { planMarks } from "@/lib/planMarks";
 import { CUT_TARGET } from "@/data/nextBlock";
 import { TodayView } from "@/components/TodayView";
 
@@ -40,6 +41,7 @@ export default function Page() {
   const sets = readWorkouts();
   const sessions = readSessions();
   const checkins = readCheckins();
+  const stretch = readLastStretch();
   const now = new Date();
   const today = toDateKey(now);
 
@@ -52,13 +54,11 @@ export default function Page() {
       goals={goals}
       builtOn={today}
       builtHour={now.getHours()}
-      hits={{
-        home: hitRate(entries, goals, today, diet),
-        all: hitRate(entries, goals, today, []),
-      }}
-      training={trainingByDay(sessions, sets, readLastStretch())}
+      hits={hitRate(entries, goals, today, diet)}
+      training={trainingByDay(sessions, sets, stretch)}
       sessions={sessions.map(({ date, type, deload, bodyweightLbs }) => ({ date, type, deload, bodyweightLbs, flags: [] }))}
       breaks={breaks}
+      plan={planMarks(stretch)}
       dietBreaks={diet}
       checkins={checkins}
       trends={goalTrends(checkins, sets, TRENDS_FROM)}

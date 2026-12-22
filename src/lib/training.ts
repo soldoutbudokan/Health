@@ -466,32 +466,37 @@ export function dailyDaysIn(sessions: Session[], from: string, to: string): numb
   ).size;
 }
 
+/** What the plans ask for by date, worked out on the build machine by `planMarks()`. */
+export interface PlanMarks {
+  /** The first day a plan covers. */
+  from: string;
+  /** Days with a lifting session planned. */
+  lifts: string[];
+  /** The first day of each planned deload. */
+  deloads: string[];
+}
+
 /**
- * Weeks since the last deload week, or undefined if none has been recorded.
- *
- * Undefined rather than "infinity" because a log that starts today has not
- * gone a long time without a deload — it has no opinion yet, and the page
- * should say so instead of raising a false alarm on day one.
+ * The last deload begun by `date`, or undefined if none has been recorded: a
+ * log that starts today has not gone a long time without one, and has no
+ * opinion yet.
  *
  * A deload is either a session flagged as one or a stretch in
  * `data/breaks.csv` flagged as one, since a week off has no session to carry
- * the flag. A stretch counts from its last day, or from today while it runs.
+ * the flag.
  */
-export function weeksSinceDeload(
+export function lastDeload(
   sessions: Session[],
   breaks: TrainingBreak[],
-  today: string,
-): number | undefined {
-  const dates = [
-    ...sessions.filter((s) => s.deload && s.date <= today).map((s) => s.date),
-    ...breaks
-      .filter((b) => b.deload && b.start <= today)
-      .map((b) => (b.end < today ? b.end : today)),
-  ].sort();
-  const last = dates.at(-1);
-  if (!last) return undefined;
-  const days = dayNumber(today) - dayNumber(last);
-  return Math.floor(days / 7);
+  date: string,
+): { start: string; end: string } | undefined {
+  return [
+    ...sessions.filter((s) => s.deload).map((s) => ({ start: s.date, end: s.date })),
+    ...breaks.filter((b) => b.deload).map(({ start, end }) => ({ start, end })),
+  ]
+    .filter((d) => d.start <= date)
+    .sort((a, b) => a.end.localeCompare(b.end))
+    .at(-1);
 }
 
 /* ------------------------------------------------------------- bodyweight */

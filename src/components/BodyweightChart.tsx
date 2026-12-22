@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { round, dayNumber, addDays } from "@/lib/nutrition";
 import { formatDay, monthDay } from "@/lib/labels";
 import { weeklyAverage, type BodyweightPoint } from "@/lib/training";
+import type { TrendBreak } from "@/lib/trendWindow";
 import { useScrub } from "@/lib/useScrub";
 
 /**
@@ -23,6 +24,8 @@ import { useScrub } from "@/lib/useScrub";
 
 interface Props {
   points: BodyweightPoint[];
+  /** The stretches away, shaded as on every other chart. */
+  breaks: TrendBreak[];
   today: string;
   /** The band to shade: where the cut stops. */
   target: { min: number; max: number };
@@ -33,7 +36,7 @@ interface Props {
 /** At least eight weeks of window, stretched to include every reading. */
 const MIN_WINDOW_DAYS = 56;
 
-export function BodyweightChart({ points, today, target, date = today }: Props) {
+export function BodyweightChart({ points, breaks, today, target, date = today }: Props) {
   const averages = useMemo(() => weeklyAverage(points), [points]);
 
   const early = addDays(today, -MIN_WINDOW_DAYS);
@@ -42,6 +45,12 @@ export function BodyweightChart({ points, today, target, date = today }: Props) 
   const span = dayNumber(today) - t0 || 1;
   // A sliver of room at each end, so the first and last dots aren't cut in half.
   const x = (key: string) => 1 + ((dayNumber(key) - t0) / span) * 98;
+
+  /** Half a day either side, so a one-day break has a width. */
+  const edge = (days: number) => Math.max(0, Math.min(100, 1 + ((days - t0) / span) * 98));
+  const bands = breaks
+    .map((b) => ({ from: edge(dayNumber(b.start) - 0.5), to: edge(dayNumber(b.end) + 0.5) }))
+    .filter((b) => b.to > b.from);
 
   const upTo = points.findLastIndex((p) => p.date <= date);
   const { at, live, bind } = useScrub(
@@ -93,6 +102,9 @@ export function BodyweightChart({ points, today, target, date = today }: Props) 
           </span>
         ))}
         <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {bands.map((b) => (
+            <rect key={b.from} x={b.from} width={b.to - b.from} height="100" fill="var(--away)" />
+          ))}
           <rect
             x="0"
             width="100"
@@ -120,6 +132,8 @@ export function BodyweightChart({ points, today, target, date = today }: Props) 
             key={p.date}
             aria-hidden="true"
             data-here={i === at ? "" : undefined}
+            // A neighbour half under the reading's dot would show as a bump on it.
+            data-under={i !== at && Math.abs(x(p.date) - x(here.date)) < 2 && Math.abs(y(p.lbs) - y(here.lbs)) < 7 ? "" : undefined}
             style={{ left: `${x(p.date)}%`, top: `${y(p.lbs)}%` }}
           />
         ))}
@@ -134,13 +148,25 @@ export function BodyweightChart({ points, today, target, date = today }: Props) 
         <span>{monthDay(windowStart)}</span>
         <span>{monthDay(today)}</span>
       </p>
-      <p className="chart-note">
-        A dot is a morning and the line is the average. The cut stops in the green, at{" "}
-        <span className="whitespace-nowrap">
-          {target.min}–{target.max} lb
-        </span>
-        .
-      </p>
+      <ul className="legend">
+        <li>
+          <i className="bw-key-line" />
+          7-day average
+        </li>
+        <li>
+          <i className="bw-key-dot" />A morning
+        </li>
+        <li>
+          <i className="bw-key-band" />
+          Where the cut stops, {target.min}–{target.max} lb
+        </li>
+        {bands.length > 0 && (
+          <li>
+            <i className="fc-key-away" />
+            Away
+          </li>
+        )}
+      </ul>
     </section>
   );
 }

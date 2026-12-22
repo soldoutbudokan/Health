@@ -124,8 +124,8 @@ export default function ProgramPage() {
           <h1>Program</h1>
           <p className="board-lede">
             The 2026 plan: two upper days and two lower, a heavy and a light of each, no exercise past two sets but the
-            bench. Sessions are checked against it on <Link href="/training">Training</Link>, and{" "}
-            <Link href="/next-block">Next Block (2027)</Link> replaces it on January 4.
+            bench. <Link href="/training">Training</Link> has the sessions checked against it, and from January&nbsp;4, 2027 the
+            plan is <Link href="/next-block">Next Block</Link>.
           </p>
           <ul className="slots">
             {SCHEDULING_RULES.map((r) => (
