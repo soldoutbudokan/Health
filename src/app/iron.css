@@ -3149,22 +3149,23 @@ main:has(> .iron) {
   margin-right: 0.0625rem;
   vertical-align: -0.0625rem;
 }
-.figs-6 {
+.figs-5 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (min-width: 640px) {
-  .figs-6 {
+  .figs-5 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (min-width: 1100px) {
-  .figs-6 {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+@media (min-width: 1000px) {
+  .figs-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 1.5rem;
   }
-  .figs-6 .fig {
-    font-size: 3rem;
-  }
+}
+.figs-foot {
+  margin-top: 1.25rem;
+  color: var(--text-secondary);
 }
 
 .lh .fc-row {
@@ -3173,43 +3174,77 @@ main:has(> .iron) {
 .lh .fc-row + .fc-row {
   margin-top: 0.75rem;
 }
-.lh .fc-row b i {
-  font-style: normal;
-  font-weight: 400;
-  color: var(--text-secondary);
-}
 .lh .fc-plot {
   flex-basis: 7.5rem;
 }
 .lh .fc-ticks {
   margin-top: 0.25rem;
 }
-/* Seven months in a fifth of a phone: the first one's name is all that fits. */
-@media (max-width: 899.98px) {
-  .fc-ticks [data-narrow],
-  .lh-wide {
-    display: none;
-  }
+/* A lift's name, its best and what was decided about it. Beside the plot where there's room. */
+.lh-says h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
-/* The set, then what it restates to. A phone gives the second its own line. */
-.lh .lh-says {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 0.75rem;
+.lh-says {
+  padding-bottom: 0.5rem;
 }
-.lh .lh-says span + span {
-  font-weight: 400;
+.lh-says p {
   color: var(--text-secondary);
 }
-.lh .lh-says b {
-  grid-column: 1 / -1;
+.lh-says b {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
 }
-@media (min-width: 640px) {
-  .lh .lh-says {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+.lh-rule {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.fc-target.lh-ruled {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+@media (min-width: 900px) {
+  .lh {
+    --side: 18.5rem;
   }
-  .lh .lh-says b {
-    grid-column: auto;
+  .lh .fc-row {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / calc(var(--side) - 2rem) minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+  .lh .fc-plot {
+    grid-area: 1 / 2 / span 2;
+  }
+  .lh .fc-ticks {
+    grid-area: 3 / 2;
+  }
+  .lh .lh-note {
+    grid-area: 2 / 1;
+    margin-top: 0;
+  }
+  .lh .fc-row + .fc-row {
+    margin-top: 1.5rem;
+  }
+  .lh .fc-plot {
+    min-height: 9rem;
+  }
+  .lh .fc-parts,
+  .lh .fc-plots > .fc-ticks {
+    margin-left: var(--side);
+  }
+  .lh .fc-scrub {
+    left: var(--side);
+  }
+}
+@media (max-width: 899.98px) {
+  .lh-wide {
+    display: none;
   }
 }
 .lh path {
@@ -3271,6 +3306,13 @@ main:has(> .iron) {
 .lh-val[data-end] {
   transform: translate(-100%, calc(-100% - 5px));
 }
+.lh-val[data-after] {
+  transform: translate(0.5rem, -50%);
+  font-weight: 700;
+}
+.lh-dot[data-ink]:not([data-old]) {
+  background: var(--text-primary);
+}
 .lh-note,
 .lh-foot {
   max-width: 48rem;
@@ -3280,9 +3322,12 @@ main:has(> .iron) {
   color: var(--text-secondary);
 }
 .lh-foot {
-  margin-top: 0.75rem;
+  margin-top: 0.25rem;
 }
 .lh .legend {
+  margin-top: 0.375rem;
+}
+.lh .fc-plots {
   margin-top: 0.75rem;
 }
 .legend .lh-key-dot {
@@ -3305,28 +3350,6 @@ main:has(> .iron) {
 .legend .lh-key-sheet {
   border-top: 2px dotted;
   border-color: var(--text-muted);
-}
-.lh-max {
-  stroke: var(--text-primary);
-  stroke-width: 1.75;
-  stroke-linejoin: round;
-}
-.lh-max[data-curve="e3"] {
-  opacity: 0.55;
-}
-.lh-max[data-curve="e5"] {
-  opacity: 0.32;
-}
-.lh-name {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-}
-.floor-head {
-  margin-bottom: 0.625rem;
-}
-.floor-head span {
-  font-weight: 500;
-  color: var(--text-secondary);
 }
 .strip-card {
   padding: 1rem;
@@ -3427,12 +3450,28 @@ main:has(> .iron) {
 }
 .plan li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 1rem;
-  align-items: baseline;
   border-top: 1px solid;
   border-color: var(--border);
-  padding-block: 0.5625rem;
+}
+.plan :is(summary, li > div) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 0.875rem;
+  gap: 0 0.625rem;
+  align-content: center;
+  align-items: baseline;
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+}
+/* On the sets' own line, whatever the name does. */
+.plan summary .fold-caret {
+  position: relative;
+  top: 0.125rem;
+}
+@media (hover: hover) {
+  .plan summary:hover .fold-caret {
+    color: var(--text-primary);
+  }
 }
 .plan-kind {
   grid-column: 1 / -1;
@@ -3443,19 +3482,20 @@ main:has(> .iron) {
 .plan-kind:not([data-turn]) {
   display: none;
 }
-.plan li > p b {
+.plan b {
   font-weight: 600;
 }
-.plan li > p small {
+.plan small {
   font-size: inherit;
   color: var(--text-muted);
 }
-.plan li > p:nth-of-type(2) {
+.plan-dose {
   font-weight: 500;
   text-align: right;
 }
-.plan li > p:nth-of-type(3) {
-  grid-column: 1 / -1;
+.plan details > p {
+  max-width: 34rem;
+  padding-bottom: 0.75rem;
   font-size: 0.875rem;
   line-height: 1.45;
   color: var(--text-secondary);
@@ -3490,9 +3530,10 @@ main:has(> .iron) {
 }
 .folds > details > summary {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.75rem;
-  padding: 0.8125rem 1rem;
+  min-height: 3rem;
+  padding: 0.6875rem 1rem;
 }
 @media (hover: hover) {
   .folds > details > summary:hover {
@@ -3660,8 +3701,8 @@ main:has(> .iron) {
   .plans > section {
     padding: 1.125rem 1.25rem 0.75rem;
   }
-  .plan li {
-    grid-template-columns: 5rem minmax(0, 1fr) auto;
+  .plan :is(summary, li > div) {
+    grid-template-columns: 5rem minmax(0, 1fr) auto 0.875rem;
   }
   .plan-kind {
     grid-column: 1;
@@ -3671,8 +3712,8 @@ main:has(> .iron) {
     display: block;
     visibility: hidden;
   }
-  .plan li > p:nth-of-type(3) {
-    grid-column: 2 / -1;
+  .plan details > p {
+    margin-left: 5.625rem;
   }
   .folds > h2 {
     padding-inline: 1.25rem;
@@ -3696,6 +3737,21 @@ main:has(> .iron) {
   .plans {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
+  }
+  /* The two cards in a row end level, their lines a little further apart in the shorter one. */
+  .plans > section,
+  .plans .plan {
+    display: flex;
+    flex-direction: column;
+  }
+  .plans .plan {
+    flex: 1;
+  }
+  .plans .plan li {
+    flex: 1 0 auto;
+  }
+  .plans .plan li:not(:has([open])) {
+    max-height: 3.75rem;
   }
   .plan-jumps {
     display: none;

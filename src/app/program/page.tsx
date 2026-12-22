@@ -24,10 +24,10 @@ import { Caret } from "@/components/Marks";
  * one you're graded on can't drift apart. Not in the nav; `/training` links here
  * and back.
  *
- * The four gym days stand open, since they're what the page is for. Everything
- * else folds under its name, reasons included: a rule nobody remembers the reason
- * for gets broken in six weeks. It was one page nineteen phone screens long until
- * December 22, 2026.
+ * The four gym days are lists to run an eye down, with a lift's note behind its
+ * line. Everything else folds under its name, reasons included: a rule nobody
+ * remembers the reason for gets broken in six weeks. It was one page nineteen
+ * phone screens long until December 22, 2026.
  *
  * What to do away from the gym is printed here and nowhere else. The dashboard
  * shows what was logged and never what was suggested, so it doesn't belong there.
@@ -35,25 +35,41 @@ import { Caret } from "@/components/Marks";
 
 export const metadata = { title: "Program · Health" };
 
-/** A session's exercises, each with its sets, its kind where that changes, and its note. */
+/** A session's exercises, a line each: its kind where that changes, its name and its sets. A line with a note opens for it. */
 function Plan({ session }: { session: PlannedSession }) {
   return (
     <ol className="plan">
       {session.exercises.map((e, i) => {
         const kind = KIND_LABELS[e.kind];
-        const turn = i === 0 || session.exercises[i - 1].kind !== e.kind;
-        return (
-          <li key={`${e.name}-${i}`}>
+        const turn = (i === 0 || session.exercises[i - 1].kind !== e.kind) && kind !== e.name;
+        const line = (
+          <>
             <span className="plan-kind" data-turn={turn ? "" : undefined}>
               {kind}
             </span>
-            <p>
+            <span>
               <b>{typeset(e.name)}</b>
               {e.alternative && <> or {typeset(e.alternative.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()))}</>}
               {e.optional && <small>, optional</small>}
-            </p>
-            <p className="tnum">{typeset(e.prescription)}</p>
-            {e.note && <p>{typeset(e.note)}</p>}
+            </span>
+            <span className="plan-dose tnum">{typeset(e.prescription.replace(" @ ", " at "))}</span>
+          </>
+        );
+        // The line has already said a lift is optional.
+        const note = e.optional ? e.note?.replace(/^Optional\. /, "") : e.note;
+        return (
+          <li key={`${e.name}-${i}`}>
+            {note ? (
+              <details className="fold">
+                <summary>
+                  {line}
+                  <Caret className="fold-caret" size={14} />
+                </summary>
+                <p>{typeset(note)}</p>
+              </details>
+            ) : (
+              <div>{line}</div>
+            )}
           </li>
         );
       })}
@@ -104,6 +120,9 @@ function Drills({ items }: { items: { name: string; dose: string; how?: string; 
   );
 }
 
+/** The daily routine came off here. It has no end date in the plan, which is still graded against. */
+const DAILY_ENDED = "2026-12-15";
+
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export default function ProgramPage() {
@@ -113,9 +132,9 @@ export default function ProgramPage() {
   const changes = readArchiveChanges();
   const routine = readArchiveRoutine();
   const grip = readGrip();
-  const monthOf = (key: string) => parseDateKey(key).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const monthOf = (key: string) => parseDateKey(key).toLocaleDateString("en-US", { month: "short", year: "numeric" });
   const dated = changes.map((c) => c.date).sort();
-  const ran = dated.length > 0 ? `${monthOf(dated[0])} to ${monthOf(dated[dated.length - 1])}` : undefined;
+  const ran = dated.length > 0 ? ([dated[0], dated[dated.length - 1]].map(monthOf) as [string, string]) : undefined;
 
   return (
     <div className="iron">
@@ -170,19 +189,25 @@ export default function ProgramPage() {
                   ))}
                 </ol>
               </Fold>
-              <Fold title="How the weights go up">
+              <Fold title="How the weights go up" about={count(PROGRESSION_RULES.length, "note")}>
                 <Notes items={PROGRESSION_RULES} />
               </Fold>
-              <Fold title="The belt and the lower back">
+              <Fold title="The belt and the lower back" about={count(BELT_AND_BACK.length, "note")}>
                 <Notes items={BELT_AND_BACK} />
               </Fold>
-              <Fold title="Why the plan looks like this">
+              <Fold title="Why the plan looks like this" about={count(RATIONALE.length, "reason")}>
                 <Notes items={RATIONALE} />
               </Fold>
-              <Fold title="Open items">
+              <Fold title="Questions it left open" about={`${OPEN_ITEMS.length}`}>
                 <Notes items={OPEN_ITEMS} />
               </Fold>
-              <Fold title="Away from the gym">
+              <Fold
+                title="Away from the gym"
+                about={count(
+                  AWAY_FROM_THE_GYM.daily.length + AWAY_FROM_THE_GYM.trunk.length + AWAY_FROM_THE_GYM.feet.length,
+                  "movement",
+                )}
+              >
                 <p>{typeset(AWAY_FROM_THE_GYM.blurb)}</p>
                 <h4>One movement a goal lift, every day</h4>
                 <Drills
@@ -209,19 +234,19 @@ export default function ProgramPage() {
             <section className="card folds">
               <h2>Retired</h2>
               {[...home, ...retired].map((s) => (
-                <Fold key={s.id} title={s.name.replace(" — ", ": ")} about={s.retired ? `until ${monthDay(s.retired)}` : count(s.exercises.length, "exercise")}>
+                <Fold key={s.id} title={s.name.replace(" — ", ": ")} about={`to ${monthDay(s.retired ?? DAILY_ENDED)}`}>
                   <p>{typeset(s.blurb)}</p>
                   <Plan session={s} />
                 </Fold>
               ))}
               {routine.length > 0 && (
-                <Fold title="The routine before this one" about={ran}>
+                <Fold title="The routine before this one" about={ran && `to ${ran[1]}`}>
                   <ArchiveRoutine rows={routine} />
                   {grip.length > 0 && <GripReadings rows={grip} />}
                 </Fold>
               )}
               {changes.length > 0 && (
-                <Fold title="Every change to it" about={count(changes.length, "change")}>
+                <Fold title={`Its ${changes.length} changes`} about={ran?.join(" – ")}>
                   <ArchiveChanges rows={changes} />
                 </Fold>
               )}

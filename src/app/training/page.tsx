@@ -25,8 +25,8 @@ import { WeekStrip } from "@/components/WeekStrip";
 import { CUT_TARGET, MILESTONES } from "@/data/nextBlock";
 
 /**
- * The 2026 lifting in full: the six goals, every top set since January, the
- * estimates drawn from them, and the weeks off that explain the gaps. Not in
+ * The 2026 lifting in full: the six goals, the barbell lifts' top sets since
+ * January, the estimates drawn from them, and the weeks off that explain the gaps. Not in
  * the nav; `/program` links here and back.
  *
  * Server component: it reads the training files at build time, and only the
@@ -82,7 +82,8 @@ export default function TrainingPage() {
       projection: projectionSeries(goals, g.id),
       bests: bests(sets, g.exercise, g.reps ?? 5),
       sets: liftSeries(sets, g.exercise).map(({ date, value, reps, source }) => ({ date, value, reps, source })),
-      maxes: rmSeries(sets, g.exercise),
+      // A light day's 3 × 8 points to a lower single than a heavy day's five, and the line jumped between them.
+      maxes: rmSeries(sets.filter((s) => !s.session?.startsWith("light-")), g.exercise),
       note: g.note,
     }));
 
@@ -99,17 +100,11 @@ export default function TrainingPage() {
             The 2026 goals and the year&rsquo;s top sets. The <Link href="/program">Program</Link> is what the sessions were
             checked against, and 2027 is on <Link href="/next-block">Next Block</Link>.
           </p>
-          <ul className="figs figs-6 tnum">
-            {progress.map((p) => {
+          <ul className="figs figs-5 tnum">
+            {progress
+              .filter((p) => p.goal.metric !== "skill")
+              .map((p) => {
               const { goal } = p;
-              if (goal.metric === "skill") {
-                return (
-                  <li key={goal.id} className="figs-words">
-                    <h2>{goal.name}</h2>
-                    <p>Not a number, so no pace.{dunkOn && ` The first attempt is ${monthDay(dunkOn)}, ${dunkOn.slice(0, 4)}.`}</p>
-                  </li>
-                );
-              }
               const hit = p.current !== undefined && p.current >= goal.target;
               return (
                 <li key={goal.id}>
@@ -127,11 +122,16 @@ export default function TrainingPage() {
                       `Of ${goal.target}, on ${p.currentSet ? monthDay(p.currentSet.date) : "no set yet"}`
                     )}
                   </p>
-                  {p.projected !== undefined && <p>January expected {round(p.projected)}</p>}
+                  {p.projected !== undefined && <p>January&rsquo;s plan: {round(p.projected)}</p>}
                 </li>
               );
             })}
           </ul>
+          {dunkOn && (
+            <p className="figs-foot tnum">
+              The sixth goal is a dunk, which has no number. The first attempt is {monthDay(dunkOn)}, {dunkOn.slice(0, 4)}.
+            </p>
+          )}
         </div>
       </div>
 
@@ -143,12 +143,7 @@ export default function TrainingPage() {
           <div className="halves">
             <div>
               {last ? (
-                <section className="last">
-                  <h2 className="floor-head">
-                    Last session, <span>{dayName(latest!.date, today)}</span>
-                  </h2>
-                  <SessionCard session={last} facts={last.facts} />
-                </section>
+                <SessionCard session={last} facts={`The last session, ${dayName(latest!.date, today)}. ${last.facts}.`} />
               ) : (
                 <p className="card empty">No sessions logged yet.</p>
               )}

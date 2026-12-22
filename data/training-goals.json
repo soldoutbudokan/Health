@@ -12,7 +12,7 @@
       "target": 300,
       "unit": "lbs",
       "status": "achieved",
-      "note": "300 × 5 on December 14, 2026. The lower back felt strained again that evening, so from here it is one easy set of 5 at 240, last on the heavy day, by choice."
+      "note": "The lower back felt strained again on the evening of the 300, so from here it is one easy set of 5 at 240, last on the heavy day, by choice."
     },
     {
       "id": "squat",
@@ -24,7 +24,7 @@
       "target": 225,
       "unit": "lbs",
       "status": "achieved",
-      "note": "225 × 5 on December 9, 2026, its last set: the Smith squat is retired to spare the spine, and the Bulgarian split squat has its slot."
+      "note": "The 225 was its last set: the Smith squat is retired to spare the spine, and the Bulgarian split squat has its slot."
     },
     {
       "id": "bench",
@@ -37,7 +37,7 @@
       "unit": "lbs",
       "status": "stretch",
       "realistic": { "min": 195, "max": 205 },
-      "note": "175 × 5 on November 5, 2026 is where it stands. Set aside by choice on December 15, 2026: every press went to an incline for chest size, so the flat number is no longer trained."
+      "note": "Set aside by choice on December 15, 2026: every press went to an incline for chest size, so the flat number is no longer trained."
     },
     {
       "id": "pullups",
