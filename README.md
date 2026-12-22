@@ -268,7 +268,8 @@ The parts that exist because a total at the end of the day is too late to act on
   7-day average, so both are on the dashboard.
 - **Averages divide by logged days, not calendar days.** A day never logged is
   missing data, not a zero-calorie day. Averaging it as zero would report one
-  logged day of 2,700 kcal as a "386 kcal average".
+  logged day of 2,700 kcal as a "386 kcal average". The day in progress waits
+  too: breakfast alone would pull every morning's average down.
 
 ---
 

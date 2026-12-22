@@ -48,7 +48,8 @@ const kcal = (n: number) => round(n).toLocaleString("en-US");
  * `FoodCharts`. Every number on it is derived from props: there is no store, no
  * fetch and no write path, and the only state is which day you are looking at.
  *
- * All of it speaks for the selected day: the averages and the streak end on it.
+ * All of it speaks for the selected day: the averages and the streak end on it,
+ * or on the day before while it's still going.
  * The one exception is the share of days on target, which says since when.
  *
  * Nothing here reads the clock. "Today" is `builtOn`, threaded down from the
@@ -85,13 +86,18 @@ export function Dashboard({ entries, goals, builtOn, builtHour, hits, date }: Pr
     [progress.protein.toMin, progress.calories.remaining],
   );
 
-  const { avg, loggedDays } = useMemo(() => rollingAverage(entries, date, 7), [entries, date]);
+  // An average waits for the day to finish, as the calendar's weeks do. Until
+  // December 22, 2026 it counted breakfast as a day, so every morning read
+  // hundreds of calories under.
+  const end = open ? addDays(date, -1) : date;
+  const { avg, loggedDays } = useMemo(() => rollingAverage(entries, end, 7), [entries, end]);
   // The average's target is the mean of the same days' goals.
   const goal7 = useMemo(
-    () => goalsOver(goals, dates.filter((d) => d <= date && d > addDays(date, -7))).calories,
-    [goals, dates, date],
+    () => goalsOver(goals, dates.filter((d) => d <= end && d > addDays(end, -7))).calories,
+    [goals, dates, end],
   );
   const past7 = round(avg.calories) - round(goal7);
+  const covers = `, to ${monthDay(end)}${over(loggedDays)}`;
 
   const streak = useMemo(() => proteinStreak(entries, goals, date, builtOn), [entries, goals, date, builtOn]);
   const first = dates[dates.length - 1];
@@ -106,7 +112,7 @@ export function Dashboard({ entries, goals, builtOn, builtHour, hits, date }: Pr
             unit={loggedDays > 0 ? "a day" : undefined}
             hint={
               loggedDays > 0
-                ? `Target ${kcal(goal7)}${past7 === 0 ? "" : `, ${kcal(Math.abs(past7))} ${past7 > 0 ? "over" : "under"}`}${over(loggedDays)}`
+                ? `Target ${kcal(goal7)}${past7 === 0 ? "" : `, ${kcal(Math.abs(past7))} ${past7 > 0 ? "over" : "under"}`}${covers}`
                 : "None of the seven logged"
             }
             tone={loggedDays > 0 && past7 <= 0 ? "good" : "neutral"}
@@ -117,7 +123,7 @@ export function Dashboard({ entries, goals, builtOn, builtHour, hits, date }: Pr
             unit={loggedDays > 0 ? "g a day" : undefined}
             hint={
               loggedDays > 0
-                ? `Target ${goals.proteinMin}–${goals.proteinMax}${over(loggedDays)}`
+                ? `Target ${goals.proteinMin}–${goals.proteinMax}${covers}`
                 : "None of the seven logged"
             }
             tone={loggedDays > 0 && avg.protein >= goals.proteinMin ? "good" : "neutral"}

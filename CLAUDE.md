@@ -352,8 +352,9 @@ Longer reasoning goes in `docs/training-plan.md`.
 - Bodyweight draws the 7-day average, with each morning as a faint dot and 175–178
   shaded.
 - Meals stay where they are on the phone.
-- **Averages divide by logged days**, not calendar days. The on-target figures leave
-  out diet breaks and the unfinished build day.
+- **Averages divide by logged days**, not calendar days. The 7-day tiles, the
+  calendar's weeks and the on-target figures leave out the unfinished build day, and
+  the on-target ones leave out diet breaks too.
 - **Protein is a band.** 160 g closes the ring and more runs as a green second lap,
   never red. Don't rescale it, and don't adjust data to sit inside the band.
 - **Dates are local, never UTC.** Use `toDateKey()`, not `toISOString()`.
