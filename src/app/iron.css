@@ -2091,6 +2091,10 @@ button.cal-cell:hover {
 :is(ol, ul) > .ls-lift:last-child {
   border-bottom: 0;
 }
+/* Level with "From the plan" beside it. */
+.ls-day > .ls-day-body > .ls-written > :first-child {
+  padding-top: 0.125rem;
+}
 .ls-lift strong {
   font-weight: 500;
 }

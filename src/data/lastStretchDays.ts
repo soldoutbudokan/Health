@@ -63,7 +63,6 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       trapBar("240 × 5"),
     ],
   },
-  "2026-12-22": { summary: [], items: [{ name: "Walk", dose: "30 min" }] },
   "2026-12-25": { summary: ["ride 30"], items: [ride(30, `${EASY} Note the level, distance and time: this ride sets the pace to beat.`)] },
   "2026-12-26": {
     summary: ["home", "ride 45"],
