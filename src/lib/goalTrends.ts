@@ -5,7 +5,7 @@ import {
   RESTING_HR,
   RUN_TOP,
   dunkVerticalIn,
-  verticalFromAirTime,
+  jumpInches,
 } from "@/data/nextBlock";
 import { addDays, parseDateKey, round } from "./nutrition";
 import { sameExercise } from "./training";
@@ -95,7 +95,7 @@ export function goalTrends(checkins: Checkin[], sets: WorkoutSet[], from: string
   }).filter((t) => t.points.length > 0);
 
   const jumps: TrendPoint[] = JUMP_TESTS.filter((j) => j.kind === "approach" && j.date >= from).map((j) => {
-    const inches = verticalFromAirTime(j.airTimeS);
+    const inches = jumpInches(j);
     return { date: j.date, value: inches, label: `${inches.toFixed(1)} in` };
   });
 
@@ -131,7 +131,7 @@ export function goalTrends(checkins: Checkin[], sets: WorkoutSet[], from: string
       colour: "var(--series-fat)",
       target: dunkVerticalIn,
       targetLabel: `Approach jump, target about ${Math.round(dunkVerticalIn)} in`,
-      none: "No jump filmed yet",
+      none: "No jump measured yet",
       points: jumps,
     },
   ].map(byDate);

@@ -1,4 +1,6 @@
 import type { Season } from "@/lib/nextBlockCalendar";
+import { DUNK_MARK } from "@/data/nextBlock";
+import { typeset } from "@/lib/labels";
 import { Star } from "./Marks";
 
 /**
@@ -149,13 +151,22 @@ export function NextBlockSeason({ season }: { season: Season }) {
               style={m.at > 0.95 ? undefined : { left: pct(m.at) }}
             >
               {m.kind === "dunk" ? <Star size={20} /> : <i />}
-              <b>{m.kind === "dunk" ? "Dunk" : "On film"}</b>
+              {m.kind === "dunk" ? (
+                <>
+                  <b className="nb-mark-long">Dunk height</b>
+                  <b className="nb-mark-short">{typeset(DUNK_MARK)}</b>
+                </>
+              ) : (
+                <b>On film</b>
+              )}
               {m.day}
             </span>
           ))}
         </div>
       </div>
-      <figcaption className="nb-season-key">The empty box after each block is its deload week.</figcaption>
+      <figcaption className="nb-season-key">
+        The empty box after each block is its deload week. A star is a try at dunk height, {typeset(DUNK_MARK)} on the gym wall.
+      </figcaption>
     </figure>
   );
 }

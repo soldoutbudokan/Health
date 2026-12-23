@@ -129,7 +129,7 @@ export default function TrainingPage() {
           </ul>
           {dunkOn && (
             <p className="figs-foot tnum">
-              The sixth goal is a dunk, which has no number. The first attempt is {monthDay(dunkOn)}, {dunkOn.slice(0, 4)}.
+              The sixth goal is a dunk, which has no number. The first try at dunk height is {monthDay(dunkOn)}, {dunkOn.slice(0, 4)}.
             </p>
           )}
         </div>

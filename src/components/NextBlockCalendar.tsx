@@ -30,7 +30,7 @@ import { Part, PartLinks, hueOf, type HeavyExtras, type LatestMap } from "./Next
  * is planned, a solid one has a session in the log, and one that passed with
  * nothing logged loses its tint. Status is never colour alone; each has a
  * glyph, and the open day says it in words. A day off has no tile at all. The
- * star is the two dunk days', and a dot marks the other key dates.
+ * star is the two tries at dunk height, and a dot marks the other key dates.
  *
  * A phase is a `<details>`, so a block folds away without JavaScript and the
  * snapshot keeps it. The one under way and the one after it start open. The
@@ -307,7 +307,7 @@ function Legend({ inside }: { inside: boolean }) {
           <i data-hue="cardio" /> Cardio
         </li>
         <li>
-          <Star size={15} /> Dunk attempt
+          <Star size={15} /> Dunk height
         </li>
         <li>
           <b className="nb-dot" /> Key date

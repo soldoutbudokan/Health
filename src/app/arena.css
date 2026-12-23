@@ -598,6 +598,10 @@ details[open] > summary .nb-caret {
 .nb-season-jumps b {
   font-weight: 600;
 }
+/* Two stars stand a fifth of the chart apart, which holds the words only on a laptop. */
+.nb-season-jumps .nb-mark-long {
+  display: none;
+}
 /* The last one stands at the block's end, so it lines up with the edge. */
 .nb-season-jumps .nb-track > span[data-end] {
   right: 0;
@@ -652,8 +656,12 @@ details[open] > summary .nb-caret {
 }
 @media (min-width: 1100px) {
   .nb-season-key,
+  .nb-season-jumps .nb-mark-short,
   .nb-season-blocks a > i {
     display: none;
+  }
+  .nb-season-jumps .nb-mark-long {
+    display: block;
   }
   .nb-season-blocks a[data-deload] {
     display: block;

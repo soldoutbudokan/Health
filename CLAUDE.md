@@ -271,11 +271,13 @@ paused press and arms, knees. Sunday Zone 2 with the run first, then hips.
   deload week or the day after BC's gym day. It needs the level, distance and time of
   every ride, so ask for whichever is missing.
 
-**The dunk.** First attempt Saturday, May 22, second June 26, both at a hoop.
-Standing and approach jumps are filmed on the four deload Saturdays only; don't ask
-for more. A result goes in `JUMP_TESTS` as a date, a kind and an air time. His standing
-reach is about 2.5 m, measured December 22, 2026 (`DUNK.reachM`), so a dunk needs a
-jump of about 28 in.
+**The dunk.** He can't get to a hoop downtown, so the gym wall stands in for one: a rim
+is at 3.05 m and a dunk starts at 3.20 m. First try at 3.20 m Saturday, May 22, second
+June 26. A hoop is one trip, once he can touch it, so never plan a session around one.
+Standing and approach jumps are filmed on the four deload Saturdays only; don't ask for
+more. A result goes in `JUMP_TESTS` as a date, a kind, and the height touched or the air
+time. His standing reach is about 2.5 m, measured December 22, 2026 (`DUNK.reachM`), so
+a dunk needs a jump of about 28 in.
 
 **The page.**
 

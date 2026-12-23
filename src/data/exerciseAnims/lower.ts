@@ -62,7 +62,7 @@ export const LOWER = {
       { t: "rect", x: 3.5, y: 39, w: 10.5, h: 5, soft: true },
     ],
   },
-  /** Approach jump: a step in, plant, and one arm reaching for the rim. */
+  /** Approach jump: a step in along the wall, plant, and one arm reaching for the mark on it. */
   approach: {
     dur: 1.8,
     loop: "cycle",
@@ -72,8 +72,7 @@ export const LOWER = {
       { head: [29, 10], neck: [28.4, 14], hip: [27, 24.3], elbowF: [31.1, 9.1], handF: [33.6, 4.1], elbowB: [31.2, 18.9], handB: [30.3, 24.4], kneeF: [27.6, 31.5], footF: [25, 38.2], kneeB: [32.9, 28.4], footB: [30.4, 35.2] },
     ],
     props: [
-      { t: "line", x1: 36, y1: 5, x2: 44, y2: 5, soft: true },
-      { t: "line", x1: 44, y1: 4, x2: 44, y2: 14, soft: true },
+      { t: "line", x1: 29.5, y1: 1.5, x2: 38.5, y2: 1.5, soft: true },
     ],
   },
   /** A dumbbell in each hand at the sides: quarter dip, then a jump. */

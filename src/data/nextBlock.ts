@@ -640,18 +640,39 @@ export const DUNK = { rimIn: 120, overRimIn: 6, reachM: 2.5 };
 /** The jump a dunk needs on that reach, in inches. */
 export const dunkVerticalIn = DUNK.rimIn + DUNK.overRimIn - DUNK.reachM / 0.0254;
 
+const metres = (inches: number) => `${(inches * 0.0254).toFixed(2)} m`;
 /**
- * The filmed jumps, the best of three of each kind, one row a kind a test day:
- * the frames in the air over the film's frame rate is `airTimeS`. The approach
- * jump went in on December 21, 2026, since a dunk comes off a run-up. Empty
- * until the first is filmed. Only the four deload Saturdays are filmed, by the
- * owner's word.
+ * Heights on the gym wall. It stands in for a hoop since December 22, 2026,
+ * when the owner said he can't get to one downtown: a mark's height less the
+ * reach is the jump that touches it.
  */
-export const JUMP_TESTS: { date: string; kind: "standing" | "approach"; airTimeS: number }[] = [];
+const RIM_MARK = metres(DUNK.rimIn);
+const HALFWAY_MARK = metres(DUNK.rimIn + DUNK.overRimIn / 2);
+export const DUNK_MARK = metres(DUNK.rimIn + DUNK.overRimIn);
+
+/**
+ * The measured jumps, the best of three of each kind, one row a kind a test
+ * day. `touchM` is the height the hand reached on the wall. `airTimeS` is the
+ * frames in the air over the film's frame rate, for a standing jump or a day
+ * the wall can't settle. The approach jump went in on December 21, 2026, since
+ * a dunk comes off a run-up. Empty until the first is measured. Only the four
+ * deload Saturdays are filmed, by the owner's word; a touch can come from any
+ * day.
+ */
+export type JumpTest = { date: string; kind: "standing" | "approach" } & (
+  | { touchM: number; airTimeS?: number }
+  | { touchM?: undefined; airTimeS: number }
+);
+export const JUMP_TESTS: JumpTest[] = [];
 
 /** Height from air time: h = g t² / 8, with g at 386.09 in/s². Physics, not a population average. */
-export function verticalFromAirTime(airTimeS: number): number {
+function verticalFromAirTime(airTimeS: number): number {
   return (386.09 * airTimeS * airTimeS) / 8;
+}
+
+/** A test's jump in inches: the touch less the reach, or the film where there was no touch. */
+export function jumpInches(test: JumpTest): number {
+  return test.touchM !== undefined ? test.touchM / 0.0254 - DUNK.reachM / 0.0254 : verticalFromAirTime(test.airTimeS);
 }
 
 const PRESS_ANIM: Record<PressTool, AnimId> = { bar: "pressBar", machine: "pressMachine", dumbbell: "pressDumbbell" };
@@ -903,7 +924,7 @@ export const PIECES: Piece[] = [
       { name: "Weighted jumps", dose: "2 × 5", load: "weightedJump" },
       { name: "Lying leg curl", dose: "2 × 5", load: "legCurl" },
     ],
-    note: "The gym won't take a taped wall, so reach for the same spot on the wall every week, and pick a higher one once most of a session's jumps touch it. Stop the approach jumps when two in a row come up short of the day's best, and keep the one-foot jumps about even between the legs. A hoop, when there is one, is the real measure. Between hoops it's air time, from slow-motion film of three standing jumps and three approach jumps, on the four deload Saturdays only.",
+    note: `The gym wall stands in for a hoop: a rim is at ${RIM_MARK}, a dunk starts at ${DUNK_MARK}, and a spot's height less your ${DUNK.reachM} m reach is the jump that touches it. Come in along the wall, not at it, and pick a higher spot once most of a session's jumps touch the old one. Stop the approach jumps when two in a row come up short of the day's best, and keep the one-foot jumps about even between the legs. Film is for the four deload Saturdays only.`,
   },
   {
     id: "J2",
@@ -1272,7 +1293,7 @@ export const BLOCK_PHASES: BlockPhase[] = [
     gist: "Sunday's Zone 2 goes to 90 minutes, and the cut should end",
     sunday: 90,
   },
-  { id: "deload-3", label: "Deload", start: "2027-05-17", end: "2027-05-23", blurb: "Light again, so the legs are rested for the first dunk attempt on Saturday.", gist: "The first dunk attempt", deload: true },
+  { id: "deload-3", label: "Deload", start: "2027-05-17", end: "2027-05-23", blurb: "Light again, so the legs are rested for the first try at dunk height on Saturday.", gist: "The first try at dunk height", deload: true },
   {
     id: "block-4",
     label: "Block 4",
@@ -1287,8 +1308,8 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "Deload",
     start: "2027-06-21",
     end: "2027-06-27",
-    blurb: "The last week, with the second dunk attempt on Saturday. The half marathon build starts the day after, on Jun 28.",
-    gist: "The second dunk attempt",
+    blurb: "The last week, with the second try at dunk height on Saturday. The half marathon build starts on Jun 28, the day after the block ends.",
+    gist: "The second try at dunk height",
     deload: true,
   },
 ];
@@ -1473,7 +1494,7 @@ export const PROGRESSION: { what: string; rule: string }[] = [
   },
   {
     what: "Jumps",
-    rule: "Nothing is loaded. Reach for a higher spot on the wall once most of a session's jumps touch the old one, and read the jump itself from film on the four deload Saturdays, standing and off a run-up.",
+    rule: `Nothing is loaded. Reach for a higher spot on the wall once most of a session's jumps touch the old one, up to ${DUNK_MARK}, where a dunk starts. The spot's height less your ${DUNK.reachM} m reach is the jump, and film checks it on the four deload Saturdays, standing and off a run-up.`,
   },
   {
     what: "What holds",
@@ -1491,10 +1512,9 @@ export const PROGRESSION: { what: string; rule: string }[] = [
 
 const BLOCK_TEST = "Block test: standing and approach jumps on film, then a max set of pullups";
 const BLOCK_TEST_NOTE =
-  "Film three standing jumps and then three approach jumps first, from the side in slow motion, before the pogo hops. These four Saturdays are the only days that get filmed. The max set of pullups takes the place of the paused press session's 2 × 5.";
+  "Before the pogo hops, film three standing jumps and then three approach jumps at the wall, from the side in slow motion. These four Saturdays are the only days that get filmed. The max set of pullups takes the place of the paused press session's 2 × 5.";
 
-const DUNK_DAY_NOTE =
-  "Warm up and take the dunk attempts first, while the legs are fresh, and film three of them: they are the day's approach jumps. Then three standing jumps on film, and the max set of pullups in place of the paused press session's 2 × 5.";
+const DUNK_DAY_NOTE = `Warm up and go for ${DUNK_MARK} on the wall first, while the legs are fresh, and film three of the tries: they are the day's approach jumps. Then three standing jumps on film, and the max set of pullups in place of the paused press session's 2 × 5. If your hand gets there, the next step is one trip to a hoop with a ball.`;
 
 /** The dates worth a star. */
 export const MILESTONES: Record<
@@ -1509,26 +1529,35 @@ export const MILESTONES: Record<
   }
 > = {
   "2027-01-04": { what: "The next block starts, in BC" },
+  "2027-01-14": {
+    what: "Measure the gym wall",
+    note: `Once, with a tape measure: a rim is at ${RIM_MARK} and a dunk starts at ${DUNK_MARK}. Measure the spot you reach for now too, since its height less ${DUNK.reachM} m is your jump today. If the ceiling is under ${DUNK_MARK}, film is the test: a dunk is about 180 frames in the air at 240 a second.`,
+  },
   "2027-01-18": {
     what: "The full week and the cut start",
     tile: { sub: "cut starts", brief: "the cut" },
     note: "2,500 kcal with protein at 180, about three quarters of a pound a week, until the scale reads 175–178.",
   },
   "2027-02-07": { what: "The first run" },
-  "2027-02-27": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE, tile: { sub: "film day" }, jump: "film" },
+  "2027-02-27": {
+    what: BLOCK_TEST,
+    note: `${BLOCK_TEST_NOTE} A touch at ${HALFWAY_MARK}, halfway from the rim to a dunk, is on course for June.`,
+    tile: { sub: "film day" },
+    jump: "film",
+  },
   "2027-03-03": { what: "The second weekly run starts" },
   "2027-04-10": { what: BLOCK_TEST, note: BLOCK_TEST_NOTE, tile: { sub: "film day" }, jump: "film" },
   "2027-05-22": {
-    what: "First dunk attempt, at a hoop, and the block test",
+    what: `First try at dunk height, ${DUNK_MARK} on the wall, and the block test`,
     note: DUNK_DAY_NOTE,
-    tile: { big: "Dunk", sub: "1st try" },
+    tile: { sub: "dunk height", brief: DUNK_MARK },
     jump: "dunk",
   },
   "2027-06-01": { what: "The cut's limit", tile: { sub: "cut's limit" }, note: "Back to 2,800 from today if the cut is still running." },
   "2027-06-26": {
-    what: "Second dunk attempt, at a hoop, and the block test",
-    note: `${DUNK_DAY_NOTE} It is the last rested Saturday before the half marathon build cuts the jumps to one session.`,
-    tile: { big: "Dunk", sub: "2nd try" },
+    what: `Second try at dunk height, ${DUNK_MARK} on the wall, and the block test`,
+    note: `${DUNK_DAY_NOTE} This is the last rested Saturday before the half marathon build cuts the jumps to one session.`,
+    tile: { sub: "dunk height", brief: DUNK_MARK },
     jump: "dunk",
   },
   "2027-06-27": {
@@ -1547,7 +1576,7 @@ export interface BlockDay {
   lead?: PieceId;
   note?: string;
   milestone?: string;
-  /** A dunk day, the only kind with a star. */
+  /** A try at dunk height, the only kind of day with a star. */
   star?: boolean;
   /** The tile's own words, from `MILESTONES`. */
   tile?: { big?: string; sub: string; brief?: string };
@@ -1607,7 +1636,7 @@ export const GOALS: { name: string; target: string; plan: string; state: GoalSta
   {
     name: "Dunk",
     target: "Sat May 22",
-    plan: "You're 6 ft 4 with a standing reach of 2.5 m, could nearly graze one in before August, and just about palm the ball. A dunk needs a touch 6–8 in over the rim, which on that reach is a jump of 28–30 in. Touching the rim takes about 22. The first attempt is Saturday May 22, about a month after the cut and on rested legs, and the second is June 26; both need a hoop. Until then the approach jumps reach for a spot on the gym wall, and standing and approach jumps go on film on the four deload Saturdays.",
+    plan: `You're 6 ft 4 with a standing reach of ${DUNK.reachM} m, could nearly graze one in before August, and just about palm the ball. Touching a rim takes a jump of about 22 in and a dunk 28 to 30. You can't get to a hoop downtown, so the gym wall stands in for one, with the rim at ${RIM_MARK} and dunk height at ${DUNK_MARK}. The first try at ${DUNK_MARK} is Saturday May 22, about a month after the cut and on rested legs, and the second is June 26. Once you can touch it, make one trip to a hoop, because the wall proves the jump and only a rim proves the dunk.`,
     state: "new",
   },
   {
@@ -1672,6 +1701,12 @@ export const KEY_DATES: {
     detail: "One more week on the BC shape, with the flight home about Jan 10. The gym day takes two more sets of incline press and lateral raises with the heavy day. The week of Jan 11 is the normal week at home. Food as now.",
   },
   {
+    when: "Thu Jan 14",
+    until: "2027-01-14",
+    what: "Measure the gym wall",
+    detail: `It stands in for a hoop: a rim is at ${RIM_MARK} and a dunk starts at ${DUNK_MARK}.`,
+  },
+  {
     when: "Mon Jan 18",
     until: "2027-01-18",
     what: "The full week, and the cut",
@@ -1704,14 +1739,14 @@ export const KEY_DATES: {
   {
     when: "Sat May 22",
     until: "2027-05-22",
-    what: "The first dunk attempt",
-    detail: "At a hoop, about a month after the cut ends. Find the hoop by the end of April, and use it on Feb 27 and Apr 10 too if you can.",
+    what: "The first try at dunk height",
+    detail: `${DUNK_MARK} on the gym wall, about a month after the cut ends. A hoop can wait until you touch it.`,
   },
   {
     when: "Sat Jun 26",
     until: "2027-06-26",
-    what: "The second dunk attempt",
-    detail: "At a hoop again, on the last rested Saturday before the half marathon build cuts the jumps to one session.",
+    what: "The second try at dunk height",
+    detail: "The same spot, on the last rested Saturday before the half marathon build cuts the jumps to one session.",
   },
   {
     when: "Jun 28 – Oct 17",

@@ -25,10 +25,11 @@ import {
   cellWord,
   deloadOf,
   dunkVerticalIn,
+  jumpInches,
   leadSlot,
   pieceById,
   pressWeight,
-  verticalFromAirTime,
+  type JumpTest,
   type LoadId,
   type Slot,
   type WeekDay,
@@ -92,14 +93,13 @@ function shortDay(date: string): string {
   return typeset(parseDateKey(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year }));
 }
 
-/** The best standing jump of the last filmed day, which is the jump the header's figure is for. */
-function filmed(): { inches: string; date: string } | undefined {
+/** The best jump of the last day with one: off the run-up, or standing where that is all there is. */
+function lastJump(): { inches: string; date: string } | undefined {
   const last = JUMP_TESTS.map((j) => j.date).sort().at(-1);
   if (!last) return undefined;
-  const best = (kind: "approach" | "standing") =>
-    Math.max(0, ...JUMP_TESTS.filter((j) => j.date === last && j.kind === kind).map((j) => j.airTimeS));
-  const air = best("approach") || best("standing");
-  return { inches: verticalFromAirTime(air).toFixed(1), date: last };
+  const best = (kind: JumpTest["kind"]) =>
+    Math.max(0, ...JUMP_TESTS.filter((j) => j.date === last && j.kind === kind).map(jumpInches));
+  return { inches: (best("approach") || best("standing")).toFixed(1), date: last };
 }
 
 /** A number and what it is. `now` is where something stands, in the goals' orange. */
@@ -223,7 +223,7 @@ function goalNow(checkins: Checkin[], sets: WorkoutSet[], weight?: { date: strin
       .at(-1);
   const hr = latest((c) => c.restingHrBpm);
   const chest = latest((c) => c.chestIn);
-  const jump = JUMP_TESTS.filter((j) => j.kind === "approach").sort((a, b) => a.airTimeS - b.airTimeS).at(-1);
+  const jump = JUMP_TESTS.filter((j) => j.kind === "approach").sort((a, b) => jumpInches(a) - jumpInches(b)).at(-1);
   const runNames = LOADS.runWalk.log ?? [];
   const run = sets
     .filter((s) => s.durationMin !== undefined && runNames.some((n) => sameExercise(s.exercise, n)))
@@ -251,10 +251,10 @@ function goalNow(checkins: Checkin[], sets: WorkoutSet[], weight?: { date: strin
       targetUnder: "or when they show",
     },
     Dunk: {
-      figure: jump ? verticalFromAirTime(jump.airTimeS).toFixed(1) : undefined,
+      figure: jump ? jumpInches(jump).toFixed(1) : undefined,
       unit: "in",
       what: jump && "Approach jump, ",
-      under: jump ? shortDay(jump.date) : "No jump filmed yet",
+      under: jump ? shortDay(jump.date) : "No jump measured yet",
       target: `~${Math.round(dunkVerticalIn)}`,
       targetUnit: "in",
       targetUnder: "vertical by the first try, May 22",
@@ -357,7 +357,7 @@ export default function NextBlockPage() {
       ? [{ now: true, value: typeset(`${best.weightLbs} × ${best.reps}`), under: `${tool.short}, ${shortDay(best.date)}` }]
       : [];
   });
-  const jump = filmed();
+  const jump = lastJump();
   const on = NORMAL_WEEK.filter((d) => d.slots.length > 0);
   const phases = blockPhases(sessions, workouts, today);
   const season = blockSeason(workouts, today);

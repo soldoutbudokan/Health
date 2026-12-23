@@ -127,7 +127,7 @@ export function GoalTrendsChart({ trends, windowStart, today, height = 56 }: Pro
             <span>{monthDay(today)}</span>
           </p>
           <p className="chart-note">
-            The flat line is the target. The run is each week&rsquo;s longest, and the jump is height from air time on
+            The flat line is the target. The run is each week&rsquo;s longest, and the jump is measured on the wall or on
             film.
           </p>
         </>
