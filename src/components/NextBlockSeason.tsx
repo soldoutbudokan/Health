@@ -8,11 +8,11 @@ import { Star } from "./Marks";
  * blocks away without losing the shape of the plan.
  *
  * Everything is placed by date as a share of the block (`blockSeason()`), and
- * one set of month lines runs behind every row, with today's among them. White
- * is cardio, as on the calendar. A run's bar is faint while it is planned and
- * solid once a run that week is in the log, at the length that was run. On a
- * phone the rows lose their name column and say what they are inside the
- * chart, and a deload is an outline that the line under the chart explains.
+ * one set of month lines runs behind every row, with today's among them. A
+ * run's bar is cardio's cream while it is planned and solid once a run that
+ * week is in the log, at the length that was run. On a phone the rows lose
+ * their name column and say what they are inside the chart, and a deload is
+ * the empty box after its block, which the line under the chart explains.
  * HTML and CSS only: it is the same picture in the snapshot.
  */
 
@@ -155,7 +155,7 @@ export function NextBlockSeason({ season }: { season: Season }) {
           ))}
         </div>
       </div>
-      <figcaption className="nb-season-key">An outlined week is a deload.</figcaption>
+      <figcaption className="nb-season-key">The empty box after each block is its deload week.</figcaption>
     </figure>
   );
 }

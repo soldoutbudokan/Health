@@ -18,7 +18,7 @@ const LINKS: { href: string; label: string; year?: string }[] = [
   { href: "/last-stretch", label: "Last Stretch", year: "(2026)" },
 ];
 
-/** A phone paints its status bar in `theme-color`, so that follows the bar under it: chalk, iron or Next Block's navy. */
+/** A phone paints its status bar in `theme-color`, so that follows the bar under it: chalk, iron, or Next Block's navy at night. */
 function tintStatusBar() {
   const bar = document.querySelector(".site-nav");
   const meta = document.querySelector('meta[name="theme-color"]');

@@ -8,13 +8,19 @@
  * Redrawn December 22, 2026. The court was a rounded card on the other pages'
  * grey floor, and it read as a widget. Now the page is the room: the
  * scoreboard runs the width of the window, the floor under it is boards with
- * a white boundary line, and on a wide screen the navy apron shows outside
- * the line. Labels are sentence case at 13px and up. Nothing changed what a
+ * a white boundary line, and on a wide screen the apron shows outside the
+ * line. Labels are sentence case at 13px and up. Nothing changed what a
  * colour means: orange is the heavy day, navy is gym work, white is cardio.
  *
- * Dark mode stains the floor walnut rather than inverting it, and keeps the
- * navy and orange, so the page still reads as the same room at night. The
- * dark tokens are written twice, for the system setting and for the toggle.
+ * Light all the way up since that same night, at the owner's word. The
+ * scoreboard and the apron are the site bar's own off-white, the boxes and the
+ * goals are white, and what was white on navy is navy ink. A logged gym day
+ * is a step brighter than the ink, so it is a colour and not a black tile. A
+ * run on the chart is cardio's cream with an edge, because white has nothing
+ * to stand against there, and fills with ink once it is run.
+ *
+ * Dark mode stains the floor walnut rather than inverting it, and is where the
+ * navy scoreboard still stands. Its tokens hang off the bar's button alone.
  *
  * Seven sizes: 13 in the calendar's tiles and the chart, 14 for small print, 16
  * for text and 18 for names, then the display face at 20, 28 and 40, with 52
@@ -22,11 +28,13 @@
  * the full colour is logged, wherever a session is drawn.
  *
  * Contrast: navy on maple is about 9:1. Small orange text sits only on white
- * panels or navy (--arena-orange-text, --arena-orange-bright), never on the
- * floor, where orange falls to about 3:1.
+ * panels or navy (--arena-orange-text, --arena-board-now-text), never on the
+ * floor, where orange falls to about 3:1. --arena-board-now is for figures and
+ * marks, which need less.
  */
+/* The site bar's own colour, so the bar is the same on every page. */
 :root {
-  --arena-apron: #101e38;
+  --arena-apron: #f7f6f3;
 }
 .arena {
   --r-s: 0.25rem;
@@ -45,11 +53,23 @@
   --arena-panel-ink-2: #4f5b70;
   --arena-rule: #dfe4ec;
   --arena-shadow: 0 1px 2px rgba(74, 42, 10, 0.22), 0 10px 24px -14px rgba(74, 42, 10, 0.5);
-  --arena-navy: #13233f;
-  --arena-navy-deep: #0a1526;
-  --arena-navy-line: #2b3c5e;
+  --arena-navy: #2f4a80;
   --arena-on-navy: #ffffff;
-  --arena-on-navy-2: #a9b8d2;
+  /* The scoreboard on the apron, its boxes, and the goals' panel. */
+  --arena-board: #ffffff;
+  --arena-box: #ffffff;
+  --arena-card: #f3f5f9;
+  --arena-board-ink: #13233f;
+  --arena-board-ink-2: #4f5b70;
+  --arena-board-year: #71809c;
+  --arena-board-line: #d3dae5;
+  --arena-board-fill: #dde3ec;
+  --arena-board-hover: #c9d2e0;
+  --arena-board-now: #dd5a1b;
+  --arena-board-now-text: #b8481a;
+  --arena-run-fill: var(--arena-tint-cardio);
+  --arena-run-edge: #7a8290;
+  --arena-run-done: #13233f;
   --arena-orange: #e8692a;
   --arena-orange-text: #b8481a;
   --arena-orange-bright: #ff8a3d;
@@ -63,10 +83,10 @@
   --arena-gym-edge: transparent;
 
   /* TrapBarSetup and the focus ring take their colours from these. */
-  --nav-bg: var(--arena-navy);
-  --nav-on-bg: #ffffff;
-  --nav-ink: var(--arena-on-navy-2);
-  --nav-on-ink: var(--arena-navy);
+  --nav-bg: var(--arena-card);
+  --nav-on-bg: var(--arena-board-ink);
+  --nav-ink: var(--arena-board-ink-2);
+  --nav-on-ink: var(--arena-card);
   --font-iron-display: var(--font-arena-display);
 
   --radius-md: 0.375rem;
@@ -96,8 +116,20 @@
   --arena-rule: #2c3a57;
   --arena-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 24px -14px rgba(0, 0, 0, 0.8);
   --arena-navy: #0f1b32;
-  --arena-navy-deep: #050b16;
-  --arena-navy-line: #263655;
+  --arena-board: #0f1b32;
+  --arena-box: transparent;
+  --arena-card: var(--arena-navy);
+  --arena-board-ink: #ffffff;
+  --arena-board-ink-2: #a9b8d2;
+  --arena-board-year: #a9b8d2;
+  --arena-board-line: #263655;
+  --arena-board-fill: #263655;
+  --arena-board-hover: #3b4e75;
+  --arena-board-now: #ff8a3d;
+  --arena-board-now-text: #ff8a3d;
+  --arena-run-fill: color-mix(in srgb, var(--arena-cardio) 24%, var(--arena-apron));
+  --arena-run-edge: color-mix(in srgb, var(--arena-cardio) 55%, var(--arena-apron));
+  --arena-run-done: var(--arena-cardio);
   --arena-orange: #f07a3a;
   --arena-orange-text: #ff9a5c;
   --arena-cardio: #e9dcc6;
@@ -107,7 +139,7 @@
   --arena-gym-edge: #6d83ad;
 }
 
-/* The page fills the window, and the bar above it takes the scoreboard's navy.
+/* The page fills the window, and the bar above it takes the scoreboard's colour.
    The body rule can't match inside the snapshot, where every page shares one body. */
 main:has(> .arena) {
   max-width: none;
@@ -117,15 +149,7 @@ body:has(> main > .arena) {
   background: var(--arena-apron);
 }
 body:has(> main > .arena) .site-nav {
-  --nav-ink: #c9c8c1;
-  --nav-on-bg: #f0efec;
-  --nav-shadow: none;
-  --series-protein: #3987e5;
   background: var(--arena-apron);
-}
-:root[data-theme="dark"] body:has(> main > .arena) .site-nav {
-  --nav-ink: #a3a29b;
-  --nav-on-bg: #efeee9;
 }
 
 .arena :is(p, dd, li) {
@@ -174,7 +198,7 @@ details[open] > summary .nb-caret {
 
 .nb-board {
   background: var(--arena-apron);
-  color: var(--arena-on-navy);
+  color: var(--arena-board-ink);
   padding-block: 1rem 1.75rem;
   text-align: center;
 }
@@ -188,7 +212,7 @@ details[open] > summary .nb-caret {
   white-space: nowrap;
 }
 .nb-board h1 span {
-  color: var(--arena-on-navy-2);
+  color: var(--arena-board-year);
   font-weight: 600;
 }
 .nb-dates {
@@ -200,7 +224,7 @@ details[open] > summary .nb-caret {
   max-width: 38rem;
   margin: 0.375rem auto 0;
   text-wrap: balance;
-  color: var(--arena-on-navy-2);
+  color: var(--arena-board-ink-2);
 }
 .nb-jumps {
   display: flex;
@@ -213,16 +237,16 @@ details[open] > summary .nb-caret {
   padding-block: 0.75rem 0.875rem;
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--arena-orange-bright);
+  text-decoration-color: var(--arena-board-now);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.3em;
 }
 @media (hover: hover) {
   .nb-jumps a:hover {
-    color: var(--arena-orange-bright);
+    color: var(--arena-board-now-text);
   }
 }
-/* The owner's three boxes: where a number stands in orange, where it is going in white. */
+/* The owner's three boxes: where a number stands in orange, where it is going in ink. */
 .nb-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -234,7 +258,8 @@ details[open] > summary .nb-caret {
   align-content: start;
   justify-content: space-evenly;
   border-radius: var(--r-l);
-  box-shadow: inset 0 0 0 1px var(--arena-navy-line);
+  background: var(--arena-box);
+  box-shadow: inset 0 0 0 1px var(--arena-board-line);
   padding: 0.625rem 0.25rem 0.75rem;
   font-size: 0.875rem;
 }
@@ -244,7 +269,7 @@ details[open] > summary .nb-caret {
   font-weight: 600;
 }
 .nb-stat dd {
-  color: var(--arena-on-navy-2);
+  color: var(--arena-board-ink-2);
   line-height: 1.3;
 }
 .nb-stat[data-figures="1"] {
@@ -259,10 +284,10 @@ details[open] > summary .nb-caret {
   font-size: 2rem;
   font-weight: 800;
   line-height: 1.1;
-  color: var(--arena-on-navy);
+  color: var(--arena-board-ink);
 }
 .nb-stat .nb-stat-now b {
-  color: var(--arena-orange-bright);
+  color: var(--arena-board-now);
 }
 /* The press has a row to itself on a phone, and one figure doesn't need two lines of it. */
 .nb-stat:last-child {
@@ -356,11 +381,11 @@ details[open] > summary .nb-caret {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--arena-navy-line);
+  background: var(--arena-board-line);
 }
 .nb-season-lines i[data-now] {
   width: 2px;
-  background: var(--arena-orange-bright);
+  background: var(--arena-board-now);
 }
 .nb-season-row {
   position: relative;
@@ -368,7 +393,7 @@ details[open] > summary .nb-caret {
 }
 .nb-season-name {
   display: none;
-  color: var(--arena-on-navy-2);
+  color: var(--arena-board-ink-2);
 }
 .nb-track {
   position: relative;
@@ -414,6 +439,10 @@ details[open] > summary .nb-caret {
   top: 0;
   bottom: 0;
 }
+/* The next block is drawn after this one, over the edge of its ring. */
+.nb-season-blocks a:focus-visible {
+  z-index: 1;
+}
 .nb-season-blocks a > span {
   display: grid;
   height: 100%;
@@ -422,7 +451,7 @@ details[open] > summary .nb-caret {
   border-right: 2px solid;
   border-color: var(--arena-apron);
   border-radius: var(--r-s);
-  background: var(--arena-navy-line);
+  background: var(--arena-board-fill);
   font-family: var(--arena-tight);
   font-weight: 600;
   white-space: nowrap;
@@ -430,7 +459,7 @@ details[open] > summary .nb-caret {
 }
 @media (hover: hover) {
   .nb-season-blocks a:hover > span {
-    background: #3b4e75;
+    background: var(--arena-board-hover);
   }
 }
 .nb-season-blocks a[data-now] > span {
@@ -446,7 +475,7 @@ details[open] > summary .nb-caret {
   position: absolute;
   inset: 0 2px 0 0;
   border-radius: var(--r-s);
-  box-shadow: inset 0 0 0 1px var(--arena-navy-line);
+  box-shadow: inset 0 0 0 1px var(--arena-board-line);
 }
 .nb-season-blocks a > i[data-now] {
   background: var(--arena-orange-bright);
@@ -455,7 +484,7 @@ details[open] > summary .nb-caret {
   position: relative;
   margin-top: 0.625rem;
   background: var(--arena-apron);
-  color: var(--arena-on-navy-2);
+  color: var(--arena-board-ink-2);
 }
 .nb-season-cut .nb-track {
   height: 1.625rem;
@@ -464,15 +493,15 @@ details[open] > summary .nb-caret {
 .nb-cut-maybe {
   height: 100%;
   white-space: nowrap;
-  border-bottom: 3px solid var(--arena-on-navy);
+  border-bottom: 3px solid var(--arena-board-ink);
 }
 .nb-season-row .nb-cut-solid {
-  border-color: var(--arena-on-navy);
+  border-color: var(--arena-board-ink);
 }
 .nb-season-row .nb-cut-maybe {
   border-bottom-style: dashed;
-  border-color: var(--arena-on-navy-2);
-  color: var(--arena-on-navy-2);
+  border-color: var(--arena-board-ink-2);
+  color: var(--arena-board-ink-2);
 }
 .nb-season-cut b {
   background: var(--arena-apron);
@@ -497,11 +526,11 @@ details[open] > summary .nb-caret {
   left: 16%;
   right: 16%;
   border-radius: 0.125rem 0.125rem 0 0;
-  background: color-mix(in srgb, var(--arena-cardio) 24%, var(--arena-apron));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--arena-cardio) 55%, var(--arena-apron));
+  background: var(--arena-run-fill);
+  box-shadow: inset 0 0 0 1px var(--arena-run-edge);
 }
 .nb-run[data-done] > span {
-  background: var(--arena-cardio);
+  background: var(--arena-run-done);
   box-shadow: none;
 }
 .nb-run b,
@@ -519,8 +548,8 @@ details[open] > summary .nb-caret {
 .nb-run em {
   z-index: 2;
   border-radius: var(--r-s);
-  background: var(--arena-on-navy);
-  color: var(--arena-navy);
+  background: var(--arena-board-ink);
+  color: var(--arena-board);
   padding: 0.125rem 0.5rem;
   margin-bottom: 0.25rem;
   opacity: 0;
@@ -561,10 +590,10 @@ details[open] > summary .nb-caret {
   height: 0.75rem;
   margin: 0.25rem;
   border-radius: 50%;
-  border: 2.5px solid var(--arena-on-navy);
+  border: 2.5px solid var(--arena-board-ink);
 }
 .nb-season-jumps svg {
-  color: var(--arena-orange-bright);
+  color: var(--arena-board-now);
 }
 .nb-season-jumps b {
   font-weight: 600;
@@ -633,10 +662,10 @@ details[open] > summary .nb-caret {
     border: 0;
     margin-right: 2px;
     background: transparent;
-    box-shadow: inset 0 0 0 1px var(--arena-navy-line);
+    box-shadow: inset 0 0 0 1px var(--arena-board-line);
     font-size: 0.8125rem;
     font-weight: 500;
-    color: var(--arena-on-navy-2);
+    color: var(--arena-board-ink-2);
   }
   .nb-season-blocks a[data-deload][data-now] > span {
     background: var(--arena-orange-bright);
@@ -1763,13 +1792,13 @@ details[open] > summary .nb-caret {
 .nb-goals {
   overflow: hidden;
   border-radius: var(--r-l);
-  background: var(--arena-navy);
-  color: var(--arena-on-navy);
+  background: var(--arena-board);
+  color: var(--arena-board-ink);
   box-shadow: var(--arena-shadow);
 }
 .nb-goals > ul > li {
   border-bottom: 1px solid;
-  border-color: var(--arena-navy-line);
+  border-color: var(--arena-board-line);
 }
 /* Two lines on a phone: the goal and its target, then where it stands and by when. */
 .nb-goals summary {
@@ -1782,7 +1811,7 @@ details[open] > summary .nb-caret {
 }
 @media (hover: hover) {
   .nb-goals summary:hover {
-    background: color-mix(in srgb, var(--arena-on-navy) 6%, transparent);
+    background: color-mix(in srgb, var(--arena-board-ink) 6%, transparent);
   }
 }
 .nb-goals h3 {
@@ -1793,18 +1822,18 @@ details[open] > summary .nb-caret {
 .nb-goals summary p {
   font-size: 0.875rem;
   line-height: 1.3;
-  color: var(--arena-on-navy-2);
+  color: var(--arena-board-ink-2);
 }
 .nb-goals summary b {
   font-family: var(--arena-face);
   font-size: 1.375rem;
   font-weight: 800;
   line-height: 1.15;
-  color: var(--arena-on-navy);
+  color: var(--arena-board-ink);
 }
 .nb-goals .nb-goal-now b {
   margin-right: 0.375rem;
-  color: var(--arena-orange-bright);
+  color: var(--arena-board-now-text);
 }
 .nb-goals summary small {
   font-family: var(--font-arena-body), sans-serif;
@@ -1819,7 +1848,7 @@ details[open] > summary .nb-caret {
 .nb-goal-plan {
   max-width: 48rem;
   padding: 0 1rem 1.125rem;
-  color: var(--arena-on-navy-2);
+  color: var(--arena-board-ink-2);
 }
 @media (max-width: 767.98px) {
   /* A long name runs over the caption's column, as far as the target. */

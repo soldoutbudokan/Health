@@ -62,7 +62,8 @@ import { blockPhases, blockSeason, latestLoads } from "@/lib/nextBlockCalendar";
  * 2026 from four samples, and lives in `arena.css` under `.arena`. It was
  * redrawn to that idea on December 22, 2026: the page fills the window, the
  * floor is boards, and the scoreboard carries the half-year as a chart, so the
- * far blocks of the calendar can start folded. The header's three boxes are
+ * far blocks of the calendar can start folded. The scoreboard is navy only in
+ * the dark since that night, by request. The header's three boxes are
  * the owner's: resting heart rate, the vertical a dunk needs and the best
  * incline press on each tool, each with its date.
  *
@@ -78,8 +79,6 @@ import { blockPhases, blockSeason, latestLoads } from "@/lib/nextBlockCalendar";
  */
 
 export const metadata = { title: "Next Block (2027) · Health" };
-/** `--arena-apron`, so the phone's status bar is navy from the first paint. */
-export const viewport = { themeColor: "#101e38" };
 
 const display = Big_Shoulders({ subsets: ["latin"], variable: "--font-arena-display" });
 const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-arena-body" });

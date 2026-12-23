@@ -388,9 +388,9 @@ Longer reasoning goes in `docs/training-plan.md`.
   charts narrow January to July, since two numbers and a layoff is all they hold.
 - **The site opens light**, whatever the phone or laptop is set to, at the owner's word
   on December 22, 2026. Dark is only the button in the bar. Don't add a
-  `prefers-color-scheme` rule. Light is light all the way up: the bar, the board and an
-  opened day too, so no dark panels in it. Next Block's navy scoreboard is the exception,
-  the look he picked on November 4.
+  `prefers-color-scheme` rule. Light is light all the way up, on Next Block too: the bar,
+  the board, the scoreboard and an opened day, so no dark panels in it. The navy
+  scoreboard he picked on November 4 is Next Block's dark mode.
 - The skin is Iron (`src/app/iron.css`) everywhere but `/next-block`, which wears
   `.arena` (`arena.css`). A restyle changes surfaces and type, never content or what a
   colour means. No text under 12px, and text from the data prints through `typeset()`.
