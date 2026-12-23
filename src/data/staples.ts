@@ -1030,6 +1030,18 @@ export const STAPLE_FOODS: Food[] = [
     tags: ["plum", "fruit", "snack", "usda"],
   },
   {
+    id: "pkg-clif-builders-reduced-sugar-salted-caramel",
+    name: "Builders Protein Bar",
+    variant: "Reduced Sugar Crispy Almond Salted Caramel",
+    brand: "Clif",
+    source: "packaged",
+    per: "1 bar (56 g)",
+    gramsPerServing: 56,
+    macros: { calories: 260, protein: 16, carbs: 22, fat: 12, fiber: 4, sugar: 5, sodium: 300 },
+    note: "The Canadian 56 g bar's panel off a Voila listing on Dec 23, with a Fitatu copy agreeing on everything but sodium, which it didn't list. This is the 16 g reduced-sugar bar, not the 68 g one with 20 g of protein. The Atwater sum is 260.",
+    tags: ["clif", "clif builders", "builders", "protein bar", "bar", "salted caramel", "almond", "reduced sugar", "snack", "packaged"],
+  },
+  {
     id: "pkg-miss-vickies-cacio-e-pepe",
     name: "Kettle Cooked Potato Chips",
     variant: "Cacio e Pepe",
