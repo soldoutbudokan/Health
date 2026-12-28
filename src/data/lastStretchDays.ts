@@ -49,7 +49,12 @@ const pushups: DayItem = { name: "Pushups", dose: "3 sets, each two short", how:
 const rows: DayItem = { name: "One-arm row", dose: "2 × 15 a side", how: "With the 25." };
 const curls: DayItem = { name: "Dumbbell curl", dose: "2 × 12 a side", how: "With the 25." };
 
-const ride = (min: number, how = EASY, name = "Bike, easy"): DayItem => ({ name, dose: `${min} min`, how });
+/** A ride's minutes, with the level and distance to aim at where the day has one. */
+const ride = (min: number, how = EASY, name = "Bike, easy", aim?: string): DayItem => ({
+  name,
+  dose: aim ? `${min} min, ${aim}` : `${min} min`,
+  how,
+});
 
 const pressTrial: DayItem = {
   name: "Incline press",
@@ -84,7 +89,7 @@ export const DAY_PLANS: Record<string, DayPlan> = {
     items: [hops, calves, pushups, rows, curls, ride(45, "The Dec 25 level, about 1% faster, if you can still talk. A few hours later if the day allows. Saddle set so the knee keeps a little bend at the bottom.")],
   },
   "2026-12-27": { big: "Long 60", items: [ride(60, `${EASY} Hold yesterday's pace for the hour.`, "Bike, long ride")] },
-  "2026-12-28": { big: "Ride 60", items: [ride(60, `${EASY} Tomorrow is the gym day, so no pace to beat.`)] },
+  "2026-12-28": { big: "Ride 60", items: [ride(60, `${EASY} Tomorrow is the gym day, so no pace to beat: Dec 27's pace is plenty.`, "Bike, easy", "level 5, about 26 km")] },
   "2026-12-29": {
     big: "Gym, legs",
     summary: ["no press"],
@@ -98,7 +103,7 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       { name: "Bike, easy", dose: "15 min", how: "At the gym, to finish. No press, pullups, dips or trap bar until the wrist is cleared." },
     ],
   },
-  "2026-12-30": { big: "Ride 60", items: [ride(60, "Very easy, the day after the gym. Slower than any ride so far is fine, or a walk if the legs ask.")] },
+  "2026-12-30": { big: "Ride 60", items: [ride(60, "Very easy, the day after the gym. Short of the distance is fine, or a walk if the legs ask.", "Bike, easy", "level 4 or 5, about 24 km")] },
   "2026-12-31": {
     big: "Hard 4 × 4",
     summary: ["hops"],
@@ -107,12 +112,12 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       calves,
       {
         name: "Bike, intervals",
-        dose: "4 × 4 min hard",
-        how: "15 minutes easy first, 3 easy between, 15 easy after: about an hour. Hard means a word or two at a time by the end of each, and the fourth should go as far as the first, so start a touch under what feels right. Log it as House bike intervals, with the level and the distance of the four efforts. A few hours after the hops.",
+        dose: "4 × 4 min hard, level 8, about 1.9 km each",
+        how: "The level and distance are a guess, since nothing hard is logged yet: if the first effort feels too easy, the rest go at level 9. The easy minutes at level 5. 15 minutes easy first, 3 easy between, 15 easy after: about an hour. Hard means a word or two at a time by the end of each, and the fourth should go as far as the first, so start a touch under what feels right. Log it as House bike intervals, with the level and the distance of the four efforts. A few hours after the hops.",
       },
     ],
   },
-  "2027-01-01": { big: "Ride 75", items: [ride(75, `${EASY} Or basketball for part of it, if there is a game.`)] },
+  "2027-01-01": { big: "Ride 75", items: [ride(75, `${EASY} Dec 27's level and about 1% faster. Or basketball for part of it, if there is a game.`, "Bike, easy", "level 5, about 33 km")] },
   "2027-01-02": {
     big: "Steady 2 × 12",
     summary: ["hops"],
@@ -121,10 +126,10 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       calves,
       {
         name: "Bike, steady-hard",
-        dose: "2 × 12 min",
-        how: "15 minutes easy first, 5 easy between, 15 easy after: about an hour. Steady-hard is short sentences, a pace you could hold for 40 minutes, not a sprint. Log it as House bike threshold, with the level and the distance of the two efforts; Jan 8 goes 2 × 15 from it.",
+        dose: "2 × 12 min, level 7, about 5.5 km each",
+        how: "A guess from Dec 26, when 52 minutes at level 7 went at about 26 km/h without much trouble: this is a little quicker, for shorter. The easy minutes at level 5. 15 minutes easy first, 5 easy between, 15 easy after: about an hour. Steady-hard is short sentences, a pace you could hold for 40 minutes, not a sprint. Log it as House bike threshold, with the level and the distance of the two efforts; Jan 8 goes 2 × 15 from it.",
       },
     ],
   },
-  "2027-01-03": { big: "Long 90", items: [ride(90, `${EASY} Eat first and bring a drink. Jan 9 goes to 105.`, "Bike, long ride")] },
+  "2027-01-03": { big: "Long 90", items: [ride(90, `${EASY} Dec 27's pace held for half an hour longer, not faster. Eat first and bring a drink. Jan 9 goes to 105.`, "Bike, long ride", "level 5, about 39 km")] },
 };
