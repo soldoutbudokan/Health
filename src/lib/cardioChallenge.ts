@@ -11,7 +11,8 @@ import type { WorkoutSet } from "./trainingTypes";
  * has a rule and no figure. Speeds compare on one machine at one level and
  * nowhere else, so the bike in BC keeps its own.
  *
- * A deload week and the day after BC's gym day have no challenge.
+ * A deload week and the day after BC's gym day have no challenge. A ride that
+ * names its own `machine`, BC's steady-hard one, is compared only with itself.
  */
 
 const KM_PER_MILE = 1.609344;
@@ -118,7 +119,7 @@ export function challengeFor(slot: Slot, day: BlockDay, sets: WorkoutSet[], toda
   if (slot.id !== "Z" && slot.id !== "I") return undefined;
   if (day.deload) return { ride: ["None in a deload week. Go easy."] };
   const house = day.date <= BC_ENDS;
-  if (house && slot.id === "Z" && slot.minutes === 30) return { ride: ["None the day after the gym. Very easy, or a walk."] };
+  if (house && slot.recovery) return { ride: ["None the day after the gym. Very easy, or a walk."] };
 
   const mph = [...RUN_SPEED].reverse().find((s) => s.from <= day.date)?.mph;
   const run =
@@ -128,8 +129,11 @@ export function challengeFor(slot: Slot, day: BlockDay, sets: WorkoutSet[], toda
 
   const near = day.date <= addDays(today, DAYS_AHEAD);
   const left = slot.id === "Z" && slot.minutes !== undefined ? slot.minutes - (slot.run ?? 0) : undefined;
+  const machines: Machine[] = slot.machine
+    ? [{ name: "Bike at the house", log: slot.machine, house: true }]
+    : MACHINES[slot.id];
   const targets = near
-    ? MACHINES[slot.id]
+    ? machines
         .filter((m) => (m.house === true) === house)
         .map((m) => nextTarget(sets, m, left))
         .filter((t) => t !== undefined)

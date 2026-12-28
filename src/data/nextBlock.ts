@@ -43,6 +43,10 @@
  * Saturday, and the flight home to January 9. The days to January 3 are in
  * `data/last-stretch.csv`.
  *
+ * On December 28 the right wrist was still sore and he asked for cardio every
+ * day until he is home, as high as it can be by then. `BC_WEEK` became eight
+ * hours on the bike with two hard rides, and the gym day kept only the legs.
+ *
  * He also saw no progression in the calendar. A lift's weight still isn't
  * dated, but every card now prints the lift's rule, a panel gives the rules
  * together (`PROGRESSION`), and the cardio is dated: the intervals by the
@@ -68,11 +72,11 @@
  * `program.ts` knows about them yet, so none gets a plan comparison.
  */
 
-/** `JH` and `home` are the two BC sessions done at the house; no normal week has them. */
+/** `JH` and `home` are the two BC sessions done at the house, and `HL` its gym day while the wrist rests; no normal week has them. */
 import type { AnimId } from "./exerciseAnims";
 import type { Challenge } from "@/lib/cardioChallenge";
 
-export type PieceId = "H" | "B2" | "B3" | "J" | "J2" | "I" | "Z" | "knees" | "hips" | "JH" | "home";
+export type PieceId = "H" | "B2" | "B3" | "J" | "J2" | "I" | "Z" | "knees" | "hips" | "JH" | "home" | "HL";
 
 /** Drives the chip colour: the four session hues the week strip already validates. */
 export type PieceKind = "heavy" | "bench" | "jump" | "cardio" | "joint";
@@ -974,7 +978,7 @@ export const PIECES: Piece[] = [
       { name: "Easy run", dose: "From Feb 7", cue: "first thing on Sunday, and on Wednesday from March", load: "runWalk" },
     ],
     stepped: "runWalk",
-    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the other is Sunday's. Sunday's is the one that grows: 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3, which with the intervals makes about three hours a week. The jump is what pays first when cardio piles up, and a cut runs deeper, so Wednesday's holds. Saturday's 20 minutes came out on Dec 17, when every gym day was cut to fit 70 minutes. In BC the bike goes every day but the gym day, about three easy hours a week. A run counts toward its day's total and goes first.",
+    note: "Easy enough to hold a conversation in full sentences. A flat walk rarely gets there. One go a week floats to whichever weekday is free; the other is Sunday's. Sunday's is the one that grows: 60 minutes in Block 1, 75 in Block 2 and 90 from Block 3, which with the intervals makes about three hours a week. The jump is what pays first when cardio piles up, and a cut runs deeper, so Wednesday's holds. Saturday's 20 minutes came out on Dec 17, when every gym day was cut to fit 70 minutes. In BC the bike goes every day while the wrist rests, about eight hours a week with two hard rides. A run counts toward its day's total and goes first.",
   },
   {
     id: "knees",
@@ -1014,16 +1018,37 @@ export const PIECES: Piece[] = [
     short: "Home hops",
     name: "Hops and knees at the house",
     kind: "jump",
-    when: "Saturday in BC",
-    time: "20 min",
-    minutes: 20,
+    when: "The hard-ride days in BC, before the ride",
+    time: "25 min",
+    minutes: 25,
     items: [
       { name: "Pogo hops", dose: "2 × 20", load: "pogo" },
       { name: "Wall tibialis raise", dose: "2 × 20", cue: "heels a foot out", load: "tib" },
       { name: "Slow step-up", dose: "2 × 10 a leg", cue: "knee over toe, on a low step", load: "stepUp" },
       { name: "Hamstring bridge hold", dose: "2 × 30 s a side", load: "bridge" },
+      { name: "Calf raise on the stairs", dose: "2 × 12 a side", cue: "one leg at a time, three seconds down", load: "calf" },
     ],
-    note: "The ceiling at the house is too low for approach or depth jumps, so the pogo hop is the only jump here, and the high ones wait for the gym day. The bridge hold stands in for the leg curl, and the tib raises and step-ups for the sled.",
+    note: "The ceiling at the house is too low for approach or depth jumps, so the pogo hop is the only jump here, and the high ones wait for the gym day. The bridge hold stands in for the leg curl, and the tib raises and step-ups for the sled. The calf raise moved in from the pushup session on Dec 28, when that came out for the wrist; it is there for the calf and Achilles ahead of February's running.",
+  },
+  {
+    id: "HL",
+    tile: { big: "Gym", sub: "legs" },
+    short: "Gym, legs",
+    name: "Legs at the gym",
+    kind: "heavy",
+    when: "The gym day in BC while the right wrist rests",
+    time: "about 60 min",
+    minutes: 60,
+    items: [
+      { name: "Bike, easy", dose: "10 min", warmup: true, anim: "bike" },
+      { name: "Approach jumps", dose: "3 × 3", cue: "only if this gym has the headroom the house doesn't", load: "approach" },
+      { name: "Bulgarian split squat", dose: "2 × 6 to 8 a leg", cue: "the dumbbells only if holding them doesn't bother the wrist, else bodyweight for 12", load: "splitSquat" },
+      { name: "Leg press", dose: "2 × 8", cue: "on trial: two or three reps left, hips on the pad, knees short of lockout", load: "legPress" },
+      { name: "Lying leg curl", dose: "2 × 5", load: "legCurl" },
+      { name: "Straight-knee calf raise", dose: "2 × 12 a side", cue: "slow, on the leg press", load: "calf" },
+      { name: "Bike, easy", dose: "15 min", cue: "to finish, at the gym", anim: "bike" },
+    ],
+    note: "The heavy day with everything the hands hold taken out, asked for on Dec 28, when the right wrist was still sore and the owner put the cardio first until he is home. No press, pullups, dips or trap bar until the physio clears the wrist; the legs hold on one day a week while the bike builds. Nothing hard on the bike the day before or after it.",
   },
   {
     id: "home",
@@ -1032,7 +1057,7 @@ export const PIECES: Piece[] = [
     short: "Pushups and rows",
     name: "Pushups, rows, curls and calves",
     kind: "bench",
-    when: "Thursday and Saturday in BC",
+    when: "Out in BC from Dec 28, until the right wrist is cleared",
     time: "25 min",
     minutes: 25,
     items: [
@@ -1054,7 +1079,7 @@ const EASY_BETWEEN = 3;
 export function slotMinutes(slot: Slot): number {
   if (slot.minutes !== undefined) return slot.minutes;
   const [, goes, each] = /^(\d+) × (\d+)/.exec(slot.id === "I" ? (slot.dose ?? "") : "") ?? [];
-  if (goes) return Number(goes) * Number(each) + (Number(goes) - 1) * EASY_BETWEEN;
+  if (goes) return Number(goes) * Number(each) + (Number(goes) - 1) * (slot.between ?? EASY_BETWEEN);
   return pieceById(slot.id).minutes;
 }
 
@@ -1073,6 +1098,14 @@ export interface Slot {
   runNote?: string;
   /** At the house in BC, where the only machine is a bike. */
   house?: boolean;
+  /** Easy minutes between efforts, where a ride sets its own: BC's steady-hard ones. */
+  between?: number;
+  /** How hard the efforts go, where it isn't the intervals' few words. */
+  effort?: string;
+  /** The name the ride is logged under, where it isn't the intervals': its pace to beat reads that. */
+  machine?: string;
+  /** The ride the day after BC's gym day, which has no pace to beat. */
+  recovery?: boolean;
   /** The day's pace to aim at. `src/lib/cardioChallenge.ts` writes it. */
   challenge?: Challenge;
 }
@@ -1262,8 +1295,8 @@ export const BLOCK_PHASES: BlockPhase[] = [
     label: "BC, then home",
     start: "2027-01-04",
     end: "2027-01-17",
-    blurb: "One gym day a week until the flight home about Jan 10, with the bike and one 25 lb dumbbell at the house. The week of Jan 11 is a first normal week, before Block 1 and the cut.",
-    gist: "One gym day in BC, then a first normal week",
+    blurb: "The bike every day until the flight home about Jan 10, with a legs-only gym day while the right wrist rests. The week of Jan 11 is a first normal week, before Block 1 and the cut.",
+    gist: "The bike every day in BC, then a first normal week",
   },
   {
     id: "block-1",
@@ -1321,44 +1354,65 @@ export const BLOCK_PHASES: BlockPhase[] = [
  * open to him: Section 11 lists it as a question he hasn't answered.
  *
  * The house has no headroom, said on December 15, 2026, so no approach or
- * depth jump is done there: the short jumps came off Thursday, the home
- * session keeps only the pogo hop, and three approach jumps go first on the
- * gym day if that ceiling allows. The same day he offered calf raises on the
- * stairs, which went in on Thursday and Saturday, and longer rides, which
- * took the easy ones from 20 minutes to 30 and Sunday's from 50 to 60.
+ * depth jump is done there, and the pogo hop is the only jump at the house.
+ *
+ * Redrawn December 28, 2026, when the right wrist was still sore and the
+ * owner asked for cardio every day until he is home, built to be as high as
+ * it can be by then. He had ridden an hour a day since Dec 25 without much
+ * trouble. So the bike goes every day, about eight hours a week: two hard
+ * rides, one at VO2 max and one steady-hard, a long ride growing to 105
+ * minutes, and easy hours between. The pushups, rows and curls came out for
+ * the wrist, and the gym day kept only the legs (`HL`). The day before the
+ * flight is the long ride and the flight is the rest. Section 10 of
+ * `docs/training-plan.md` has the why.
  */
 export const BC_WEEK: WeekDay[] = [
   {
     day: "Mon",
-    slots: [{ id: "H", minutes: 70 }],
-    detail: "The week's gym day in BC. Approach jumps go first, 3 × 3, if that gym has the headroom the house doesn't. Then the heavy day as written, with two more sets of incline press on a second tool, 8 to 12 reps, in place of the dips, and lateral raises, 2 × 12 to 15, since nothing else this week has a machine. That keeps it near 70 minutes. The trap bar is 240, or the nearest load under it on that gym's bar. If the gym day lands on another day, swap the two.",
+    slots: [{ id: "HL" }],
+    detail: "The week's gym day in BC, legs only while the right wrist rests. Approach jumps first if that gym has the headroom the house doesn't. If the gym day lands on another day, swap the two.",
   },
   {
     day: "Tue",
-    slots: [{ id: "Z", minutes: 30 }],
-    detail: "At the house, the day after the heavy day. A very easy ride, or a walk if the back or the legs ask for one.",
+    slots: [{ id: "Z", minutes: 60, recovery: true }],
+    detail: "At the house, the day after the gym. Very easy, slower than any ride so far is fine. A walk instead if the legs ask for one.",
   },
   {
     day: "Wed",
-    slots: [{ id: "Z", minutes: 45 }],
-    detail: "At the house. An easy ride, or 30 minutes if the saddle or a knee complains.",
+    slots: [{ id: "JH" }, { id: "I", dose: "5 × 4 min" }, { id: "Z", minutes: 30 }],
+    lead: "I",
+    detail: "At the house. Hops and calves first, then the week's hard ride a few hours later: 15 minutes easy, five 4-minute efforts with 3 easy between, and 15 easy to finish, about an hour. One more effort than Dec 31. If the fifth falls more than a few hundred metres short of the first, stop there and call it done.",
   },
   {
     day: "Thu",
-    slots: [{ id: "home" }, { id: "I" }],
-    detail: "At the house. The intervals are the week's one hard ride, a few hours after the pushups and calf raises if the day allows.",
+    slots: [{ id: "Z", minutes: 75 }],
+    detail: "At the house. Easy, the day after the hard ride.",
   },
-  { day: "Fri", slots: [{ id: "Z", minutes: 45 }], detail: "At the house. An easy ride." },
+  {
+    day: "Fri",
+    slots: [
+      { id: "JH" },
+      {
+        id: "I",
+        dose: "2 × 15 min",
+        between: 5,
+        effort: "steady-hard: short sentences, a pace you could hold for 40 minutes",
+        machine: "House bike threshold",
+      },
+      { id: "Z", minutes: 30 },
+    ],
+    lead: "I",
+    detail: "At the house. Hops and calves first, then the steady-hard ride: 15 minutes easy, two 15-minute efforts with 5 easy between, 15 easy to finish, about 70 minutes. Three minutes longer each than Jan 2. Log it as House bike threshold, with the level and the distance of the two efforts.",
+  },
   {
     day: "Sat",
-    slots: [{ id: "JH" }, { id: "home" }, { id: "Z", minutes: 45 }],
-    lead: "JH",
-    detail: "At the house. Hops first, then the pushups, rows, curls and calf raises. The ride comes a few hours later if the day allows: 10 minutes easy, 2 × 10 minutes steady-hard with 5 easy between, and 10 easy to finish.",
+    slots: [{ id: "Z", minutes: 105 }],
+    detail: "At the house. The longest ride of the trip, slow enough to talk in full sentences the whole way. Eat before and bring a drink. The flight is tomorrow's rest.",
   },
   {
     day: "Sun",
-    slots: [{ id: "Z", minutes: 75 }],
-    detail: "At the house. The week's long ride, slow enough to talk in full sentences.",
+    slots: [{ id: "Z", minutes: 60 }],
+    detail: "At the house, if the trip runs long. An easy hour.",
   },
 ];
 
@@ -1691,14 +1745,14 @@ export const KEY_DATES: {
     when: "Dec 24 – Jan 10",
     until: "2027-01-10",
     what: "BC, one gym day a week",
-    detail: "The heavy day at a gym there, on Dec 29 and then weekly. At home, a bike and one 25 lb dumbbell: jumps, pushups, rows and curls on Thursday and Saturday, and the bike every day but the gym day, about four hours a week: a long ride on Sunday, intervals on Thursday, a steady-hard ride on the second Saturday and easy rides between. The week off and these weeks stand in for January's deload.",
+    detail: "Cardio first while the right wrist rests, asked for on Dec 28: the bike every day, about eight hours a week. Two hard rides a week, 4 × 4 and then 5 × 4 minutes hard and 2 × 12 and then 2 × 15 minutes steady-hard, a long ride of 90 and then 105 minutes, and easy hours between. The gym day on Dec 29 and Jan 4 is legs only, and the pushups, rows and curls are out until the wrist is cleared. The week off and these weeks stand in for January's deload.",
     travel: true,
   },
   {
     when: "Mon Jan 4",
     until: "2027-01-04",
     what: "The next block starts, in BC",
-    detail: "One more week on the BC shape, with the flight home about Jan 10. The gym day takes two more sets of incline press and lateral raises with the heavy day. The week of Jan 11 is the normal week at home. Food as now.",
+    detail: "One more week on the BC shape, with the flight home about Jan 10: legs at the gym on Monday, 5 × 4 minutes hard on Wednesday, 2 × 15 steady-hard on Friday and 105 minutes long on Saturday. The week of Jan 11 is the normal week at home, with the presses back if the physio clears the wrist. Food as now.",
   },
   {
     when: "Thu Jan 14",
@@ -1811,13 +1865,13 @@ export const BEFORE: { when: string; what: string; detail: string }[] = [
   {
     when: "From Dec 25",
     what: "Start Zone 2 in BC",
-    detail: "On the bike there: easy rides of 40 to 45 minutes and a long ride on Sunday, 60 and then 75.",
+    detail: "On the bike there, every day from Dec 28 while the wrist rests: easy hours, two hard rides a week and a long ride of 90 and then 105 minutes.",
   },
   {
-    when: "Dec 29",
+    when: "Jan 11",
     what: "Find where each press starts",
     detail:
-      "The bar or dumbbells on the incline on Dec 29, if the wrist allows, at the weight where 8 leaves two reps. The Life Fitness press waits for the first week home, Jan 11, from the guess of 100.",
+      "Not in BC: the presses came out on Dec 28 to rest the right wrist. The first week home, Jan 11, finds all three, at the weight where 8 leaves two reps, from the guesses, if the physio clears the wrist.",
   },
   {
     when: "Dec 29",

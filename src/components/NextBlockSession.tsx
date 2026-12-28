@@ -345,8 +345,8 @@ function Intervals({ piece, slot }: { piece: Piece; slot: Slot }) {
         <Lead n={efforts && tight(efforts)} unit={unit} anim="bike" />
         <div className="nb-lift-what">
           <strong>{slot.house ? "Bike at the house" : bike.name}</strong>
-          <Dose dose={efforts ? upperFirst(bike.cue!) : bike.dose} cue={efforts ? undefined : bike.cue} />
-          <p className="nb-small">{typeset(`${between.dose} easy between.`)}</p>
+          <Dose dose={efforts ? upperFirst(slot.effort ?? bike.cue!) : bike.dose} cue={efforts ? undefined : bike.cue} />
+          <p className="nb-small">{typeset(`${slot.between !== undefined ? `${slot.between} min` : between.dose} easy between.`)}</p>
         </div>
       </div>
       {slot.challenge && <Pace lines={slot.challenge.ride} />}

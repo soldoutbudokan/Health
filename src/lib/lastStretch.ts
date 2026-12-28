@@ -151,7 +151,7 @@ export const PHASES: Record<string, { label: string; blurb: string }> = {
   contingency: {
     label: "Buffer",
     blurb:
-      "The goals are closed, so the trap bar stays at 240 or under from here. BC from Dec 24: one gym day a week, the bike on every other day with two hard rides, and pushups, rows, curls and calf raises at the house twice a week.",
+      "The goals are closed, so the trap bar stays at 240 or under from here. BC from Dec 24, and from Dec 28 the bike every day while the right wrist rests: about eight hours a week with two hard rides, and a gym day for the legs only.",
   },
 };
 

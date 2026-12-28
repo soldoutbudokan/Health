@@ -132,7 +132,7 @@ id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,distanc
 | `exercise` | free text. Aliases fold in `canonical()` in `src/lib/training.ts`; add one there rather than renaming history. A next-block lift goes under a name in its `LOADS` or `PRESS_TOOLS` `log`, or its card never moves |
 | `kind` | `warmup` \| `jump` \| `compound` \| `isolation` \| `core` \| `mobility` \| `cardio` \| `finisher`. The sled is `warmup` at the start and `finisher` at the end. A run, a ride or an interval is `cardio` |
 | `set_index` | 1, 2, 3… within the exercise |
-| `reps`, `weight_lbs`, `duration_min`, `distance_km`, `avg_hr_bpm`, `level` | any may be blank. The last three are for cardio. `level` is a bike's resistance or a treadmill's incline in percent. Speed is distance over time, so turn a treadmill's mph into km. Names: `Bike`, `House bike` (BC), `Elliptical`, `Incline walk`, `Bike intervals`, `House bike intervals`, `Easy run`, `Treadmill run` |
+| `reps`, `weight_lbs`, `duration_min`, `distance_km`, `avg_hr_bpm`, `level` | any may be blank. The last three are for cardio. `level` is a bike's resistance or a treadmill's incline in percent. Speed is distance over time, so turn a treadmill's mph into km. Names: `Bike`, `House bike` (BC), `Elliptical`, `Incline walk`, `Bike intervals`, `House bike intervals`, `House bike threshold` (BC's steady-hard ride), `Easy run`, `Treadmill run` |
 | `source` | `logged` \| `sheet` (the old spreadsheet) \| `handoff` (a baseline from the plan) |
 
 **One row per set, never an average**: "155 and 135" is two rows. **File order is
@@ -211,8 +211,11 @@ December 14. What's left is buffer.
   word, with no red cross. An optional day counts only when it was done.
 - The stretch ends January 3, whatever the bench is doing. The daily routine came
   off on December 15; don't put it back unasked.
-- BC, December 24 to about January 10: one gym day a week, a bike every other day,
-  one 25 lb dumbbell. The house has no headroom, so pogo hops are the only jump.
+- BC, December 24 to about January 10: the bike every day from December 28 while the
+  right wrist rests, about eight hours a week with two hard rides (Section 10), and
+  one gym day a week for the legs only (`HL`). No press, pullups, dips, trap bar,
+  pushups, rows or curls until the physio clears the wrist. The house has no
+  headroom, so pogo hops are the only jump.
 
 ## The next block: `src/data/nextBlock.ts`, January 4 to June 27, 2027
 

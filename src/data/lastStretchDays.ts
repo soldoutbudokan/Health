@@ -15,6 +15,14 @@
  * hours, then 4 and a half: a long ride on Sunday, two hard rides (intervals
  * on Thursday, a steady-hard ride on the second Saturday) and easy rides
  * between, with nothing hard the day before or after the gym day.
+ *
+ * Redrawn again December 28, when the right wrist was still sore and the
+ * owner asked for cardio every day until he is home, built as high as it can
+ * go by then. He had ridden an hour a day since Dec 25 without finding it
+ * hard. So it is about eight hours a week, mostly easy, with two hard rides
+ * (4 × 4 minutes on Dec 31, 2 × 12 steady-hard on Jan 2) and a long ride of
+ * 90. The pushups, rows and curls came out for the wrist, and the gym day
+ * kept only the legs.
  */
 export interface DayItem {
   name: string;
@@ -76,52 +84,47 @@ export const DAY_PLANS: Record<string, DayPlan> = {
     items: [hops, calves, pushups, rows, curls, ride(45, "The Dec 25 level, about 1% faster, if you can still talk. A few hours later if the day allows. Saddle set so the knee keeps a little bend at the bottom.")],
   },
   "2026-12-27": { big: "Long 60", items: [ride(60, `${EASY} Hold yesterday's pace for the hour.`, "Bike, long ride")] },
-  "2026-12-28": { big: "Ride 40", items: [ride(40, "Easy, with no pace to beat. Tomorrow is the gym day.")] },
+  "2026-12-28": { big: "Ride 60", items: [ride(60, `${EASY} Tomorrow is the gym day, so no pace to beat.`)] },
   "2026-12-29": {
-    summary: ["gym", "bar 240"],
+    big: "Gym, legs",
+    summary: ["no press"],
     items: [
+      { name: "Bike, easy", dose: "10 min" },
       { name: "Approach jumps", dose: "3 × 3", how: "Only if this gym has the headroom the house doesn't." },
-      { ...pressTrial, how: "On the bar or dumbbells, if the right wrist allows. Stop going up when a set leaves two reps, then 2 × 8 to 10 lighter." },
-      { name: "Bulgarian split squat", dose: "2 × 6 a leg, 45 a hand", how: "Lighter than Dec 14 on purpose. The next block climbs from here, reps before weight." },
-      { name: "Leg press", dose: "2 × 8", how: "Set by feel on a different machine, three reps left." },
-      { name: "Pullups", dose: "2 × 5" },
-      { name: "Incline press, second tool", dose: "2 × 8 to 12", how: "In place of the dips, which keeps the day near 70 minutes." },
-      { name: "Lateral raise", dose: "2 × 12 to 15" },
-      { ...trapBar("240 × 5"), how: "Or the nearest load under 240 this gym can make. Last, no belt, one easy set. It stays out if the back isn't quiet." },
+      { name: "Bulgarian split squat", dose: "2 × 6 a leg, 45 a hand", how: "Holding the dumbbells only if the wrist doesn't mind; else bodyweight, 2 × 12. The next block climbs from here, reps before weight." },
+      { name: "Leg press", dose: "2 × 8", how: "Set by feel on a different machine, three reps left. Hips on the pad, knees short of lockout." },
+      { name: "Lying leg curl", dose: "2 × 5 at 140", how: "Or the nearest that machine has." },
+      { name: "Straight-knee calf raise", dose: "2 × 12 a side", how: "Slow, on the leg press." },
+      { name: "Bike, easy", dose: "15 min", how: "At the gym, to finish. No press, pullups, dips or trap bar until the wrist is cleared." },
     ],
   },
-  "2026-12-30": { big: "Ride 30", items: [ride(30, "Very easy, the day after the heavy day. A walk instead if the back or legs ask.")] },
+  "2026-12-30": { big: "Ride 60", items: [ride(60, "Very easy, the day after the gym. Slower than any ride so far is fine, or a walk if the legs ask.")] },
   "2026-12-31": {
-    big: "Hard 4 × 3",
-    summary: ["pushups"],
-    items: [
-      calves,
-      pushups,
-      rows,
-      curls,
-      {
-        name: "Bike, intervals",
-        dose: "4 × 3 min hard",
-        how: "10 minutes easy first, 3 easy between, 5 easy after: about 35 minutes. Hard means a few words at a time by the last minute. Note the level and distance: they set next Thursday's number. A few hours after the pushups if the day allows.",
-      },
-    ],
-  },
-  "2027-01-01": { big: "Ride 45", items: [ride(45, "About 1% faster than Dec 26 at the same level, if you can still talk. Or basketball in its place if there is a game.")] },
-  "2027-01-02": {
-    big: "Hard 2 × 10",
-    summary: ["pushups"],
+    big: "Hard 4 × 4",
+    summary: ["hops"],
     items: [
       hops,
       calves,
-      pushups,
-      rows,
-      curls,
       {
-        name: "Bike, steady-hard",
-        dose: "2 × 10 min",
-        how: "10 minutes easy first, 5 easy between, 10 easy after: 45 minutes. Steady-hard means short sentences, a pace you could hold for half an hour. Note the level and distance for Jan 9. A few hours later if the day allows.",
+        name: "Bike, intervals",
+        dose: "4 × 4 min hard",
+        how: "15 minutes easy first, 3 easy between, 15 easy after: about an hour. Hard means a word or two at a time by the end of each, and the fourth should go as far as the first, so start a touch under what feels right. Log it as House bike intervals, with the level and the distance of the four efforts. A few hours after the hops.",
       },
     ],
   },
-  "2027-01-03": { big: "Long 75", items: [ride(75, `${EASY} Hold Dec 27's pace for the extra 15 minutes.`, "Bike, long ride")] },
+  "2027-01-01": { big: "Ride 75", items: [ride(75, `${EASY} Or basketball for part of it, if there is a game.`)] },
+  "2027-01-02": {
+    big: "Steady 2 × 12",
+    summary: ["hops"],
+    items: [
+      hops,
+      calves,
+      {
+        name: "Bike, steady-hard",
+        dose: "2 × 12 min",
+        how: "15 minutes easy first, 5 easy between, 15 easy after: about an hour. Steady-hard is short sentences, a pace you could hold for 40 minutes, not a sprint. Log it as House bike threshold, with the level and the distance of the two efforts; Jan 8 goes 2 × 15 from it.",
+      },
+    ],
+  },
+  "2027-01-03": { big: "Long 90", items: [ride(90, `${EASY} Eat first and bring a drink. Jan 9 goes to 105.`, "Bike, long ride")] },
 };

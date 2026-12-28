@@ -66,7 +66,7 @@ export function blockDays(): BlockDay[] {
     if (deload) slots = slots.filter((s) => s.id !== "I");
     slots = slots.map((s) => {
       if (s.id === "I") {
-        const dose = intervalDose(date);
+        const dose = s.dose ?? intervalDose(date);
         return { ...s, dose, house };
       }
       if (s.id !== "Z") return s;
