@@ -774,3 +774,4 @@ id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,distanc
 2026-12-14-07,2026-12-14,heavy-lower,Bulgarian split squat,compound,2,6,50,,,,,,,logged
 2026-12-14-08,2026-12-14,heavy-lower,Lying leg curl,isolation,1,5,140,,,,,,,logged
 2026-12-14-09,2026-12-14,heavy-lower,Lying leg curl,isolation,2,5,140,,,,,,,logged
+2026-12-27-01,2026-12-27,conditioning,House bike,cardio,1,,,60,,26.33,,5,"Very easy, the planned long ride. 16.36 miles on the bike's display. Its heart rate read 128 in a couple of hard minutes, but he says the monitor isn't useful, so none is recorded.",logged
