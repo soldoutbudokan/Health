@@ -778,3 +778,15 @@ id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,distanc
 2026-12-26-01,2026-12-26,conditioning,House bike,cardio,1,,,60,,24.70,,7,"15.35 miles at level 7 the whole hour. The first 52 minutes covered 14 miles, and the fade at the end was on purpose.",logged
 2026-12-27-01,2026-12-27,conditioning,House bike,cardio,1,,,60,,26.33,,5,"Very easy, the planned long ride. 16.36 miles on the bike's display. Its heart rate read 128 in a couple of hard minutes, but he says the monitor isn't useful, so none is recorded.",logged
 2026-12-28-01,2026-12-28,conditioning,House bike,cardio,1,,,60,,26.55,,5,"16.50 miles on the display at level 5 the whole hour, a little further than yesterday at the same level. The bike also showed 397 kcal.",logged
+2026-12-29-01,2026-12-29,full-body,Warmups,warmup,1,,,,,,,,"The usual warmups, at a gym in BC.",logged
+2026-12-29-02,2026-12-29,full-body,Bulgarian split squat,compound,1,12,35,,10,,,,"The gym had 35s and 50s but no 45s, so 35 a hand for 12 a leg instead of 45 for 6. Nothing left in any set.",logged
+2026-12-29-03,2026-12-29,full-body,Bulgarian split squat,compound,2,12,35,,10,,,,,logged
+2026-12-29-04,2026-12-29,full-body,Bulgarian split squat,compound,3,12,35,,10,,,,,logged
+2026-12-29-05,2026-12-29,full-body,Leg press,compound,1,12,150,,7.5,,,,"The first leg press logged, on a Precor machine at the BC gym, with two or three reps left in each set.",logged
+2026-12-29-06,2026-12-29,full-body,Leg press,compound,2,12,150,,7.5,,,,,logged
+2026-12-29-07,2026-12-29,full-body,Back extension,isolation,1,10,45,,,,,,"Holding a 45 lb sandbag. Not on the plan.",logged
+2026-12-29-08,2026-12-29,full-body,Back extension,isolation,2,10,45,,,,,,,logged
+2026-12-29-09,2026-12-29,full-body,Lying leg curl,isolation,1,7,140,,,,,,,logged
+2026-12-29-10,2026-12-29,full-body,Lying leg curl,isolation,2,7,140,,,,,,,logged
+2026-12-29-11,2026-12-29,full-body,Calf raise,isolation,1,12,,,,,,,No weight given yet.,logged
+2026-12-29-12,2026-12-29,full-body,Calf raise,isolation,2,12,,,,,,,,logged

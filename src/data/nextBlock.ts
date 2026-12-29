@@ -256,9 +256,9 @@ export const LOADS: Record<LoadId, Load> = {
   legPress: {
     group: "Heavy full body",
     name: "Leg press",
-    start: "230",
+    start: "160",
     tail: ", on trial from Dec 29",
-    from: "Nothing logged on a leg press. A guess from the Smith's 225 × 5 on Dec 9 and 135 × 7 on the hack squat a year ago: one set of 8 at 180 to learn the machine, then 230. If it takes the rack's plates, that is the 45, the 35, the 25 and the 10 a side. Dec 29 is the one trial, since Dec 21 was skipped for the wrist.",
+    from: "The trial on Dec 29 went 2 × 12 at 150 with two or three reps left, on a Precor machine at a gym in BC, so the start is one step up. The machine downtown hasn't been tried and may read differently, which is why this is still a guess. The first guess, 230 from the Smith's 225 × 5, was well off.",
     then: "More weight when both sets reach 8 with two reps left",
     guess: true,
     log: ["Leg press"],
