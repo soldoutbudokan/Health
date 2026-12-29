@@ -788,5 +788,5 @@ id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,distanc
 2026-12-29-08,2026-12-29,full-body,Back extension,isolation,2,10,45,,,,,,,logged
 2026-12-29-09,2026-12-29,full-body,Lying leg curl,isolation,1,7,140,,,,,,,logged
 2026-12-29-10,2026-12-29,full-body,Lying leg curl,isolation,2,7,140,,,,,,,logged
-2026-12-29-11,2026-12-29,full-body,Calf raise,isolation,1,12,,,,,,,No weight given yet.,logged
+2026-12-29-11,2026-12-29,full-body,Calf raise,isolation,1,12,,,,,,,Bodyweight.,logged
 2026-12-29-12,2026-12-29,full-body,Calf raise,isolation,2,12,,,,,,,,logged
