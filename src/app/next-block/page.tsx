@@ -1,4 +1,4 @@
-import { Barlow, Barlow_Condensed, Big_Shoulders } from "next/font/google";
+import { Fraunces, Public_Sans } from "next/font/google";
 import {
   BEFORE,
   BLOCK_END,
@@ -81,9 +81,11 @@ import { blockPhases, blockSeason, latestLoads } from "@/lib/nextBlockCalendar";
 
 export const metadata = { title: "Next Block (2027) · Health" };
 
-const display = Big_Shoulders({ subsets: ["latin"], variable: "--font-arena-display" });
-const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-arena-body" });
-const condensed = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-arena-condensed" });
+// The site's Fraunces and Public Sans, from December 30, 2026. The tight face
+// is Public Sans too, since Fraunces has no condensed cut.
+const display = Fraunces({ subsets: ["latin"], axes: ["opsz"], variable: "--font-arena-display" });
+const body = Public_Sans({ subsets: ["latin"], variable: "--font-arena-body" });
+const condensed = Public_Sans({ subsets: ["latin"], variable: "--font-arena-condensed" });
 
 /* ------------------------------------------------------------ the header */
 

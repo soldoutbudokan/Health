@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Saira, Saira_Condensed } from "next/font/google";
+import { Fraunces, Public_Sans } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 
-const ironBody = Saira({ subsets: ["latin"], variable: "--font-iron-body" });
-const ironDisplay = Saira_Condensed({
+// Fraunces for headings and figures over Public Sans, the owner's pick on
+// December 30, 2026 in place of Saira, which read as a stock default.
+const ironBody = Public_Sans({ subsets: ["latin"], variable: "--font-iron-body" });
+const ironDisplay = Fraunces({
   subsets: ["latin"],
-  weight: ["500", "700"],
+  axes: ["opsz"],
   variable: "--font-iron-display",
 });
 
