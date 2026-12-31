@@ -40,7 +40,7 @@ import { NextBlockSeason } from "@/components/NextBlockSeason";
 import { StillFigures } from "@/components/StillFigures";
 import { Part, hueOf, type HeavyExtras, type LatestMap } from "@/components/NextBlockSession";
 import { typeset } from "@/lib/labels";
-import { parseDateKey, round, toDateKey } from "@/lib/nutrition";
+import { addDays, parseDateKey, round, toDateKey } from "@/lib/nutrition";
 import { bestWeight, bodyweightSeries, canonical, sameExercise, weeklyAverage } from "@/lib/training";
 import type { Checkin, WorkoutSet } from "@/lib/trainingTypes";
 import { readCheckins, readSessions, readWorkouts } from "@/lib/trainingFile";
@@ -216,14 +216,37 @@ const ORDINAL = ["1st", "2nd", "3rd"];
 
 /* ------------------------------------------------------------- the goals */
 
+/**
+ * The headline resting heart rate: the mean of the readings in the seven days to today, or
+ * the last reading with its date when that week has none. The daily readings stay as logged.
+ */
+function restingHrNow(checkins: Checkin[], today: string): { bpm: number; under: string } | undefined {
+  const readings = checkins
+    .filter((c) => c.restingHrBpm !== undefined && c.date <= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const from = addDays(today, -6);
+  const week = readings.filter((c) => c.date >= from);
+  if (week.length > 0) {
+    const mean = week.reduce((sum, c) => sum + c.restingHrBpm!, 0) / week.length;
+    return { bpm: Math.round(mean), under: week.length === 1 ? shortDay(week[0].date) : "7-day average" };
+  }
+  const last = readings.at(-1);
+  return last && { bpm: last.restingHrBpm!, under: shortDay(last.date) };
+}
+
 /** Where each goal stands today, read from the log. A goal nothing has measured yet says so. */
-function goalNow(checkins: Checkin[], sets: WorkoutSet[], weight?: { date: string; lbs: number }) {
+function goalNow(
+  checkins: Checkin[],
+  sets: WorkoutSet[],
+  today: string,
+  weight?: { date: string; lbs: number },
+) {
   const latest = (pick: (c: Checkin) => number | undefined) =>
     checkins
       .filter((c) => pick(c) !== undefined)
       .sort((a, b) => a.date.localeCompare(b.date))
       .at(-1);
-  const hr = latest((c) => c.restingHrBpm);
+  const hr = restingHrNow(checkins, today);
   const chest = latest((c) => c.chestIn);
   const jump = JUMP_TESTS.filter((j) => j.kind === "approach").sort((a, b) => jumpInches(a) - jumpInches(b)).at(-1);
   const runNames = LOADS.runWalk.log ?? [];
@@ -237,9 +260,9 @@ function goalNow(checkins: Checkin[], sets: WorkoutSet[], weight?: { date: strin
     { figure?: string; unit?: string; what?: string; under: string; target: string; targetUnit?: string; targetUnder?: string }
   > = {
     "Resting heart rate": {
-      figure: hr ? `${hr.restingHrBpm}` : undefined,
+      figure: hr ? `${hr.bpm}` : undefined,
       unit: "bpm",
-      under: hr ? shortDay(hr.date) : "None logged yet",
+      under: hr ? hr.under : "None logged yet",
       target: `${RESTING_HR.min}–${RESTING_HR.max}`,
       targetUnit: "bpm",
       targetUnder: "on waking",
@@ -349,10 +372,7 @@ export default function NextBlockPage() {
         : undefined,
   };
   const latest = latestLoads(workouts);
-  const hr = checkins
-    .filter((c) => c.restingHrBpm !== undefined)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .at(-1);
+  const hr = restingHrNow(checkins, today);
   const presses = PRESS_TOOLS.flatMap((tool): Figure[] => {
     const best = bestPress(workouts, tool.log);
     return best
@@ -363,7 +383,7 @@ export default function NextBlockPage() {
   const on = NORMAL_WEEK.filter((d) => d.slots.length > 0);
   const phases = blockPhases(sessions, workouts, today);
   const season = blockSeason(workouts, today);
-  const now = goalNow(checkins, workouts, weeklyAverage(bodyweightSeries(checkins, sessions)).at(-1));
+  const now = goalNow(checkins, workouts, today, weeklyAverage(bodyweightSeries(checkins, sessions)).at(-1));
 
   const goals = GOAL_ORDER.map((name) => GOALS.find((g) => g.name === name)!);
   const lifts = GOALS.filter((g) => g.state !== "new");
@@ -419,7 +439,7 @@ export default function NextBlockPage() {
             <Stat
               label="Resting heart rate"
               figures={[
-                ...(hr ? [{ now: true, value: `${hr.restingHrBpm}`, under: shortDay(hr.date) }] : []),
+                ...(hr ? [{ now: true, value: `${hr.bpm}`, under: hr.under }] : []),
                 { value: `${RESTING_HR.min}–${RESTING_HR.max}`, under: "bpm, the goal" },
               ]}
             />

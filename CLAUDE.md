@@ -302,7 +302,8 @@ a dunk needs a jump of about 28 in.
 - The header has three boxes, resting heart rate, the dunk and the incline press
   bests, sharing the full width, then the season on one chart. `blockSeason()` draws
   that from the plan's dates, so it needs no edit. A box or a goal prints a number once
-  there is one, never a dash.
+  there is one, never a dash. Resting heart rate there is the mean of the past seven
+  days' readings, or the last reading with its date when the week has none.
 - An opened day leads with the weight to load, and the press comes first on its own
   line of three tools. Only the block today is in, or the first one before January 4,
   starts open. A folded block says its `gist` until it starts, then its count.
