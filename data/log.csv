@@ -1453,3 +1453,6 @@ e657f786-57b1-43f0-b515-261c9e15371d,2026-09-10,snack,Poha chivda,"spiced, homem
 2026-12-30-dinner-pani-puri,2026-12-30,dinner,Pani puri,"assembled, potato and chickpea filling",,"1 puri (assembled, ~31 g)",28,43,0.8,6.6,1.4,0.5,1.5,115,claude,2026-12-31T02:39:00.000Z
 2026-12-30-dinner-peda,2026-12-30,dinner,Peda,"milk sweet of khoa and sugar, about 25 g, same as Dec 29; 80-130 kcal, the size is the unknown; sodium 15-50 mg",,1 peda (~25 g),1,100,2.5,15,3.5,0,13,30,claude,2026-12-31T02:39:00.000Z
 2026-12-31-breakfast-kirkland-bar,2026-12-31,breakfast,Kirkland Signature Protein Bar,chewy,Kirkland Signature,1 bar (40 g),1,190,10,16,11,6,6,120,packaged,2026-12-31T15:51:00.000Z
+2026-12-31-lunch-paneer-paratha,2026-12-31,lunch,Paneer paratha,"restaurant, whole wheat, filling the thali",,"1 paratha (~30 cm, ~300 g)",1,810,30,91,37,13,3,600,claude,2026-12-31T20:37:00.000Z
+2026-12-31-lunch-chole-bhature,2026-12-31,lunch,Chole bhature,"restaurant plate, fried maida bhature and chickpea curry",,"1 plate (2 bhature, ~250 g chole)",0.5,950,27,120,42,14,8,1600,claude,2026-12-31T20:37:00.000Z
+2026-12-31-lunch-aloo-paratha,2026-12-31,lunch,Aloo paratha,"restaurant, whole wheat, same size as the paneer one",,"1 paratha (~30 cm, ~300 g)",0.15,675,18,116,17.5,16,3,650,claude,2026-12-31T20:37:00.000Z
