@@ -117,7 +117,7 @@ export const DAY_PLANS: Record<string, DayPlan> = {
       },
     ],
   },
-  "2027-01-01": { big: "Ride 75", items: [ride(75, `${EASY} Dec 27's level and about 1% faster. Or basketball for part of it, if there is a game.`, "Bike, easy", "level 5, about 33 km")] },
+  "2027-01-01": { big: "Off", summary: ["walk if you like"] },
   "2027-01-02": {
     big: "Steady 2 × 12",
     summary: ["hops"],
