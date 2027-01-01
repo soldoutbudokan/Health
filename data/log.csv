@@ -1457,3 +1457,9 @@ e657f786-57b1-43f0-b515-261c9e15371d,2026-09-10,snack,Poha chivda,"spiced, homem
 2026-12-31-lunch-chole-bhature,2026-12-31,lunch,Chole bhature,"restaurant plate, fried maida bhature and chickpea curry",,"1 plate (2 bhature, ~250 g chole)",0.5,950,27,120,42,14,8,1600,claude,2026-12-31T20:37:00.000Z
 2026-12-31-lunch-aloo-paratha,2026-12-31,lunch,Aloo paratha,"restaurant, whole wheat, same size as the paneer one",,"1 paratha (~30 cm, ~300 g)",0.15,675,18,116,17.5,16,3,650,claude,2026-12-31T20:37:00.000Z
 2026-12-31-snack-chai,2026-12-31,snack,Masala chai,"small cup, whole milk and sugar",,"1 small cup (~150 ml, half milk, ~2 tsp sugar)",1,80,2.5,12,2.5,0,12,35,claude,2026-12-31T22:33:00.000Z
+2026-12-31-dinner-cheese-pizza,2026-12-31,dinner,Cheese pizza,"large slice, chain unknown; 250-350 kcal",,"1 slice (1/8 of a 14 in large)",1,290,12,36,11,2,4,600,claude,2027-01-01T03:57:00.000Z
+2026-12-31-dinner-pepperoni-pizza,2026-12-31,dinner,Pepperoni pizza,"large slice, chain unknown; 270-400 kcal",,"1 slice (1/8 of a 14 in large)",1,320,13,35,14,2,4,750,claude,2027-01-01T03:57:00.000Z
+2026-12-31-dinner-bbq-chicken,2026-12-31,dinner,Korean fried chicken,"bone-in, Golden Original style; no posted nutrition, 130-300 kcal a piece, the piece size and any sauce the unknowns",bb.q Chicken,1 piece (bone-in),4,200,14,7,13,0,0,400,claude,2027-01-01T03:57:00.000Z
+2026-12-31-snack-oreos,2026-12-31,snack,Oreo cookies,Original,Oreo,3 cookies (34 g),1,160,1,25,7,1,14,135,packaged,2027-01-01T03:57:00.000Z
+2026-12-31-dinner-vodka-oj,2026-12-31,dinner,Vodka and orange juice,"1.5 oz vodka, about a cup of OJ; ~14 g alcohol (97 kcal) in the calories",,"1 drink (1.5 oz vodka, ~250 ml OJ)",2,209,1.7,25.8,0.5,0.5,20.8,2,usda,2027-01-01T03:57:00.000Z
+2026-12-31-dinner-soju-shot,2026-12-31,dinner,Soju,"one shot, about 16.5%; ~6.5 g alcohol (46 kcal) in the calories",,1 shot (~50 ml),1,50,0,1,0,0,1,2,claude,2027-01-01T03:57:00.000Z
