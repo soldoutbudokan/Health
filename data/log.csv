@@ -1465,3 +1465,5 @@ e657f786-57b1-43f0-b515-261c9e15371d,2026-09-10,snack,Poha chivda,"spiced, homem
 2026-12-31-dinner-soju-shot,2026-12-31,dinner,Soju,"one shot, about 16.5%; ~6.5 g alcohol (46 kcal) in the calories",,1 shot (~50 ml),1,50,0,1,0,0,1,2,claude,2027-01-01T03:57:00.000Z
 2026-12-31-snack-tuxedo-cake,2026-12-31,snack,Tuxedo cake,"chocolate sponge with dark and white chocolate mousse; 250-450 kcal, the slice size the unknown",,"1 small slice (~90 g)",1,330,4,38,18,1,28,180,claude,2027-01-01T05:41:00.000Z
 2026-12-31-snack-vodka-shots,2026-12-31,snack,Vodka,"straight shot, 80 proof; ~14 g alcohol (97 kcal) a shot, all of it in the calories",,1 shot (1.5 oz),3,97,0,0,0,0,0,0,usda,2027-01-01T07:07:00.000Z
+2027-01-01-breakfast-water-bottle,2027-01-01,breakfast,Water,"plain, one bottle; size not given, taken as 500 mL",,1 bottle (~500 mL),1,0,0,0,0,0,0,5,claude,2027-01-01T16:20:00.000Z
+2027-01-01-breakfast-tea,2027-01-01,breakfast,Tea,"brewed, plain; kind and anything added not given, so a cup of black tea with no milk or sugar (USDA). Milk and sugar would add 30-80 kcal",,1 cup (240 mL),1,2,0,0.7,0,0,0,7,usda,2027-01-01T16:20:00.000Z
