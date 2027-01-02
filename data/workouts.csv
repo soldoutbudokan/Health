@@ -800,6 +800,10 @@ id,date,session,exercise,kind,set_index,reps,weight_lbs,duration_min,rpe,distanc
 2026-12-31-07,2026-12-31,intervals,House bike intervals,cardio,7,,,,,,,5,"Easy at level 5, 3.5 to 4 minutes.",logged
 2026-12-31-08,2026-12-31,intervals,House bike intervals,cardio,8,,,3.25,,1.45,,8,"Fourth hard effort, 0.9 miles at level 8.",logged
 2026-12-31-09,2026-12-31,intervals,House bike intervals,cardio,9,,,2,,,,5,"Cooldown at level 5. The whole ride was 30 minutes and 7.3 miles on the display, which also showed 176 kcal.",logged
+2027-01-02-h1,2027-01-02,jumps,Pogo hops,jump,1,20,,,,,,,"At the house, the only jump the ceiling allows. Taken as the planned 2 × 20, since he said only that he did them.",logged
+2027-01-02-h2,2027-01-02,jumps,Pogo hops,jump,2,20,,,,,,,,logged
+2027-01-02-h3,2027-01-02,jumps,Calf raise,isolation,1,12,,,,,,,"Single leg on the stairs, bodyweight, taken as the planned 12 a side.",logged
+2027-01-02-h4,2027-01-02,jumps,Calf raise,isolation,2,12,,,,,,,,logged
 2027-01-02-01,2027-01-02,intervals,House bike threshold,cardio,1,,,5,,,,5,"Warmup at level 5, shorter than the 15 planned.",logged
 2027-01-02-02,2027-01-02,intervals,House bike threshold,cardio,2,,,12,,,,7,"First steady-hard effort at level 7. The display gave only the whole ride's distance, so this one's distance wasn't recorded.",logged
 2027-01-02-03,2027-01-02,intervals,House bike threshold,cardio,3,,,5,,,,5,"Easy at level 5 between the efforts.",logged
